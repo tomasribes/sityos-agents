@@ -93,6 +93,7 @@ agents:
   # role label -> agent in .claude/agents/. Only roles that resolve to an existing file.
   # Reviewer/docs agents do not exist in the plugin yet (audit §3): add them here when they do.
   dev: dev-plugin
+  reviewer: ceo-system:review-code
 
 notify:
   digest_hour: "08:30"      # Europe/Madrid
