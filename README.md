@@ -323,9 +323,8 @@ tras fusionar con squash), el comando no reintenta y muestra la entrada con
 agentes.
 
 Al publicar, el comando añade bajo cada encabezado `###` la línea `- Ejecución:`
-(ID de ejecución `<comando>-<UTC>`, versión instalada de `ceo-system` según
-`claude plugin list --json`, o `desconocida`, y repo según `gh repo view`) y
-cierra la entrada con una sola línea `- Errores:` (fallos de subagentes, bloques
+(ID de ejecución `<comando>-<UTC>`, versión de `ceo-system` y repo según
+`gh repo view`) y cierra la entrada con una sola línea `- Errores:` (fallos de subagentes, bloques
 `## Log` ausentes, `ERROR:` de `Lanzados`, o `ninguno`). En `ceo-run` los
 bloques del verificador y del CEO comparten la misma línea `- Ejecución:`:
 
@@ -338,6 +337,13 @@ bloques del verificador y del CEO comparten la misma línea `- Ejecución:`:
 - Lecciones: Ninguna
 - Errores: ninguno
 ```
+
+La versión es una sola, aunque `claude plugin list --json` liste una
+instalación por ámbito. De las entradas de `ceo-system@sityos-agents` con
+`enabled: true`, el comando toma la del proyecto actual (`projectPath` igual a la
+raíz del checkout principal, calculada con `git rev-parse --git-common-dir` para
+que valga también desde un worktree); si no la hay, la de usuario; si no hay
+ninguna, o el comando falla, escribe `desconocida`.
 
 Para que un repo pueda despachar necesita su agente de desarrollo en
 `.claude/agents/<nombre>.md` (p. ej. `dev-python` en job-finder,
