@@ -36,6 +36,7 @@ antes de abrir un PR:
 bash -n install-sityos-agents.sh plugins/ceo-system/hooks/deny-dangerous.sh plugins/ceo-system/tests/deny-dangerous.test.sh tools/sync-codex-agents.sh tools/tests/sync-codex-agents.test.sh
 bash plugins/ceo-system/tests/deny-dangerous.test.sh
 bash tools/tests/sync-codex-agents.test.sh
+bash tools/sync-codex-agents.sh --check .
 claude plugin validate --strict .
 claude plugin validate --strict ./plugins/ceo-system
 ```
@@ -43,10 +44,12 @@ claude plugin validate --strict ./plugins/ceo-system
 1. Sintaxis de los scripts Bash.
 2. Casos permitidos y bloqueados del guardarraíl (exit 0 = todo verde).
 3. Casos del generador del espejo Codex.
-4. Manifiesto del marketplace.
-5. Manifiesto y componentes del plugin.
+4. `.codex/agents/` al día con `.claude/agents/`. Si falla, regenera con
+   `bash tools/sync-codex-agents.sh .` y commitea el resultado.
+5. Manifiesto del marketplace.
+6. Manifiesto y componentes del plugin.
 
-`ci.yml` repite los cinco y añade:
+`ci.yml` repite los seis y añade:
 
 ```bash
 shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh tools/*.sh tools/tests/*.sh
