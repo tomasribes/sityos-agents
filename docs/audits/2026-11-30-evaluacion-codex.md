@@ -54,7 +54,7 @@ El gate se ejecutó fuera del sandbox tras autorización porque jq y Claude no e
 
 ## Arquitectura actual
 
-[Diagrama vectorial en el PDF](../../output/pdf/sityos-agents-evaluacion-arquitectura-2026-11-30.pdf)
+_Diagrama vectorial solo en la versión PDF del informe (privada, fuera del repo)._
 
 El repositorio combina **distribución de instrucciones personales** con **un plugin de coordinación por proyecto**. No es un motor de agentes independiente: Claude Code aporta la ejecución, las herramientas, la delegación y parte del control de permisos. Linear conserva el estado del trabajo; GitHub conserva código, revisiones y CI.
 
@@ -250,7 +250,7 @@ La auditoría del 25-11 ya identificó parte de esta deuda. Se ha vuelto a compr
 
 ## Arquitectura recomendada
 
-[Diagrama vectorial en el PDF](../../output/pdf/sityos-agents-evaluacion-arquitectura-2026-11-30.pdf)
+_Diagrama vectorial solo en la versión PDF del informe (privada, fuera del repo)._
 
 **Núcleo de contratos:** especificaciones de roles, tareas, resultados y políticas sin nombres de herramientas de un host. Mantener skills y prompts legibles en Markdown; añadir un manifiesto pequeño validado, sin crear un lenguaje de orquestación general.
 
