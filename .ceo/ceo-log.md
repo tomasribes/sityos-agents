@@ -269,3 +269,13 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: DEV-54 · sin hueco · DEV-69 · sin hueco
 - Lecciones: Los dos PRs abiertos (#32 feat/agent-battery, #33 fix/pr-contract-linear-states) no tienen issue de Linear y ocupan todo `max_open_prs`. `claude plugin list --json` devolvió seis versiones de ceo-system (0.3.1 y 0.4.0, varios scopes); se registra `desconocida` en vez de elegir una (lo resuelve DEV-69).
 - Errores: ninguno
+
+### 2026-11-30 23:52 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261130T235231Z · ceo-system desconocida · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@e08cf17
+- Lanzados:
+  - DEV-54 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/41
+  - DEV-69 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/42
+- Descartados y motivo: ninguno
+- Lecciones: `claude plugin list --json` devuelve seis instalaciones de ceo-system (0.3.1 ×3, 0.4.0 ×2, 0.5.0) y el comando actual no puede elegir una, así que la versión queda `desconocida`. Es el fallo que corrige DEV-69 (PR #42). DEV-69 deja sin probar el criterio 4 en agencia-ia-trt y job-finder: el dueño tiene que ejecutarlo a mano antes de fusionar.
+- Errores: ninguno
