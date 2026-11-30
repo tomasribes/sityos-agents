@@ -261,3 +261,11 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   2. Un issue en In Progress con el PR abierto no cuenta en `en_revision`, así que el CEO debe buscar los PR abiertos para medir de verdad la cola de revisión del dueño.
   3. Esta ejecución tampoco tenía Glob ni Grep. La existencia de ficheros se comprobó con Read.
 - Errores: ninguno
+
+### 2026-11-30 16:51 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261130T165120Z · ceo-system desconocida · tomasribes/sityos-agents
+- Huecos: 0 (PRs abiertos 2/2 · en revisión 0/3) · base develop@6359a31
+- Lanzados: ninguno
+- Descartados y motivo: DEV-54 · sin hueco · DEV-69 · sin hueco
+- Lecciones: Los dos PRs abiertos (#32 feat/agent-battery, #33 fix/pr-contract-linear-states) no tienen issue de Linear y ocupan todo `max_open_prs`. `claude plugin list --json` devolvió seis versiones de ceo-system (0.3.1 y 0.4.0, varios scopes); se registra `desconocida` en vez de elegir una (lo resuelve DEV-69).
+- Errores: ninguno

@@ -1,0 +1,72 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Gate: bash -n (sintaxis)",
+      "type": "shell",
+      "command": "bash -n install-sityos-agents.sh plugins/ceo-system/hooks/deny-dangerous.sh plugins/ceo-system/tests/deny-dangerous.test.sh tools/sync-codex-agents.sh tools/tests/sync-codex-agents.test.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Gate: tests del hook deny-dangerous",
+      "type": "shell",
+      "command": "bash plugins/ceo-system/tests/deny-dangerous.test.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Gate: tests del generador Codex",
+      "type": "shell",
+      "command": "bash tools/tests/sync-codex-agents.test.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Gate: plugin validate (raíz)",
+      "type": "shell",
+      "command": "claude plugin validate --strict .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Gate: plugin validate (ceo-system)",
+      "type": "shell",
+      "command": "claude plugin validate --strict ./plugins/ceo-system",
+      "problemMatcher": []
+    },
+    {
+      "label": "Gate: todo (como CI)",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Gate: bash -n (sintaxis)",
+        "Gate: tests del hook deny-dangerous",
+        "Gate: tests del generador Codex",
+        "Codex: comprobar espejo de agentes",
+        "Gate: plugin validate (raíz)",
+        "Gate: plugin validate (ceo-system)"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint: shellcheck (-S error, como CI)",
+      "type": "shell",
+      "command": "shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh tools/*.sh tools/tests/*.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "Codex: comprobar espejo de agentes",
+      "type": "shell",
+      "command": "bash tools/sync-codex-agents.sh --check .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Codex: regenerar espejo de agentes",
+      "type": "shell",
+      "command": "bash tools/sync-codex-agents.sh .",
+      "problemMatcher": []
+    },
+    {
+      "label": "Debug: tests del hook con bash -x",
+      "type": "shell",
+      "command": "bash -x plugins/ceo-system/tests/deny-dangerous.test.sh",
+      "problemMatcher": []
+    }
+  ]
+}
