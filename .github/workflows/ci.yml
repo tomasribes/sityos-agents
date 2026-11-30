@@ -41,6 +41,9 @@ jobs:
       - name: Codex mirror generator tests
         run: bash tools/tests/sync-codex-agents.test.sh
 
+      - name: Codex mirror up to date
+        run: bash tools/sync-codex-agents.sh --check .
+
       - name: Validate marketplace
         run: claude plugin validate --strict .
 

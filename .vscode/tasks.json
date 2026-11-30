@@ -38,6 +38,7 @@
         "Gate: bash -n (sintaxis)",
         "Gate: tests del hook deny-dangerous",
         "Gate: tests del generador Codex",
+        "Codex: comprobar espejo de agentes",
         "Gate: plugin validate (raíz)",
         "Gate: plugin validate (ceo-system)"
       ],
