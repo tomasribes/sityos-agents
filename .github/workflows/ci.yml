@@ -17,7 +17,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # Full history and tags: tools/check-release-version.sh diffs against the latest
+      # ceo-system-v* tag. On pull_request, HEAD is the merge commit.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -33,16 +37,25 @@ jobs:
           claude --version
 
       - name: Syntax check (bash -n)
-        run: bash -n install-sityos-agents.sh plugins/ceo-system/hooks/deny-dangerous.sh plugins/ceo-system/tests/deny-dangerous.test.sh tools/sync-codex-agents.sh tools/tests/sync-codex-agents.test.sh
+        run: bash -n install-sityos-agents.sh plugins/ceo-system/hooks/deny-dangerous.sh plugins/ceo-system/tests/deny-dangerous.test.sh tools/sync-codex-agents.sh tools/tests/sync-codex-agents.test.sh tools/check-release-version.sh tools/tests/check-release-version.test.sh plugins/ceo-system/scripts/ceo-doctor.sh plugins/ceo-system/tests/ceo-doctor.test.sh
 
       - name: Hook tests
         run: bash plugins/ceo-system/tests/deny-dangerous.test.sh
+
+      - name: Doctor tests
+        run: bash plugins/ceo-system/tests/ceo-doctor.test.sh
 
       - name: Codex mirror generator tests
         run: bash tools/tests/sync-codex-agents.test.sh
 
       - name: Codex mirror up to date
         run: bash tools/sync-codex-agents.sh --check .
+
+      - name: Release version check tests
+        run: bash tools/tests/check-release-version.test.sh
+
+      - name: Release version check
+        run: bash tools/check-release-version.sh
 
       - name: Validate marketplace
         run: claude plugin validate --strict .
@@ -51,4 +64,4 @@ jobs:
         run: claude plugin validate --strict ./plugins/ceo-system
 
       - name: Shellcheck (errors only)
-        run: shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh tools/*.sh tools/tests/*.sh
+        run: shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh plugins/ceo-system/scripts/*.sh tools/*.sh tools/tests/*.sh

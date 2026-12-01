@@ -1,0 +1,71 @@
+# Fixture: same structure as AI-Automation/.ceo/config.yml, fictitious values.
+# Inline lists, quotes inside commands and end-of-line comments must parse without
+# "ERROR yaml"; agents.docs/content (missing plugin agents) and agents.frontend
+# (not a role label) must be reported.
+
+project: demo-web            # fictitious
+archetype: web-cms           # public site · deploy on master
+
+linear:
+  team: DEV
+  owner_team: TOM            # owner decisions
+  project: Demo Web
+  line: "Producto propio"    # project label group "line"
+  states:
+    backlog: Backlog
+    proposed: Proposed
+    ready: Ready
+    in_progress: In Progress
+    in_review: In Review
+    human: Human review
+    blocked: Blocked
+    live: Pending live       # merged to develop, waiting for deploy
+    done: Done               # only the verifier moves issues here
+
+live:
+  url: https://demo.example.com   # public site
+  deploy_branch: master
+  deploy_workflow: build-release.yml
+  rollback_workflow: 'rollback.yml'
+
+autonomy:
+  ceiling: L2
+  default: L0                # bootstrap
+
+limits:
+  max_new_issues_per_run: 3
+  max_open_prs: 2
+  max_awaiting_human: 3
+  max_pr_diff_lines: 400
+  max_open_issues_workspace: 200
+  daily_token_budget: 1000000
+
+branches:
+  base: develop
+  protected: [master, "release"]   # owner-only merge
+
+gate:
+  required: true
+  commands:
+    - make drush c="cr"
+    - make composer c="validate --no-check-publish"   # quotes inside a plain scalar
+    - "bash -c 'vendor/bin/phpcs --standard=Drupal docroot/modules/custom'"
+    - 'echo "it''s fine" #not a comment'
+  pending: [make phpstan, "make test-js"]
+  config_export_check: make drush c="cex --diff"
+
+zones:
+  human_only: ["config/sync/**", ".github/**", "**/.env*"]
+  forbidden:
+    - "private-files/**"
+  sandbox: []
+
+agents:
+  dev: dev-demo
+  frontend: dev-demo          # not a role label
+  reviewer: ceo-system:review-code
+  docs: ceo-system:docs       # not in the plugin
+  content: ceo-system:content
+
+notify:
+  digest_hour: "08:30"       # Europe/Madrid

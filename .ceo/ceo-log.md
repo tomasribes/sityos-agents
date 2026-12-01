@@ -336,3 +336,51 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: ninguno
 - Lecciones: la integración Git de Linear volvió a dejar el issue en In Progress al enlazar el PR (igual que DEV-72); el agente lo movió a In Review. Revisar la automatización Git del team DEV.
 - Errores: ninguno
+
+### 2026-12-01T15:07Z · sityos-agents · live-verify
+- Ejecución: ceo-run-20261201T151311Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Done: DEV-72 (PR #45, run 46669864279), DEV-73 (PR #46, run 46674202448), DEV-74 (PR #48, run 46674202448), DEV-54 (PR #41, run 46669864279).
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-69 (PR #42, run 46669864279) en Pending live con `needs-human`, a la espera de que el dueño confirme la línea `Ejecución` en un consumidor.
+- Lecciones: la sección de verificación de DEV-69 dice "No aplica" pero añade una condición observable solo en un repo consumidor, así que el verificador no la puede cerrar solo. Conviene redactar estos issues como "No aplica" sin condiciones extra, o con un check explícito de dueño.
+### 2026-12-01T15:12Z · sityos-agents
+- Ejecución: ceo-run-20261201T151311Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Creados:
+  - Milestones KR2.6 (2026-12-12), KR1.6 (2026-12-12) y KR2.5 (2026-12-15).
+  - DEV-75 (KR2.6, High). La revisión deja una marca `<!-- ceo-review ... head=<40 hex> -->` y lee el CI del SHA revisado con `gh api .../commits/<sha>/check-runs`. Antes de pasar a Human review relee `headRefOid` y no promociona si ha cambiado. `/review` deduplica por marca, `agent` y autor `gh api user`. Cubre H04. Sube la versión a 0.5.4.
+  - DEV-76 (KR1.6, High). `tools/check-release-version.sh` y su test, en `ci.yml` con `fetch-depth: 0`. Comprueba que las tres versiones coinciden y exige un bump frente al último tag si cambia `plugins/ceo-system`. `release-tag.yml` falla si el tag ya existe con otro contenido. Cubre H11. No sube versión.
+  - DEV-77 (KR2.5 parte 1, High, bloqueado por DEV-75 y DEV-76). `plugins/ceo-system/scripts/ceo-doctor.sh` en bash y awk, con un subconjunto de YAML que falla cerrado. Valida el esquema mínimo y resuelve roles a agentes. Avisa si falta `agents.reviewer` o si el dev no carga `dev-protocol` (H14). Lleva fixtures, entre ellas una con la estructura de AI-Automation.
+- Descartados y motivo: KR2.5 parte 2, KR3.3 y KR4.2 por el tope de 3 y el orden de los Active milestones. KR4.2 sigue bloqueado por KR2.5. El resto de KR1.5 (`docs/compat/codex.md`) no está listado como issue existente.
+- Preguntas abiertas: ninguna nueva. TOM-30 sigue en In Progress desde el 26-11 y TOM-31 en Todo.
+- Lecciones:
+  1. Cada cambio en `plugins/ceo-system/**` sube la versión en los mismos manifiestos, así que dos issues de plugin del mismo lote siempre chocan y van encadenados con `blocked by`. Para tener dos en paralelo, uno de los dos no debe tocar el plugin (aquí DEV-76: `tools/` y `.github/`).
+  2. Antes de fijar el esquema del doctor leí la config de un consumidor real (AI-Automation). Tiene roles sin label (`frontend`) y agentes `ceo-system:docs` y `ceo-system:content` que no existen. Las fixtures y los criterios tienen que reflejar las configs reales, no solo la de este repo.
+  3. Para elegir el lenguaje de un script nuevo, el precedente del repo es motivo suficiente: `sync-codex-agents.sh` ya lee YAML con awk. Así se evita una pregunta al dueño.
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé la existencia de los ficheros con Read.
+- Errores: ninguno
+
+### 2026-12-01T15:16Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T152027Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@4f5dd2e
+- Lanzados:
+  - DEV-75 → dev-plugin · In Review · PR #51
+  - DEV-76 → dev-plugin · In Review · PR #52
+- Descartados y motivo: ninguno
+- Lecciones: `gh pr create` falló dos veces en DEV-75 con un error GraphQL de GitHub; el agente comprobó que no existía el PR y lo abrió con `gh api POST .../pulls`. DEV-76 detectó que el tag `ceo-system-v*` más alto es 0.5.1 mientras los manifiestos están en 0.5.3.
+- Errores: ninguno
+
+### 2026-12-01T15:58Z · sityos-agents · live-verify
+- Ejecución: live-verify-20261201T155850Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Done: ninguno.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-75 y DEV-76 pendientes de master (todavía no hay merge `develop` → `master`). DEV-69 espera la confirmación del dueño (needs-human).
+- Lecciones: ninguna. DEV-69 tiene un check que solo se puede comprobar en un repo consumidor, que usa el tag publicado y no master. Para estos issues de instrucciones del plugin convendría escribir `No aplica`, o un check observable en este repo.
+- Errores: ninguno
+
+### 2026-12-01 18:05 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T181501Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@21eeffa
+- Lanzados: DEV-77 → dev-plugin · In Progress · PR #54 (draft)
+- Descartados y motivo: ninguno
+- Lecciones: DEV-77 superó el tope de 400 líneas (+908/-6) y el PR quedó en draft, por eso el issue sigue In Progress; el issue pedía fixtures versionados y cambios en ci.yml y manifiestos (zonas human_only), así que el tamaño estaba mal estimado. El agente propone dividirlo en (1) parser y esquema, (2) resolución de agentes, H14 y README. Pendiente del dueño: `skills: ceo-system:dev-protocol` en dev-plugin, test del doctor en `gate.commands` y en *Comprobación* de AGENTS.md; en AI-Automation el doctor da ERROR en agents.docs, content, frontend y tester.
+- Errores: ninguno

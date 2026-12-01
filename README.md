@@ -120,7 +120,10 @@ plugins/ceo-system/
 ├── hooks/
 │   ├── hooks.json                     PreToolUse sobre Bash y herramientas de ficheros
 │   └── deny-dangerous.sh              guardarraíl (falla cerrado)
-└── tests/deny-dangerous.test.sh       batería de casos del guardarraíl
+├── scripts/ceo-doctor.sh              doctor: valida .ceo/config.yml y resuelve roles a agentes (solo lectura)
+└── tests/
+    ├── deny-dangerous.test.sh         batería de casos del guardarraíl
+    └── ceo-doctor.test.sh             casos del doctor (fixtures en tests/fixtures/doctor/)
 ```
 
 ### Instalación
@@ -243,8 +246,19 @@ repo; el nombre del secreto es un ejemplo).
   un run verde de `ci.yml` por push a `master`. Etiqueta ese mismo commit con
   `ceo-system-v<versión de plugin.json>` y falla sin crear tag si la versión
   no coincide con la del catálogo. Un tag existente no se mueve ni se
-  sobrescribe: el run termina en verde con un aviso. Ningún agente crea ni
-  empuja tags.
+  sobrescribe: si `plugins/ceo-system` y `.claude-plugin` son iguales en el
+  tag y en el commit, el run termina en verde con un aviso; si difieren, falla
+  con `::error::Tag <tag> exists with different content` (la misma versión no
+  puede describir dos plugins). Ningún agente crea ni empuja tags.
+
+- **Gate de versión en PR:** `ci.yml` ejecuta `tools/check-release-version.sh`
+  en cada PR y push a `develop`/`master` (con sus casos en
+  `tools/tests/check-release-version.test.sh`). Falla si las tres versiones no
+  coinciden, o si `plugins/ceo-system` cambia respecto al mayor tag
+  `ceo-system-v*` y la versión no es mayor que la de ese tag. Un PR que solo
+  toca `tools/`, `.github/` o la documentación no necesita subir la versión.
+  Varios PRs entre dos releases comparten el mismo bump. En local:
+  `bash tools/check-release-version.sh`.
 
 **Qué versión carga Claude.** `claude plugin list` muestra cada plugin
 instalado con su versión, su ámbito y si está habilitado. Para ver solo
@@ -266,6 +280,17 @@ y `.ceo/config.yml`. Si falta alguno, `/ceo-system:ceo-run` responde en local
 `Falta <fichero>` con una línea sobre qué debe contener y termina: no lanza
 subagentes, no crea issues en Linear (tampoco en `TOM`) y no escribe en
 `.ceo/ceo-log.md`.
+
+Para comprobar `.ceo/config.yml` sin tocar nada, `bash
+plugins/ceo-system/scripts/ceo-doctor.sh <repo>` valida el esquema mínimo
+(claves obligatorias, los nueve estados, autonomía, límites, `gate.commands`,
+`zones.human_only`), resuelve cada `agents.<rol>` a su fichero
+(`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`) y avisa si
+falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. Imprime
+una línea `OK`, `WARN` o `ERROR` por comprobación y sale con 1 si hay algún
+`ERROR`. Solo lee un subconjunto de YAML (mapas de hasta tres niveles con dos
+espacios, escalares, listas `- x` y `[a, b]`, comentarios): lo demás es
+`ERROR yaml <línea>` y no se comprueba nada más.
 
 ### Ciclo de trabajo
 
@@ -358,9 +383,16 @@ de qué es global y qué es local: [`docs/agents-battery.md`](docs/agents-batter
 `/ceo-system:review [PR ...]` lanza `agents.reviewer` (p. ej. `ceo-system:review-code`)
 sobre los PRs abiertos cuyo issue está en In Review, como máximo 3 por ejecución y
 nunca dos veces sobre el mismo head. El revisor trabaja en solo lectura sobre un SHA
-fijado, verifica cada hallazgo contra ruta y línea, publica un comentario y mueve el
-issue a Human review si no hay bloqueantes. Nunca aprueba ni fusiona y no escribe en
-`ceo-log.md`.
+fijado, verifica cada hallazgo contra ruta y línea y publica un comentario cuya
+primera línea es una marca oculta
+(`<!-- ceo-review agent=… repo=… pr=… base=<sha> head=<sha> -->`, SHA completos).
+Lee el CI del SHA revisado (`gh api …/commits/<sha>/check-runs`), no el del head
+actual. Mueve el issue a Human review solo si no hay bloqueantes, el CI de ese SHA
+está verde o no existe y, releído justo antes de moverlo, el PR sigue en ese head; si
+avanzó, deja el issue en In Review con el aviso `Head cambió`. Desde 0.5.4 un PR solo
+cuenta como revisado si tiene esa marca con su head completo, escrita por la cuenta
+de `gh api user`; el texto antiguo `Head revisado: <sha corto>` ya no cuenta. Nunca
+aprueba ni fusiona y no escribe en `ceo-log.md`.
 
 ### Guardarraíl
 
