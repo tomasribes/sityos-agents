@@ -327,3 +327,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   - DEV-74 · blockedBy DEV-73 (Ready)
 - Lecciones: Ninguna
 - Errores: ninguno
+
+### 2026-12-01 14:56 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T145632Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@09d5857
+- Lanzados:
+  - DEV-74 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/48
+- Descartados y motivo: ninguno
+- Lecciones: la integración Git de Linear volvió a dejar el issue en In Progress al enlazar el PR (igual que DEV-72); el agente lo movió a In Review. Revisar la automatización Git del team DEV.
+- Errores: ninguno
