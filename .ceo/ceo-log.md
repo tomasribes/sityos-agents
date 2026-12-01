@@ -368,3 +368,11 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: ninguno
 - Lecciones: `gh pr create` falló dos veces en DEV-75 con un error GraphQL de GitHub; el agente comprobó que no existía el PR y lo abrió con `gh api POST .../pulls`. DEV-76 detectó que el tag `ceo-system-v*` más alto es 0.5.1 mientras los manifiestos están en 0.5.3.
 - Errores: ninguno
+
+### 2026-12-01T15:58Z · sityos-agents · live-verify
+- Ejecución: live-verify-20261201T155850Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Done: ninguno.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-75 y DEV-76 pendientes de master (todavía no hay merge `develop` → `master`). DEV-69 espera la confirmación del dueño (needs-human).
+- Lecciones: ninguna. DEV-69 tiene un check que solo se puede comprobar en un repo consumidor, que usa el tag publicado y no master. Para estos issues de instrucciones del plugin convendría escribir `No aplica`, o un check observable en este repo.
+- Errores: ninguno
