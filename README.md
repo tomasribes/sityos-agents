@@ -286,7 +286,14 @@ plugins/ceo-system/scripts/ceo-doctor.sh <repo>` valida el esquema mínimo
 (claves obligatorias, los nueve estados, autonomía, límites, `gate.commands`,
 `zones.human_only`), resuelve cada `agents.<rol>` a su fichero
 (`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`) y avisa si
-falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. Imprime
+falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. También
+resuelve las `skills:` de cada agente (`ceo-system:<x>` que no existe en el plugin
+es `ERROR`; una skill sin prefijo que no está en `<repo>/.claude/skills/` o con otro
+prefijo es `WARN`), avisa si el agente dev declara `tools:` sin alguna de las cuatro
+herramientas de Linear (`get_issue`, `list_comments`, `save_comment`,
+`save_issue`) y, si un agente local tiene espejo en `.codex/agents/<nombre>.toml`,
+avisa de las claves que el espejo descarta (`tools`, `skills`, `model`,
+`maxTurns`). Imprime
 una línea `OK`, `WARN` o `ERROR` por comprobación y sale con 1 si hay algún
 `ERROR`. Solo lee un subconjunto de YAML (mapas de hasta tres niveles con dos
 espacios, escalares, listas `- x` y `[a, b]`, comentarios): lo demás es
