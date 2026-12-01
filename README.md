@@ -243,8 +243,19 @@ repo; el nombre del secreto es un ejemplo).
   un run verde de `ci.yml` por push a `master`. Etiqueta ese mismo commit con
   `ceo-system-v<versión de plugin.json>` y falla sin crear tag si la versión
   no coincide con la del catálogo. Un tag existente no se mueve ni se
-  sobrescribe: el run termina en verde con un aviso. Ningún agente crea ni
-  empuja tags.
+  sobrescribe: si `plugins/ceo-system` y `.claude-plugin` son iguales en el
+  tag y en el commit, el run termina en verde con un aviso; si difieren, falla
+  con `::error::Tag <tag> exists with different content` (la misma versión no
+  puede describir dos plugins). Ningún agente crea ni empuja tags.
+
+- **Gate de versión en PR:** `ci.yml` ejecuta `tools/check-release-version.sh`
+  en cada PR y push a `develop`/`master` (con sus casos en
+  `tools/tests/check-release-version.test.sh`). Falla si las tres versiones no
+  coinciden, o si `plugins/ceo-system` cambia respecto al mayor tag
+  `ceo-system-v*` y la versión no es mayor que la de ese tag. Un PR que solo
+  toca `tools/`, `.github/` o la documentación no necesita subir la versión.
+  Varios PRs entre dos releases comparten el mismo bump. En local:
+  `bash tools/check-release-version.sh`.
 
 **Qué versión carga Claude.** `claude plugin list` muestra cada plugin
 instalado con su versión, su ámbito y si está habilitado. Para ver solo
