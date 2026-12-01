@@ -49,11 +49,20 @@ claude plugin validate --strict ./plugins/ceo-system
 5. Manifiesto del marketplace.
 6. Manifiesto y componentes del plugin.
 
-`ci.yml` repite los seis y añade:
+`ci.yml` repite los seis (con `tools/check-release-version.sh` y su test
+también en `bash -n`) y añade, tras el paso 4, el gate de versión del plugin, y
+al final shellcheck:
 
 ```bash
+bash tools/tests/check-release-version.test.sh
+bash tools/check-release-version.sh
 shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh tools/*.sh tools/tests/*.sh
 ```
+
+`check-release-version.sh` falla si las versiones de `plugin.json` y
+`marketplace.json` no coinciden, o si `plugins/ceo-system` cambió desde el
+último tag `ceo-system-v*` sin subir la versión. Ejecútalos también en local
+antes del PR hasta que estén en `gate.commands`.
 
 ## Lo que no se ejecuta
 
