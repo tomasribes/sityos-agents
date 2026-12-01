@@ -476,10 +476,10 @@ claude plugin validate --strict .
 
 ### Codex CLI
 
-El plugin está pensado para Claude Code. En Codex no es seguro todavía: Codex usa
-una copia en caché desfasada, no tiene los agentes del plugin y no aplica el
-guardarraíl hasta que lo marcas como de confianza. Estado por componente, pruebas
-y cambios pendientes: [`docs/compat/codex.md`](docs/compat/codex.md).
+ceo-system es solo para Claude Code este periodo y está desactivado en Codex. Codex
+solo migra `pm-digest`, no tiene los agentes del plugin y nombra distinto las
+herramientas de Linear; el guardarraíl y las skills sí funcionan. Estado por
+componente y pruebas del dueño: [`docs/compat/codex.md`](docs/compat/codex.md).
 
 Espejo de los agentes de un repo para Codex: `.codex/agents/*.toml` se genera desde
 `.claude/agents/*.md` con `tools/sync-codex-agents.sh <repo>` (`--check` falla si hay
