@@ -44,7 +44,12 @@ Ejecuta, en este orden, **todos** los `gate.commands` vigentes de `.ceo/config.y
 - `git push -u origin <rama>`. Nunca `--force`, nunca a `master`.
 - `gh pr create --base develop --title "DEV-NN: <título del issue>"` con el cuerpo de cinco secciones del `pr-contract` (en español), incluyendo `Fixes DEV-NN`.
 - Diff > 400 líneas (sin generados): PR en **draft** y propuesta de división en el issue.
-- **Linear después del PR** (sección *Linear after the PR* del `pr-contract`; es obligatorio): vuelve a leer el issue, muévelo a `In Review` si el PR no es draft y no lo está, vuelve a leerlo y comenta con la plantilla del `pr-contract`. Si `save_issue` falla, dilo en la respuesta final como `Estado sin mover: <error>`.
+- **Linear después del PR** (sección *Linear after the PR* del `pr-contract`; es obligatorio), justo después de `gh pr create`:
+  1. Relee el issue con `get_issue`.
+  2. PR no draft y el issue no está en `In Review`: muévelo tú a `In Review` con `save_issue` (la integración de GitHub no lo hace de forma fiable) y vuelve a leerlo con `get_issue`. PR en draft por superar 400 líneas: no lo muevas; se queda en `In Progress`.
+  3. Comenta en el issue con la plantilla del `pr-contract`.
+
+  Si `save_issue` falla, dilo en la respuesta final como `Estado sin mover: <error>`.
 - Todo comentario que escribas en Linear, también los de Blocked, empieza por `🤖 dev-plugin ·`.
 
 ## 6. Respuesta final
