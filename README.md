@@ -118,6 +118,7 @@ plugins/ceo-system/
 ├── commands/
 │   ├── ceo-run.md                     → /ceo-system:ceo-run      (goals.md → issues en Proposed)
 │   ├── dispatch.md                    → /ceo-system:dispatch     (issues Ready → agentes → PRs)
+│   ├── doctor.md                      → /ceo-system:doctor       (config, rama base y estados de Linear; solo lectura)
 │   ├── live-verify.md                 → /ceo-system:live-verify  (Pending live → Done/Blocked)
 │   ├── pm-digest.md                   → /ceo-system:pm-digest
 │   └── review.md                      → /ceo-system:review       (PRs en In Review → revisor)
@@ -306,6 +307,15 @@ una línea `OK`, `WARN` o `ERROR` por comprobación y sale con 1 si hay algún
 `ERROR`. Solo lee un subconjunto de YAML (mapas de hasta tres niveles con dos
 espacios, escalares, listas `- x` y `[a, b]`, comentarios): lo demás es
 `ERROR yaml <línea>` y no se comprueba nada más.
+
+En una sesión con el plugin, `/ceo-system:doctor` ejecuta ese script sobre la
+raíz del repo y, si pudo leer la config, añade lo que el script no comprueba
+sin red: que existe `origin/<branches.base>` (sin `git fetch`), que el
+proyecto `linear.project` existe (`WARN` si tiene el label `agent-paused`) y
+que los nueve `linear.states` existen con ese nombre exacto en `linear.team`.
+Avisa también si existe `.ceo/PAUSE`, pero se ejecuta igual. Termina con
+`doctor: <n> errores, <n> avisos` sumando ambas partes. Es de solo lectura: no
+escribe en Linear ni en ficheros, no usa `gh` y no escribe en el log.
 
 ### Ciclo de trabajo
 
