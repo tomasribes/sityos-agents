@@ -9,17 +9,21 @@ sityos-agents/
 ├── install-sityos-agents.sh        ← Script de instalación
 ├── global/
 │   └── CLAUDE.md                   → ~/.claude/CLAUDE.md (symlink, --link-claude-md)
-├── agents/                         (symlinks, se editan aquí y aplican al instante)
+├── agents/                         skills sityos-* (symlinks, se editan aquí y aplican al instante)
 │   ├── sityos-frontend/SKILL.md    → ~/.claude/skills/sityos-frontend
 │   ├── sityos-drupal/SKILL.md      → ~/.claude/skills/sityos-drupal
 │   ├── sityos-devops/SKILL.md      → ~/.claude/skills/sityos-devops
 │   └── sityos-content/SKILL.md     → ~/.claude/skills/sityos-content
 └── project-override/
-    ├── CLAUDE.md                   → <proyecto>/CLAUDE.md (p.ej. ~/ai-projects/AI-Automation)
+    ├── CLAUDE.md                   → <proyecto>/CLAUDE.md (plantilla mínima, solo si no existe)
+    ├── examples/
+    │   └── drupal.md               ejemplo para un proyecto Drupal (no se instala)
     └── .claude/commands/
         ├── drupal-module.md        → /drupal-module <nombre>
-        └── content-page.md        → /content-page <tipo> <tema>
+        └── content-page.md         → /content-page <tipo> <tema> [idiomas]
 ```
+
+El directorio `agents/` contiene skills, no agentes de Claude Code.
 
 ## Instalación rápida
 
@@ -43,11 +47,15 @@ de `~/.claude/CLAUDE.md` una vez enlazado con `--link-claude-md`. Contiene:
 - Convenciones de proyecto (`AGENTS.md` canónico), índice de `~/ai-projects` y sistema CEO
 
 ### Proyecto (`<proyecto>/CLAUDE.md`)
-Override que aplica **solo dentro de ese directorio**. Contiene:
-- Stack específico del proyecto
-- Variables de entorno requeridas
-- Comandos frecuentes
-- Decisiones de arquitectura
+Override que aplica **solo dentro de ese directorio**. `install-sityos-agents.sh --project`
+copia una plantilla mínima de `project-override/CLAUDE.md` (si el proyecto aún no tiene
+`CLAUDE.md`) y los comandos de `project-override/.claude/commands/`:
+- Primera línea `@AGENTS.md`: el `AGENTS.md` del proyecto es canónico (stack, estructura,
+  ramas, estándares) y la plantilla no trae uno.
+- Después, solo secciones con marcadores `<...>` para lo propio de Claude Code: comandos de
+  arranque, slash commands del proyecto y notas de skills, hooks o permisos.
+- Sin datos de ningún proyecto real. Para un proyecto Drupal, `project-override/examples/drupal.md`
+  trae un ejemplo (`docroot/`, `make drush`/`make composer`, PRs a `develop`) que se copia a mano.
 
 ## Uso de los skills en Claude Code
 
