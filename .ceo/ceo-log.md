@@ -368,3 +368,19 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: ninguno
 - Lecciones: `gh pr create` falló dos veces en DEV-75 con un error GraphQL de GitHub; el agente comprobó que no existía el PR y lo abrió con `gh api POST .../pulls`. DEV-76 detectó que el tag `ceo-system-v*` más alto es 0.5.1 mientras los manifiestos están en 0.5.3.
 - Errores: ninguno
+
+### 2026-12-01T15:58Z · sityos-agents · live-verify
+- Ejecución: live-verify-20261201T155850Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Done: ninguno.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-75 y DEV-76 pendientes de master (todavía no hay merge `develop` → `master`). DEV-69 espera la confirmación del dueño (needs-human).
+- Lecciones: ninguna. DEV-69 tiene un check que solo se puede comprobar en un repo consumidor, que usa el tag publicado y no master. Para estos issues de instrucciones del plugin convendría escribir `No aplica`, o un check observable en este repo.
+- Errores: ninguno
+
+### 2026-12-01 18:05 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T181501Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@21eeffa
+- Lanzados: DEV-77 → dev-plugin · In Progress · PR #54 (draft)
+- Descartados y motivo: ninguno
+- Lecciones: DEV-77 superó el tope de 400 líneas (+908/-6) y el PR quedó en draft, por eso el issue sigue In Progress; el issue pedía fixtures versionados y cambios en ci.yml y manifiestos (zonas human_only), así que el tamaño estaba mal estimado. El agente propone dividirlo en (1) parser y esquema, (2) resolución de agentes, H14 y README. Pendiente del dueño: `skills: ceo-system:dev-protocol` en dev-plugin, test del doctor en `gate.commands` y en *Comprobación* de AGENTS.md; en AI-Automation el doctor da ERROR en agents.docs, content, frontend y tester.
+- Errores: ninguno
