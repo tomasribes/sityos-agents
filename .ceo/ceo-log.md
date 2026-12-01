@@ -384,3 +384,55 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: ninguno
 - Lecciones: DEV-77 superó el tope de 400 líneas (+908/-6) y el PR quedó en draft, por eso el issue sigue In Progress; el issue pedía fixtures versionados y cambios en ci.yml y manifiestos (zonas human_only), así que el tamaño estaba mal estimado. El agente propone dividirlo en (1) parser y esquema, (2) resolución de agentes, H14 y README. Pendiente del dueño: `skills: ceo-system:dev-protocol` en dev-plugin, test del doctor en `gate.commands` y en *Comprobación* de AGENTS.md; en AI-Automation el doctor da ERROR en agents.docs, content, frontend y tester.
 - Errores: ninguno
+
+### 2026-12-01T19:02Z · sityos-agents · live-verify
+- Ejecución: ceo-run-20261201T190809Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Done: DEV-75 (PR #51, merge 977d5e8), DEV-76 (PR #52, merge 94e8f2e), DEV-77 (PR #54, merge 9910d42). Los tres tienen `No aplica: marketplace local`, así que bastaba con confirmar el deploy. Los tres merge commits están en master (compare contra master = ahead). El primer run de ci.yml en success que los contiene es el 46721478825 (headSha 52c1e4b, 2026-12-01T19:01Z). No hay `rollback_workflow` en la config.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-69 espera la respuesta del dueño (checklist ya publicada, `needs-human`).
+- Lecciones: DEV-69 tiene un check observable solo en el ceo-log de un repo consumidor con el plugin publicado, y el verificador no puede comprobarlo desde fuera. Para issues de este tipo, mejor escribir `No aplica` o dar un check que se pueda ejecutar en este repo. Además, el run de ci.yml sobre master se lanza tras el merge `develop`→`master`, y los tres issues se cerraron 1 minuto después de ese run.
+
+### 2026-12-01T19:05Z · sityos-agents
+- Ejecución: ceo-run-20261201T190809Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Creados:
+  - Milestone `KR3.3 — Plantilla de proyecto` (2026-12-15).
+  - DEV-80 (KR2.5, High). En `ceo-doctor.sh`:
+    - Resuelve las skills precargadas: ERROR si falta una `ceo-system:<x>`, WARN si una sin prefijo no está en el repo o si lleva otro prefijo.
+    - Avisa con WARN si el dev declara `tools:` sin las 4 herramientas Linear de dev-protocol.
+    - Avisa con WARN (H07) cuando existe `.codex/agents/<n>.toml` y el agente declara `tools`, `skills`, `model` o `maxTurns`.
+    - Los casos del test van en línea, sin fixtures nuevas. Sube un patch de versión.
+  - DEV-81 (KR2.5, High, blocked by DEV-80). Nuevo `commands/doctor.md` de solo lectura:
+    - Ejecuta el script y para antes de Linear si hay `ERROR config` o `ERROR yaml`.
+    - Comprueba que existe `refs/remotes/origin/<base>`, sin hacer fetch.
+    - Con `get_project` y `list_issue_statuses` comprueba el proyecto, los estados y `agent-paused`.
+    - Condición de parada: el dev debe citar la documentación de que `${CLAUDE_PLUGIN_ROOT}` se sustituye en los comandos.
+  - DEV-82 (KR3.3, Medium):
+    - `project-override/CLAUDE.md` pasa a una plantilla de ≤ 25 líneas con `@AGENTS.md`.
+    - El ejemplo Drupal va a `project-override/examples/drupal.md`, corregido.
+    - `drupal-module` toma la versión de Drupal de `composer.json`.
+    - `content-page` acepta `[idiomas]`, por defecto `es,en`.
+    - En el README cambian `## Estructura` y `### Proyecto`.
+- Descartados y motivo:
+  - El doctor en el preflight de dispatch/ceo-run: AI-Automation da ERROR hoy y se pararía.
+  - Las skills sityos-* sin DDEV: tope de 3, van en el siguiente lote de KR3.3.
+  - KR4.2: bloqueado por KR2.5.
+  - `docs/compat/codex.md`: no existe issue.
+  - Cambiar el generador del espejo: es KR1.8, del siguiente periodo.
+- Preguntas abiertas: ninguna nueva. DEV-69 espera la confirmación del dueño, TOM-30 sigue en In Progress y TOM-31 en Todo.
+- Lecciones:
+  1. El progreso de un milestone en Linear solo cuenta los issues que existen. KR2.5 marcaba 100 % con una de sus tres partes hecha, así que el avance de un KR se mide contra su texto en goals.md, no contra el milestone.
+  2. DEV-77 se pasó de tamaño por las fixtures versionadas (+908 líneas). Los casos de test de un script se piden en línea (heredoc) y el issue lo dice de forma explícita.
+  3. Un issue que no toca `plugins/ceo-system/**` no sube versión y puede ir en paralelo con uno del plugin si cada uno declara su sección del README.
+  4. Antes de añadir un aviso nuevo a un validador, comprueba qué fixture lo dispararía (`dev-demo.md` sin herramientas Linear) y pide ajustarla en el mismo issue.
+  5. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
+- Errores: ninguno
+
+### 2026-12-01T19:30Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T193013Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@67c1f65
+- Lanzados:
+  - DEV-80 → dev-plugin · In Review · PR #57
+  - DEV-82 → dev-plugin · In Review · PR #56
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna. Las dos ramas contienen la base fijada. DEV-80 sube la versión a 0.5.6 en manifiestos human_only, como pide el issue, y el dueño debe revisarla. DEV-82 detecta fuera de alcance `/content-page ... ES/EN/CA` en `## Uso de los skills` del README.
+- Errores: ninguno
