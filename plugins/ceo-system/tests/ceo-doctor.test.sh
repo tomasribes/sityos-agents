@@ -50,6 +50,7 @@ run valid 0 "$(repo_from valid)"
 hasnt '^(ERROR|WARN) '
 has 'OK linear.states 9 estados'
 has 'OK agents.dev precarga ceo-system:dev-protocol'
+has 'OK agents.dev skills 2'
 has 'doctor: 0 errores, 0 avisos'
 
 run missing-state 1 "$(repo_from missing-state)"
@@ -178,6 +179,63 @@ skills: [ceo-system:pr-contract, 'ceo-system:dev-protocol']
 ---
 EOF
 
+# Preloaded skills, dev tools and Codex mirror.
+dev_case skill-missing 1 'ERROR agents.dev skill ceo-system:no-existe no existe' <<'EOF'
+---
+name: dev-demo
+description: Plugin skill that does not exist.
+skills: ceo-system:dev-protocol, ceo-system:no-existe
+---
+EOF
+count 1 '^ERROR '
+hasnt '^OK agents.dev skills'
+dev_case skill-local-absent 0 'WARN agents.dev skill local-x fuera del repo' <<'EOF'
+---
+name: dev-demo
+description: Unprefixed skill not in .claude/skills.
+skills:
+  - ceo-system:dev-protocol
+  - local-x
+---
+EOF
+repo=$(repo_from skill-local-present "$FIX/valid.yml")
+mkdir -p "$repo/.claude/skills/local-x"
+: > "$repo/.claude/skills/local-x/SKILL.md"
+printf -- '---\nname: dev-demo\ndescription: Local skill.\nskills: ceo-system:dev-protocol, local-x\n---\n' > "$repo/.claude/agents/dev-demo.md"
+run skill-local-present 0 "$repo"
+has 'OK agents.dev skills 2'
+dev_case skill-other-prefix 0 'WARN agents.dev skill otro:x no comprobable' <<'EOF'
+---
+name: dev-demo
+description: Skill from another plugin.
+skills: ceo-system:dev-protocol, otro:x
+---
+EOF
+dev_case dev-tools-no-linear 0 'WARN agents.dev sin mcp__claude_ai_Linear__save_issue' <<'EOF'
+---
+name: dev-demo
+description: Tools without Linear.
+tools: Read, Bash
+skills: ceo-system:dev-protocol
+---
+EOF
+count 4 '^WARN agents\.dev sin mcp__claude_ai_Linear__'
+has 'doctor: 0 errores, 4 avisos'
+repo=$(repo_from dev-codex "$FIX/valid.yml")
+mkdir -p "$repo/.codex/agents"
+: > "$repo/.codex/agents/dev-demo.toml"
+cat > "$repo/.claude/agents/dev-demo.md" <<'EOF'
+---
+name: dev-demo
+description: Codex mirror drops tools and model.
+model: opus
+tools: Read, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue
+---
+EOF
+run dev-codex 0 "$repo"
+has 'WARN agents.dev el espejo Codex descarta tools, model'
+count 1 'espejo Codex'
+
 # Read-only: the repo is byte-identical after a run.
 repo=$(repo_from readonly "$FIX/valid.yml")
 snapshot() { find "$1" -print | sort; find "$1" -type f -exec cksum {} + | sort; }
@@ -193,6 +251,8 @@ fi
 # This repo's own config.
 run sityos-agents 0 "$REPO_ROOT"
 hasnt '^ERROR '
+has 'OK agents.reviewer skills 2'
+has 'WARN agents.dev el espejo Codex descarta tools'
 
 echo "fails: $fails"
 exit "$fails"
