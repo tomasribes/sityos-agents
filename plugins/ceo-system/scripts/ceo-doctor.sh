@@ -1,0 +1,340 @@
+#!/usr/bin/env bash
+# CEO-system doctor: validates <repo>/.ceo/config.yml and resolves agents.<role> to files.
+#
+#   plugins/ceo-system/scripts/ceo-doctor.sh <repo>
+#
+# Prints one line per check, "<LEVEL> <key> <detail>" with LEVEL in OK, WARN or ERROR,
+# and a last line "doctor: <n> errores, <n> avisos".
+# Exit codes: 0 no errors · 1 at least one ERROR · 2 usage error.
+#
+# Read-only: writes no files and makes no network calls (no gh, no git fetch, no Linear).
+# No yq or Python: bash 3.2 + POSIX awk. Supported YAML subset (the one the real configs
+# use): maps indented with 2 spaces up to three levels, plain or quoted scalars, block
+# lists "- item", inline lists "[a, b]", and "#" comments on their own line or after a
+# space. Anything else (tab indentation, anchors, aliases, tags, "|" or ">" blocks, flow
+# maps, deeper nesting, duplicate keys) is "ERROR yaml <line>" and no other check runs:
+# the doctor never reports OK on something it could not read.
+#
+# "ceo-system:<x>" agents resolve against the plugin that contains this script
+# (<plugin>/agents/<x>.md), so it works both from this repo and from the plugin cache.
+set -euo pipefail
+
+usage() { echo "usage: $0 <repo>" >&2; exit 2; }
+
+[ $# -eq 1 ] || usage
+repo=$1
+[ -d "$repo" ] || { echo "No existe el directorio $repo" >&2; exit 2; }
+plugin_dir="$(cd "$(dirname "$0")/.." && pwd)"
+cfg="$repo/.ceo/config.yml"
+
+errors=0
+warns=0
+ok()    { printf 'OK %s %s\n' "$1" "$2"; }
+warn()  { printf 'WARN %s %s\n' "$1" "$2"; warns=$((warns + 1)); }
+error() { printf 'ERROR %s %s\n' "$1" "$2"; errors=$((errors + 1)); }
+
+finish() {
+  printf 'doctor: %d errores, %d avisos\n' "$errors" "$warns"
+  [ "$errors" -eq 0 ] || exit 1
+  exit 0
+}
+
+if [ ! -f "$cfg" ] || [ ! -r "$cfg" ]; then
+  error config "falta .ceo/config.yml"
+  finish
+fi
+
+# Flattens the YAML subset into tab-separated records:
+#   K <path> <value>   scalar          M <path>         key with no value (map or block list)
+#   L <path> <count>   inline list     I <path> <item>  list item (block or inline)
+#   E <line> <reason>  unsupported YAML
+parse_yaml() {
+  LC_ALL=C awk -v q="'" '
+    function fail(msg) { printf "E\t%d\t%s\n", NR, msg }
+    function clean(s) { gsub(/\t/, " ", s); return s }
+    function rest_ok(r) { return r ~ /^[ ]*$/ || r ~ /^[ ]+#/ }
+    # Parses one non-empty, left-trimmed scalar into V. Returns 1 if supported.
+    function scalar(s,    c, i, n, out, ch, cut) {
+      c = substr(s, 1, 1); n = length(s)
+      if (c == "\"" || c == q) {
+        out = ""
+        for (i = 2; i <= n; i++) {
+          ch = substr(s, i, 1)
+          if (c == "\"" && ch == "\\") { i++; out = out substr(s, i, 1); continue }
+          if (ch == c) {
+            if (c == q && substr(s, i + 1, 1) == q) { out = out q; i++; continue }
+            if (!rest_ok(substr(s, i + 1))) { fail("texto tras la comilla de cierre"); return 0 }
+            V = out; return 1
+          }
+          out = out ch
+        }
+        fail("comilla sin cerrar"); return 0
+      }
+      if (index("&*|>!{}[]%@`", c)) { fail("no soportado: " c); return 0 }
+      if (s ~ /^[-?]( |$)/) { fail("colección anidada no soportada"); return 0 }
+      cut = index(s, " #"); if (cut) s = substr(s, 1, cut - 1)
+      cut = index(s, "\t#"); if (cut) s = substr(s, 1, cut - 1)
+      sub(/[ \t]+$/, "", s)
+      if (index(s, ": ") || s ~ /:$/) { fail("\": \" en un valor sin comillas"); return 0 }
+      V = s; return 1
+    }
+    # Parses an inline list "[a, b]" into LI[1..LN]. Returns 1 if supported.
+    function inline(s,    n, i, ch, inq, buf, tmp) {
+      n = length(s); inq = ""; buf = ""; LN = 0
+      for (i = 2; i <= n; i++) {
+        ch = substr(s, i, 1)
+        if (inq != "") {
+          buf = buf ch
+          if (inq == "\"" && ch == "\\") { i++; buf = buf substr(s, i, 1); continue }
+          if (ch == inq) inq = ""
+          continue
+        }
+        if (ch == "\"" || ch == q) { inq = ch; buf = buf ch; continue }
+        if (ch == "[" || ch == "{") { fail("colección anidada no soportada"); return 0 }
+        if (ch == "," || ch == "]") {
+          tmp = buf; sub(/^[ ]+/, "", tmp); sub(/[ ]+$/, "", tmp); buf = ""
+          if (tmp != "") { if (!scalar(tmp)) return 0; LI[++LN] = V }
+          else if (ch == ",") { fail("elemento vacío en lista en línea"); return 0 }
+          if (ch == "]") {
+            if (!rest_ok(substr(s, i + 1))) { fail("texto tras ]"); return 0 }
+            return 1
+          }
+          continue
+        }
+        buf = buf ch
+      }
+      fail("lista en línea sin cerrar"); return 0
+    }
+    BEGIN { last = -1; started = 0 }
+    {
+      line = $0; sub(/\r$/, "", line)
+      if (line ~ /^[ \t]*$/) next
+      lead = line; sub(/[^ \t].*$/, "", lead)
+      if (index(lead, "\t")) { fail("tabulador en la indentación"); next }
+      ind = length(lead); txt = substr(line, ind + 1)
+      if (txt ~ /^#/) next
+      if (!started) { started = 1; if (txt == "---") next }
+      if (txt == "---" || txt == "...") { fail("varios documentos no soportados"); next }
+      if (ind % 2) { fail("indentación impar"); next }
+
+      if (txt ~ /^-( |$)/) {
+        if (last < 0 || (kind[last] != "open" && kind[last] != "list")) { fail("elemento de lista sin clave"); next }
+        if (ind != last * 2 + 2 && ind != last * 2) { fail("indentación de lista"); next }
+        if (kind[last] == "list" && ind != item_ind[last]) { fail("indentación de lista"); next }
+        v = substr(txt, 2); sub(/^[ ]+/, "", v)
+        if (v == "" || v ~ /^#/) { fail("elemento de lista vacío"); next }
+        if (!scalar(v)) next
+        kind[last] = "list"; item_ind[last] = ind
+        print "I\t" lastpath "\t" clean(V)
+        next
+      }
+
+      if (txt !~ /^[A-Za-z0-9_-]+:( |$)/) { fail("línea no reconocida"); next }
+      L = ind / 2
+      if (L > 2) { fail("más de tres niveles"); next }
+      if (L > 0 && kind[L - 1] != "open" && kind[L - 1] != "map") { fail("indentación sin clave padre"); next }
+      if (L > 0) kind[L - 1] = "map"
+      for (j = L; j <= 2; j++) kind[j] = ""
+      key = txt; sub(/:.*/, "", key)
+      P[L] = key; path = key
+      for (j = L - 1; j >= 0; j--) path = P[j] "." path
+      if (seen[path]++) { fail("clave duplicada " path); next }
+      last = L; lastpath = path
+      v = substr(txt, length(key) + 2); sub(/^[ ]+/, "", v)
+      if (v == "" || v ~ /^#/) { kind[L] = "open"; print "M\t" path; next }
+      if (substr(v, 1, 1) == "[") {
+        if (!inline(v)) next
+        kind[L] = "scalar"
+        print "L\t" path "\t" LN
+        for (j = 1; j <= LN; j++) print "I\t" path "\t" clean(LI[j])
+        next
+      }
+      if (!scalar(v)) next
+      kind[L] = "scalar"
+      print "K\t" path "\t" clean(V)
+    }
+  ' "$cfg"
+}
+
+if ! parsed=$(parse_yaml); then
+  error config "no se pudo leer .ceo/config.yml"
+  finish
+fi
+
+yaml_errors=$(printf '%s\n' "$parsed" | awk -F'\t' '$1 == "E" { print $2 "\t" $3 }')
+if [ -n "$yaml_errors" ]; then
+  while IFS="$(printf '\t')" read -r line reason; do
+    error yaml "$line $reason"
+  done <<EOF
+$yaml_errors
+EOF
+  finish
+fi
+ok yaml ".ceo/config.yml dentro del subconjunto soportado"
+
+# Scalar value of <path>; returns 1 if <path> is not a scalar.
+scalar_of() {
+  printf '%s\n' "$parsed" | awk -F'\t' -v p="$1" '
+    $1 == "K" && $2 == p { print $3; f = 1; exit }
+    END { exit !f }'
+}
+
+has_key() {
+  printf '%s\n' "$parsed" | awk -F'\t' -v p="$1" '
+    ($1 == "K" || $1 == "M" || $1 == "L") && $2 == p { f = 1; exit }
+    END { exit !f }'
+}
+
+# Number of items of list <path>; returns 1 if <path> is not a list.
+list_len() {
+  printf '%s\n' "$parsed" | awk -F'\t' -v p="$1" '
+    $2 != p { next }
+    $1 == "L" { inl = 1 } $1 == "M" { blk = 1 } $1 == "I" { n++ }
+    END { if (inl || (blk && n > 0)) { print n + 0; exit 0 } exit 1 }'
+}
+
+require_scalar() {
+  local key=$1 v
+  if v=$(scalar_of "$key") && [ -n "$v" ]; then
+    ok "$key" "$v"
+  elif has_key "$key"; then
+    error "$key" "vacío o no es un escalar"
+  else
+    error "$key" "falta"
+  fi
+}
+
+# Schema.
+for key in project archetype linear.team linear.project branches.base; do
+  require_scalar "$key"
+done
+
+missing_state=0
+for state in backlog proposed ready in_progress in_review human blocked live "done"; do
+  if v=$(scalar_of "linear.states.$state") && [ -n "$v" ]; then
+    :
+  elif has_key "linear.states.$state"; then
+    error "linear.states.$state" "vacío o no es un escalar"; missing_state=1
+  else
+    error "linear.states.$state" "falta"; missing_state=1
+  fi
+done
+[ $missing_state -eq 1 ] || ok linear.states "9 estados"
+
+level_default=""
+level_ceiling=""
+for key in autonomy.default autonomy.ceiling; do
+  if ! v=$(scalar_of "$key"); then
+    if has_key "$key"; then error "$key" "no es un escalar"; else error "$key" "falta"; fi
+    continue
+  fi
+  case "$v" in
+    L0|L1|L2|L3)
+      ok "$key" "$v"
+      if [ "$key" = autonomy.default ]; then level_default=${v#L}; else level_ceiling=${v#L}; fi ;;
+    *) error "$key" "fuera de L0-L3: $v" ;;
+  esac
+done
+if [ -n "$level_default" ] && [ -n "$level_ceiling" ]; then
+  if [ "$level_default" -le "$level_ceiling" ]; then
+    ok autonomy "default L$level_default <= ceiling L$level_ceiling"
+  else
+    error autonomy.default "L$level_default por encima de ceiling L$level_ceiling"
+  fi
+fi
+
+for key in max_new_issues_per_run max_open_prs max_awaiting_human max_pr_diff_lines; do
+  if ! v=$(scalar_of "limits.$key"); then
+    if has_key "limits.$key"; then error "limits.$key" "no es un escalar"; else error "limits.$key" "falta"; fi
+    continue
+  fi
+  case "$v" in
+    '' | *[!0-9]* | 0*) error "limits.$key" "no es un entero positivo: $v" ;;
+    *) ok "limits.$key" "$v" ;;
+  esac
+done
+
+if n=$(list_len gate.commands) && [ "$n" -gt 0 ]; then
+  ok gate.commands "$n comandos"
+elif has_key gate.commands; then
+  error gate.commands "no es una lista no vacía"
+else
+  error gate.commands "falta"
+fi
+
+if n=$(list_len zones.human_only); then
+  ok zones.human_only "$n rutas"
+elif has_key zones.human_only; then
+  error zones.human_only "no es una lista"
+else
+  error zones.human_only "falta"
+fi
+
+# Returns 0 when the frontmatter of $1 preloads ceo-system:dev-protocol: in a one-line
+# "skills:" (comma-separated, optionally quoted or in brackets) or as a "- item" line.
+has_dev_protocol() {
+  LC_ALL=C awk -v q="'" '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { closed = 1; exit }
+    NR > 1 && /^skills:/ {
+      v = $0; sub(/^skills:[ \t]*/, "", v); gsub(/[][]/, "", v); gsub(/"/, "", v); gsub(q, "", v)
+      n = split(v, a, ",")
+      for (i = 1; i <= n; i++) { s = a[i]; gsub(/^[ \t]+|[ \t]+$/, "", s); if (s == "ceo-system:dev-protocol") found = 1 }
+      next
+    }
+    NR > 1 {
+      s = $0; gsub(/"/, "", s); gsub(q, "", s)
+      if (s ~ /^[ \t]*-[ \t]*ceo-system:dev-protocol[ \t]*$/) found = 1
+    }
+    END { exit !(closed && found) }' "$1"
+}
+
+# Agents: agents.<role> -> agent file.
+roles=$(printf '%s\n' "$parsed" | awk -F'\t' '
+  $1 != "E" && $2 ~ /^agents\.[^.]+/ { r = $2; sub(/^agents\./, "", r); sub(/\..*/, "", r); if (!seen[r]++) print r }')
+if has_key agents && ! printf '%s\n' "$parsed" | awk -F'\t' '$1 == "M" && $2 == "agents" { f = 1 } END { exit !f }'; then
+  error agents "no es un mapa"
+fi
+
+dev_file=""
+if [ -n "$roles" ]; then
+  while read -r role; do
+    if ! v=$(scalar_of "agents.$role"); then
+      error "agents.$role" "no es un nombre de agente"
+      continue
+    fi
+    case "$role" in
+      dev|tester|reviewer|docs|content|research|pm) ;;
+      *) warn "agents.$role" "sin label role" ;;
+    esac
+    case "$v" in
+      ceo-system:*) name=${v#ceo-system:}; file="$plugin_dir/agents/$name.md"; shown="ceo-system/agents/$name.md" ;;
+      *) name=$v; file="$repo/.claude/agents/$name.md"; shown=".claude/agents/$name.md" ;;
+    esac
+    case "$name" in
+      '' | *[!A-Za-z0-9_-]*) error "agents.$role" "nombre de agente no válido: $v"; continue ;;
+    esac
+    if [ -f "$file" ]; then
+      ok "agents.$role" "$v -> $shown"
+      [ "$role" != dev ] || dev_file=$file
+    else
+      error "agents.$role" "no existe $shown ($v)"
+    fi
+  done <<EOF
+$roles
+EOF
+fi
+
+if ! has_key agents.reviewer; then
+  warn agents.reviewer "/ceo-system:review no tiene revisor"
+fi
+
+if [ -n "$dev_file" ]; then
+  if has_dev_protocol "$dev_file"; then
+    ok agents.dev "precarga ceo-system:dev-protocol"
+  else
+    warn agents.dev "sin ceo-system:dev-protocol"
+  fi
+fi
+
+finish
