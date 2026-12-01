@@ -279,3 +279,30 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: ninguno
 - Lecciones: `claude plugin list --json` devuelve seis instalaciones de ceo-system (0.3.1 ×3, 0.4.0 ×2, 0.5.0) y el comando actual no puede elegir una, así que la versión queda `desconocida`. Es el fallo que corrige DEV-69 (PR #42). DEV-69 deja sin probar el criterio 4 en agencia-ia-trt y job-finder: el dueño tiene que ejecutarlo a mano antes de fusionar.
 - Errores: ninguno
+
+### 2026-12-01T09:33Z · sityos-agents · live-verify
+- Ejecución: ceo-run-20261201T093801Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Done: DEV-53.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-54 y DEV-69, esperando el merge de develop a master y un run verde de ci.yml en master. El último run verde en master es f59ba2c, del 2026-11-30, y no contiene sus commits.
+- Lecciones: Ninguna. El repo no tiene `rollback_workflow`, así que no se comprobaron rollbacks.
+
+### 2026-12-01T09:38Z · sityos-agents
+- Ejecución: ceo-run-20261201T093801Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Creados:
+  - Milestone `KR1.7 — Guardarraíl sin huecos conocidos` (2026-12-05). No existía ninguno de los milestones del lote de la evaluación.
+  - DEV-72 (KR1.7, Urgent): reglas de push para `refs/heads/master|main`, comodines y `--all`/`--mirror`. El helper `t` exige exit 0 o 2 y cualquier otro código cuenta como fallo. Cubre H01 y T07/T08.
+  - DEV-73 (KR1.7, Urgent, blocked by DEV-72): `normalize_path` en Bash puro (léxica, `cd -P`/`pwd -P` y `readlink`, sin `realpath -m`). Los directorios sensibles ganan siempre, `.env.example` solo vale por nombre base exacto, y añade el helper `tj` para JSON crudo. Cubre H02 y T02/T03.
+  - DEV-74 (KR1.7, Urgent, blocked by DEV-73): esquema por evento y rama `apply_patch` en el script, con `hooks.json` sin tocar según E02. Cubre H03 y T04–T06.
+  - Los tres suben un patch de versión respecto a `develop` y actualizan el README en un commit aparte.
+- Descartados y motivo:
+  - KR2.6, KR2.5, KR1.6, KR3.3 y KR4.2: por el tope de 3 y porque el override de seguridad pone KR1.7 primero.
+  - Resto de KR1.5 (`docs/compat/codex.md`): goals.md no lo lista como issue existente.
+  - Desfase de la línea base de goals.md sobre `agents.reviewer`: es zona human_only y se avisa al dueño.
+- Preguntas abiertas: ninguna nueva. TOM-31 sigue pendiente y TOM-30 sigue sin hacer desde el 26-11.
+- Lecciones:
+  1. Que goals.md declare un Active milestone no significa que exista en Linear. Hay que comprobarlo con `get_project` (includeMilestones) y crear solo los que usa el lote, con la fecha de la tabla del KR.
+  2. Un KR que entero toca un mismo fichero human_only (el hook) queda en una cadena `blocked by` de N issues. Con fecha límite cercana, cada dispatch lanza solo uno, así que el riesgo de plazo hay que avisarlo en el status update.
+  3. Antes de escribir un prerrequisito, contrasta la línea base de goals.md con `.ceo/config.yml`: H14 ya está resuelto en parte (`agents.reviewer` configurado).
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
+- Errores: ninguno
