@@ -270,23 +270,80 @@ else
   error zones.human_only "falta"
 fi
 
-# Returns 0 when the frontmatter of $1 preloads ceo-system:dev-protocol: in a one-line
-# "skills:" (comma-separated, optionally quoted or in brackets) or as a "- item" line.
-has_dev_protocol() {
-  LC_ALL=C awk -v q="'" '
-    NR == 1 && $0 != "---" { exit }
-    NR > 1 && $0 == "---" { closed = 1; exit }
-    NR > 1 && /^skills:/ {
-      v = $0; sub(/^skills:[ \t]*/, "", v); gsub(/[][]/, "", v); gsub(/"/, "", v); gsub(q, "", v)
+# Prints the entries of key $2 in the frontmatter of agent file $1, one per line: a
+# one-line value (comma-separated, optionally quoted or in brackets) or "- item" lines
+# under an empty "key:". Returns 1 if the key is absent or the frontmatter is not closed.
+fm_values() {
+  LC_ALL=C awk -v k="$2" -v q="'" '
+    function emit(v,    n, i, a, s) {
+      gsub(/[][]/, "", v); gsub(/"/, "", v); gsub(q, "", v)
       n = split(v, a, ",")
-      for (i = 1; i <= n; i++) { s = a[i]; gsub(/^[ \t]+|[ \t]+$/, "", s); if (s == "ceo-system:dev-protocol") found = 1 }
-      next
+      for (i = 1; i <= n; i++) { s = a[i]; gsub(/^[ \t]+|[ \t]+$/, "", s); if (s != "") out = out s "\n" }
     }
-    NR > 1 {
-      s = $0; gsub(/"/, "", s); gsub(q, "", s)
-      if (s ~ /^[ \t]*-[ \t]*ceo-system:dev-protocol[ \t]*$/) found = 1
+    NR == 1 && $0 != "---" { exit }
+    NR == 1 { next }
+    $0 == "---" { closed = 1; exit }
+    inblock && /^[ \t]*-/ { v = $0; sub(/^[ \t]*-[ \t]*/, "", v); emit(v); next }
+    { inblock = 0 }
+    substr($0, 1, length(k) + 1) == k ":" {
+      found = 1; v = substr($0, length(k) + 2); sub(/^[ \t]+/, "", v); sub(/[ \t]+$/, "", v)
+      if (v == "") inblock = 1; else emit(v)
     }
-    END { exit !(closed && found) }' "$1"
+    END { if (closed && found) { printf "%s", out; exit 0 } exit 1 }' "$1"
+}
+
+# Returns 0 when the newline-separated list $1 contains the exact entry $2.
+in_list() {
+  case "
+$1
+" in
+    *"
+$2
+"*) return 0 ;;
+  esac
+  return 1
+}
+
+valid_name() {
+  case "$1" in '' | *[!A-Za-z0-9_-]*) return 1 ;; esac
+}
+
+# Resolves the "skills:" entries of agent file $2 (role $1): ceo-system:<x> against this
+# plugin (ERROR if missing), <x> against <repo>/.claude/skills (WARN if missing: it may
+# live in the user profile, which the doctor does not read), other prefixes WARN.
+check_skills() {
+  local role=$1 file=$2 skills s x n=0 unresolved=0
+  skills=$(fm_values "$file" skills) || return 0
+  while IFS= read -r s; do
+    [ -n "$s" ] || continue
+    n=$((n + 1))
+    case "$s" in
+      ceo-system:*)
+        x=${s#ceo-system:}
+        if ! valid_name "$x" || [ ! -f "$plugin_dir/skills/$x/SKILL.md" ]; then
+          error "agents.$role" "skill $s no existe"; unresolved=1
+        fi ;;
+      *:*) warn "agents.$role" "skill $s no comprobable"; unresolved=1 ;;
+      *)
+        if ! valid_name "$s" || [ ! -f "$repo/.claude/skills/$s/SKILL.md" ]; then
+          warn "agents.$role" "skill $s fuera del repo"; unresolved=1
+        fi ;;
+    esac
+  done <<EOF
+$skills
+EOF
+  [ "$unresolved" -eq 1 ] || [ "$n" -eq 0 ] || ok "agents.$role" "skills $n"
+}
+
+# H07: tools/sync-codex-agents.sh only writes name, description and developer_instructions,
+# so these frontmatter keys of a local agent are lost in its .codex/agents/<name>.toml.
+check_codex_mirror() {
+  local role=$1 name=$2 file=$3 key dropped=""
+  [ -f "$repo/.codex/agents/$name.toml" ] || return 0
+  for key in tools skills model maxTurns; do
+    if fm_values "$file" "$key" >/dev/null; then dropped="${dropped:+$dropped, }$key"; fi
+  done
+  [ -z "$dropped" ] || warn "agents.$role" "el espejo Codex descarta $dropped"
 }
 
 # Agents: agents.<role> -> agent file.
@@ -317,6 +374,8 @@ if [ -n "$roles" ]; then
     if [ -f "$file" ]; then
       ok "agents.$role" "$v -> $shown"
       [ "$role" != dev ] || dev_file=$file
+      check_skills "$role" "$file"
+      case "$v" in ceo-system:*) ;; *) check_codex_mirror "$role" "$name" "$file" ;; esac
     else
       error "agents.$role" "no existe $shown ($v)"
     fi
@@ -330,10 +389,18 @@ if ! has_key agents.reviewer; then
 fi
 
 if [ -n "$dev_file" ]; then
-  if has_dev_protocol "$dev_file"; then
+  if dev_skills=$(fm_values "$dev_file" skills) && in_list "$dev_skills" ceo-system:dev-protocol; then
     ok agents.dev "precarga ceo-system:dev-protocol"
   else
     warn agents.dev "sin ceo-system:dev-protocol"
+  fi
+  # The dev reads the issue and its comments, comments and moves states (dev-protocol).
+  # Without "tools:" the agent inherits every tool, so there is nothing to check.
+  if dev_tools=$(fm_values "$dev_file" tools); then
+    for tool in mcp__claude_ai_Linear__get_issue mcp__claude_ai_Linear__list_comments \
+                mcp__claude_ai_Linear__save_comment mcp__claude_ai_Linear__save_issue; do
+      in_list "$dev_tools" "$tool" || warn agents.dev "sin $tool"
+    done
   fi
 fi
 
