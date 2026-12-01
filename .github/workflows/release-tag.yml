@@ -29,6 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
 
       - name: Create ceo-system tag if missing
         env:
@@ -52,6 +53,12 @@ jobs:
           tag="ceo-system-v${plugin_version}"
 
           if [[ -n "$(git ls-remote --tags origin "refs/tags/${tag}")" ]]; then
+            # A tag is never moved, but one version must not describe two plugins.
+            # fetch-depth: 0 brings the tag; a missing or unreadable tag fails here too.
+            if ! git diff --quiet "$tag" "$HEAD_SHA" -- plugins/ceo-system .claude-plugin; then
+              echo "::error::Tag ${tag} exists with different content than ${HEAD_SHA} (plugins/ceo-system, .claude-plugin). Bump the version."
+              exit 1
+            fi
             echo "::notice::Tag ${tag} already exists on origin; left unchanged."
             exit 0
           fi
