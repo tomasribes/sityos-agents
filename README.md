@@ -393,6 +393,14 @@ un `git push`) y con `--all`/`--mirror`. `feature/master-plan` o `mastery` sigue
 permitidos.
 Una opción global no reconocida antes de `push`, `reset`, `clean` o `branch`
 (`git --literal-pathspecs push …`, `git --exec-path=… reset …`) bloquea la llamada.
+Una entrada con un esquema que el hook no reconoce también se bloquea: sin
+`tool_name` de texto, Bash sin `command` de texto no vacío, Read, Edit, Write o
+MultiEdit sin `file_path` de texto, NotebookEdit sin `notebook_path` de texto, o
+Grep y Glob con un `path` que no es texto (sin `path` siguen permitidos).
+`apply_patch` (Codex) se clasifica por las rutas del parche: cada línea
+`*** Add File:`, `*** Update File:`, `*** Delete File:` y `*** Move to:` pasa por la
+misma normalización que las herramientas de ficheros, y un parche sin ninguna de
+esas líneas se bloquea.
 Se activa en **todas** las sesiones donde el plugin esté habilitado, también
 las interactivas. Antes de cambiarlo:
 
