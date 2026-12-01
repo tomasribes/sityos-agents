@@ -51,7 +51,12 @@ case "$tool" in
     mg() { printf '%s' "$gitcmd" | grep -Eq "$1"; }
 
     # Git: protected branches, force pushes, destructive resets, merges by agents.
-    mg 'git[[:space:]]+push([^|;&]*)[[:space:]:+](master|main)([[:space:]]|$)' && deny "push a master/main"
+    # Protected branch as a short name or a full ref (HEAD:refs/heads/master), also when
+    # quoted or deleted (:refs/heads/master, --delete master).
+    mg 'git[[:space:]]+push([^|;&]*)[[:space:]:+"'"'"'](refs/heads/)?(master|main)([[:space:]"'"'"']|$)' && deny "push a master/main"
+    # Wildcard refspecs and whole-repo pushes can reach master/main without naming them.
+    mg 'git[[:space:]]+push[^|;&]*\*' && deny "push con refspec comodín"
+    mg 'git[[:space:]]+push[^|;&]*[[:space:]]--(all|mirror)([[:space:]=]|$)' && deny "push --all/--mirror"
     mg 'git[[:space:]]+push[^|;&]*(--force|--force-with-lease|[[:space:]]-f([[:space:]]|$)|[[:space:]]\+)' && deny "push forzado"
     mg 'git[[:space:]]+reset[^|;&]*--hard' && deny "git reset --hard"
     mg 'git[[:space:]]+clean[^|;&]*-[a-zA-Z]*f' && deny "git clean -f"
