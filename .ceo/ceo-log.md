@@ -445,3 +445,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: ninguno (DEV-81 era el único Ready; su bloqueante DEV-80 está en Pending live)
 - Lecciones: Ninguna. La rama contiene la base fijada. El PR sube la versión a 0.5.7 en manifiestos human_only y toca `CLAUDE.md` de la raíz (Puntos de entrada y una frase contigua, declarado como desvío menor de alcance). El comando no se ha probado en una sesión real: pendiente del dueño con `--plugin-dir`. Fuera de alcance detectado: `CLAUDE.md` no lista `/ceo-system:review`.
 - Errores: ninguno
+
+### 2026-12-01 23:00 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T230045Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@64d15d8
+- Lanzados:
+  - DEV-83 → dev-plugin · In Review · PR #60
+- Descartados y motivo: ninguno (DEV-83 era el único Ready)
+- Lecciones: Ninguna. La rama contiene la base fijada. Solo toca `docs/compat/codex.md` y `README.md` (commit aparte); `plugins/ceo-system/` sin cambios, sin subida de versión.
+- Errores: ninguno
