@@ -358,9 +358,16 @@ de qué es global y qué es local: [`docs/agents-battery.md`](docs/agents-batter
 `/ceo-system:review [PR ...]` lanza `agents.reviewer` (p. ej. `ceo-system:review-code`)
 sobre los PRs abiertos cuyo issue está en In Review, como máximo 3 por ejecución y
 nunca dos veces sobre el mismo head. El revisor trabaja en solo lectura sobre un SHA
-fijado, verifica cada hallazgo contra ruta y línea, publica un comentario y mueve el
-issue a Human review si no hay bloqueantes. Nunca aprueba ni fusiona y no escribe en
-`ceo-log.md`.
+fijado, verifica cada hallazgo contra ruta y línea y publica un comentario cuya
+primera línea es una marca oculta
+(`<!-- ceo-review agent=… repo=… pr=… base=<sha> head=<sha> -->`, SHA completos).
+Lee el CI del SHA revisado (`gh api …/commits/<sha>/check-runs`), no el del head
+actual. Mueve el issue a Human review solo si no hay bloqueantes, el CI de ese SHA
+está verde o no existe y, releído justo antes de moverlo, el PR sigue en ese head; si
+avanzó, deja el issue en In Review con el aviso `Head cambió`. Desde 0.5.4 un PR solo
+cuenta como revisado si tiene esa marca con su head completo, escrita por la cuenta
+de `gh api user`; el texto antiguo `Head revisado: <sha corto>` ya no cuenta. Nunca
+aprueba ni fusiona y no escribe en `ceo-log.md`.
 
 ### Guardarraíl
 
