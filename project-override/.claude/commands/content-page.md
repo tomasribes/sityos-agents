@@ -1,16 +1,26 @@
 # Comando: /content-page
-# Draft de página trilingual para Sityos Automate
+# Draft de copy de una página en los idiomas pedidos
 #
-# Uso: /content-page <tipo> <tema>
-# Ejemplo: /content-page landing automatizacion-rrhh
+# Uso: /content-page <tipo> <tema> [idiomas]
+# Ejemplos: /content-page landing automatizacion-rrhh
+#           /content-page landing automatizacion-rrhh es,en,ca
 
-Genera el copy completo para una página de Sityos Automate sobre `$ARGUMENTS`.
+Genera el copy completo para una página a partir de `$ARGUMENTS`.
+
+## Argumentos
+
+- `<tipo>`: primer argumento (landing, servicio, caso de uso...).
+- `<tema>`: segundo argumento.
+- `[idiomas]`: tercer argumento opcional, lista separada por comas sin espacios de
+  `es`, `en`, `ca`. Por defecto `es,en`.
+
+Si `[idiomas]` contiene un código que no es `es`, `en` ni `ca`, pregunta antes de generar.
 
 ## Output requerido
 
-Generar en paralelo en 3 idiomas con esta estructura:
+Genera **solo** los idiomas pedidos, en el orden de la lista, cada uno bajo un
+encabezado `### <CÓDIGO>` (por ejemplo `### ES`) con esta estructura:
 
-### ES (principal)
 - **H1:** [Beneficio concreto — máx 8 palabras]
 - **Subheadline:** [Cómo + para quién — 1 frase]
 - **Body intro:** [2-3 párrafos, tono técnico-accesible]
@@ -19,11 +29,7 @@ Generar en paralelo en 3 idiomas con esta estructura:
 - **Meta title:** [60 chars max]
 - **Meta description:** [155 chars max]
 
-### EN
-[Misma estructura — no traducción literal, adaptar al mercado EN]
-
-### CA
-[Solo si se solicita explícitamente]
+Cada idioma se adapta a su mercado: no es una traducción literal del primero.
 
 ## Reglas de brand voice
 
