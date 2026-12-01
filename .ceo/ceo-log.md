@@ -306,3 +306,14 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   3. Antes de escribir un prerrequisito, contrasta la línea base de goals.md con `.ceo/config.yml`: H14 ya está resuelto en parte (`agents.reviewer` configurado).
   4. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
 - Errores: ninguno
+
+### 2026-12-01 13:05 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T130513Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@f7ffc75
+- Lanzados:
+  - DEV-72 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/45
+- Descartados y motivo:
+  - DEV-73 · blockedBy DEV-72 (Ready)
+  - DEV-74 · blockedBy DEV-73 (Ready)
+- Lecciones: la integración Git de Linear devolvió DEV-72 a In Progress al enlazar el PR (7 s después de In Review); el agente lo re-movió a In Review. Revisar la automatización Git del team DEV.
+- Errores: ninguno
