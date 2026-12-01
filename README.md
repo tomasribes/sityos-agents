@@ -120,7 +120,10 @@ plugins/ceo-system/
 ├── hooks/
 │   ├── hooks.json                     PreToolUse sobre Bash y herramientas de ficheros
 │   └── deny-dangerous.sh              guardarraíl (falla cerrado)
-└── tests/deny-dangerous.test.sh       batería de casos del guardarraíl
+├── scripts/ceo-doctor.sh              doctor: valida .ceo/config.yml y resuelve roles a agentes (solo lectura)
+└── tests/
+    ├── deny-dangerous.test.sh         batería de casos del guardarraíl
+    └── ceo-doctor.test.sh             casos del doctor (fixtures en tests/fixtures/doctor/)
 ```
 
 ### Instalación
@@ -277,6 +280,17 @@ y `.ceo/config.yml`. Si falta alguno, `/ceo-system:ceo-run` responde en local
 `Falta <fichero>` con una línea sobre qué debe contener y termina: no lanza
 subagentes, no crea issues en Linear (tampoco en `TOM`) y no escribe en
 `.ceo/ceo-log.md`.
+
+Para comprobar `.ceo/config.yml` sin tocar nada, `bash
+plugins/ceo-system/scripts/ceo-doctor.sh <repo>` valida el esquema mínimo
+(claves obligatorias, los nueve estados, autonomía, límites, `gate.commands`,
+`zones.human_only`), resuelve cada `agents.<rol>` a su fichero
+(`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`) y avisa si
+falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. Imprime
+una línea `OK`, `WARN` o `ERROR` por comprobación y sale con 1 si hay algún
+`ERROR`. Solo lee un subconjunto de YAML (mapas de hasta tres niveles con dos
+espacios, escalares, listas `- x` y `[a, b]`, comentarios): lo demás es
+`ERROR yaml <línea>` y no se comprueba nada más.
 
 ### Ciclo de trabajo
 
