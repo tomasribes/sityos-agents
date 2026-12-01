@@ -358,3 +358,13 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   3. Para elegir el lenguaje de un script nuevo, el precedente del repo es motivo suficiente: `sync-codex-agents.sh` ya lee YAML con awk. Así se evita una pregunta al dueño.
   4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé la existencia de los ficheros con Read.
 - Errores: ninguno
+
+### 2026-12-01T15:16Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T152027Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@4f5dd2e
+- Lanzados:
+  - DEV-75 → dev-plugin · In Review · PR #51
+  - DEV-76 → dev-plugin · In Review · PR #52
+- Descartados y motivo: ninguno
+- Lecciones: `gh pr create` falló dos veces en DEV-75 con un error GraphQL de GitHub; el agente comprobó que no existía el PR y lo abrió con `gh api POST .../pulls`. DEV-76 detectó que el tag `ceo-system-v*` más alto es 0.5.1 mientras los manifiestos están en 0.5.3.
+- Errores: ninguno
