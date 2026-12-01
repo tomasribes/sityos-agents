@@ -9,17 +9,21 @@ sityos-agents/
 ├── install-sityos-agents.sh        ← Script de instalación
 ├── global/
 │   └── CLAUDE.md                   → ~/.claude/CLAUDE.md (symlink, --link-claude-md)
-├── agents/                         (symlinks, se editan aquí y aplican al instante)
+├── agents/                         skills sityos-* (symlinks, se editan aquí y aplican al instante)
 │   ├── sityos-frontend/SKILL.md    → ~/.claude/skills/sityos-frontend
 │   ├── sityos-drupal/SKILL.md      → ~/.claude/skills/sityos-drupal
 │   ├── sityos-devops/SKILL.md      → ~/.claude/skills/sityos-devops
 │   └── sityos-content/SKILL.md     → ~/.claude/skills/sityos-content
 └── project-override/
-    ├── CLAUDE.md                   → <proyecto>/CLAUDE.md (p.ej. ~/ai-projects/AI-Automation)
+    ├── CLAUDE.md                   → <proyecto>/CLAUDE.md (plantilla mínima, solo si no existe)
+    ├── examples/
+    │   └── drupal.md               ejemplo para un proyecto Drupal (no se instala)
     └── .claude/commands/
         ├── drupal-module.md        → /drupal-module <nombre>
-        └── content-page.md        → /content-page <tipo> <tema>
+        └── content-page.md         → /content-page <tipo> <tema> [idiomas]
 ```
+
+El directorio `agents/` contiene skills, no agentes de Claude Code.
 
 ## Instalación rápida
 
@@ -43,11 +47,15 @@ de `~/.claude/CLAUDE.md` una vez enlazado con `--link-claude-md`. Contiene:
 - Convenciones de proyecto (`AGENTS.md` canónico), índice de `~/ai-projects` y sistema CEO
 
 ### Proyecto (`<proyecto>/CLAUDE.md`)
-Override que aplica **solo dentro de ese directorio**. Contiene:
-- Stack específico del proyecto
-- Variables de entorno requeridas
-- Comandos frecuentes
-- Decisiones de arquitectura
+Override que aplica **solo dentro de ese directorio**. `install-sityos-agents.sh --project`
+copia una plantilla mínima de `project-override/CLAUDE.md` (si el proyecto aún no tiene
+`CLAUDE.md`) y los comandos de `project-override/.claude/commands/`:
+- Primera línea `@AGENTS.md`: el `AGENTS.md` del proyecto es canónico (stack, estructura,
+  ramas, estándares) y la plantilla no trae uno.
+- Después, solo secciones con marcadores `<...>` para lo propio de Claude Code: comandos de
+  arranque, slash commands del proyecto y notas de skills, hooks o permisos.
+- Sin datos de ningún proyecto real. Para un proyecto Drupal, `project-override/examples/drupal.md`
+  trae un ejemplo (`docroot/`, `make drush`/`make composer`, PRs a `develop`) que se copia a mano.
 
 ## Uso de los skills en Claude Code
 
@@ -110,6 +118,7 @@ plugins/ceo-system/
 ├── commands/
 │   ├── ceo-run.md                     → /ceo-system:ceo-run      (goals.md → issues en Proposed)
 │   ├── dispatch.md                    → /ceo-system:dispatch     (issues Ready → agentes → PRs)
+│   ├── doctor.md                      → /ceo-system:doctor       (config, rama base y estados de Linear; solo lectura)
 │   ├── live-verify.md                 → /ceo-system:live-verify  (Pending live → Done/Blocked)
 │   ├── pm-digest.md                   → /ceo-system:pm-digest
 │   └── review.md                      → /ceo-system:review       (PRs en In Review → revisor)
@@ -286,11 +295,27 @@ plugins/ceo-system/scripts/ceo-doctor.sh <repo>` valida el esquema mínimo
 (claves obligatorias, los nueve estados, autonomía, límites, `gate.commands`,
 `zones.human_only`), resuelve cada `agents.<rol>` a su fichero
 (`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`) y avisa si
-falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. Imprime
+falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. También
+resuelve las `skills:` de cada agente (`ceo-system:<x>` que no existe en el plugin
+es `ERROR`; una skill sin prefijo que no está en `<repo>/.claude/skills/` o con otro
+prefijo es `WARN`), avisa si el agente dev declara `tools:` sin alguna de las cuatro
+herramientas de Linear (`get_issue`, `list_comments`, `save_comment`,
+`save_issue`) y, si un agente local tiene espejo en `.codex/agents/<nombre>.toml`,
+avisa de las claves que el espejo descarta (`tools`, `skills`, `model`,
+`maxTurns`). Imprime
 una línea `OK`, `WARN` o `ERROR` por comprobación y sale con 1 si hay algún
 `ERROR`. Solo lee un subconjunto de YAML (mapas de hasta tres niveles con dos
 espacios, escalares, listas `- x` y `[a, b]`, comentarios): lo demás es
 `ERROR yaml <línea>` y no se comprueba nada más.
+
+En una sesión con el plugin, `/ceo-system:doctor` ejecuta ese script sobre la
+raíz del repo y, si pudo leer la config, añade lo que el script no comprueba
+sin red: que existe `origin/<branches.base>` (sin `git fetch`), que el
+proyecto `linear.project` existe (`WARN` si tiene el label `agent-paused`) y
+que los nueve `linear.states` existen con ese nombre exacto en `linear.team`.
+Avisa también si existe `.ceo/PAUSE`, pero se ejecuta igual. Termina con
+`doctor: <n> errores, <n> avisos` sumando ambas partes. Es de solo lectura: no
+escribe en Linear ni en ficheros, no usa `gh` y no escribe en el log.
 
 ### Ciclo de trabajo
 

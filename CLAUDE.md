@@ -30,6 +30,7 @@ en caché, la que carga una sesión normal (con `--plugin-dir` se carga el worki
 - `/ceo-system:dispatch` — lanza los agentes sobre los issues Ready → PRs a `develop`.
 - `/ceo-system:live-verify` — Pending live → Done o Blocked.
 - `/ceo-system:pm-digest` — digest diario de los proyectos CEO.
+- `/ceo-system:doctor` — comprueba `.ceo/config.yml`, la rama base y los estados de Linear (solo lectura).
 
-Escriben en Linear o GitHub (`pm-digest` solo lee de ambos). Solo los lanza el
+Escriben en Linear o GitHub (`pm-digest` y `doctor` solo leen). Solo los lanza el
 dueño: un agente nunca los ejecuta para probarlos.

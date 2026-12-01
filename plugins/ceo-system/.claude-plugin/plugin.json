@@ -1,6 +1,6 @@
 {
   "name": "ceo-system",
-  "version": "0.5.5",
+  "version": "0.5.7",
   "description": "CEO agent and execution team on top of Linear and GitHub: goals -> issues -> reviewable PRs -> verified live",
   "author": {
     "name": "Tomas Ribes"
