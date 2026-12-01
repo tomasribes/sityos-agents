@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests for tools/check-release-version.sh. Run: bash tools/tests/check-release-version.test.sh
 # Each case builds a throwaway git repo and demands the exact exit code.
+# VERBOSE=1 also prints the script output of passing cases.
 # Exit code = number of failed cases.
 set -u
 CHECK="$(cd "$(dirname "$0")/.." && pwd)/check-release-version.sh"
@@ -43,6 +44,7 @@ expect_code() {
   got=$?
   if [ "$got" -eq "$want" ]; then
     printf 'PASS %s (exit %s)\n' "$name" "$got"
+    if [ -n "${VERBOSE:-}" ]; then sed 's/^/  | /' "$tmp/out"; fi
   else
     printf 'FAIL %s (want %s, got %s)\n' "$name" "$want" "$got"
     sed 's/^/  | /' "$tmp/out"
