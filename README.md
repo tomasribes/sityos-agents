@@ -373,7 +373,15 @@ lectura de `.env`, claves, `ai-keys*` y los directorios `secrets/`,
 `credentials/`, `keys/`, `private-files/` y `backups/` (permitidos
 `.env.example` y similares). La palabra `keys` solo cuenta como directorio
 (`keys/`), para no bloquear `jq keys`.
-Las reglas de secretos se aplican al texto del comando: un mensaje de commit
+En Read, Edit, Write, MultiEdit, NotebookEdit, Grep y Glob la ruta se normaliza
+antes de clasificarla: se hace absoluta (las relativas contra el `cwd` de la
+sesión), se resuelven `.`, `..` y `//`, y se siguen los symlinks del directorio y
+del propio fichero. Se bloquea si cualquiera de esas formas es sensible, así que
+`/repo/.env.example/../.env` o un enlace a un `.env` se bloquean. Los directorios
+`secrets/`, `credentials/`, `keys/`, `private-files/` y `backups/` ganan siempre
+sobre `.env.example` (`secrets/.env.example` se bloquea), y `.env.example`,
+`.env.dist`, `.env.sample` y `.env.template` solo se permiten por nombre exacto.
+Las reglas de secretos sobre Bash se aplican al texto del comando: un mensaje de commit
 que nombra una de esas rutas también se bloquea. Pásalo con `git commit -F <fichero>`.
 Las reglas git se aplican también con opciones globales entre `git` y el
 subcomando (`git -C <ruta>`, `-c k=v`, `--git-dir`, `--work-tree`, `--no-pager`…):
@@ -385,6 +393,14 @@ un `git push`) y con `--all`/`--mirror`. `feature/master-plan` o `mastery` sigue
 permitidos.
 Una opción global no reconocida antes de `push`, `reset`, `clean` o `branch`
 (`git --literal-pathspecs push …`, `git --exec-path=… reset …`) bloquea la llamada.
+Una entrada con un esquema que el hook no reconoce también se bloquea: sin
+`tool_name` de texto, Bash sin `command` de texto no vacío, Read, Edit, Write o
+MultiEdit sin `file_path` de texto, NotebookEdit sin `notebook_path` de texto, o
+Grep y Glob con un `path` que no es texto (sin `path` siguen permitidos).
+`apply_patch` (Codex) se clasifica por las rutas del parche: cada línea
+`*** Add File:`, `*** Update File:`, `*** Delete File:` y `*** Move to:` pasa por la
+misma normalización que las herramientas de ficheros, y un parche sin ninguna de
+esas líneas se bloquea.
 Se activa en **todas** las sesiones donde el plugin esté habilitado, también
 las interactivas. Antes de cambiarlo:
 

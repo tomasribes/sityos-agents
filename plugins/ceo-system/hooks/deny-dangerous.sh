@@ -14,11 +14,17 @@ command -v jq >/dev/null 2>&1 || deny "jq no está instalado; el guardarrail no 
 input=$(cat) || deny "no se pudo leer la entrada del hook"
 tool=$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null) || deny "entrada del hook no es JSON válido"
 
+# Schema checks fail closed: a field the hook cannot read as text is never allowed through.
+# jsonok <filter>: true when the filter evaluates to true on the hook input.
+jsonok() { printf '%s' "$input" | jq -e "$1" >/dev/null 2>&1; }
+jsonok '.tool_name | type == "string" and length > 0' || deny "entrada sin tool_name"
+
 # Secret files: real .env files, private keys, credential/secret stores, and the
 # sensitive stores of consumer repos (AI-Automation: ai-keys.txt, private-files/, backups/
 # with production DB dumps). "keys" only counts as a directory (keys/): the bare word
 # appears in harmless commands such as `jq keys`.
-# Allowed: .env.example, .env.dist, .env.sample, .env.template.
+# Allowed: .env.example, .env.dist, .env.sample, .env.template (file tools: exact
+# basename only and never inside a sensitive directory, see is_secret_one).
 SECRET_RE='(^|[/[:space:]"'"'"'=])\.env(\.[A-Za-z0-9_-]+)?([[:space:]"'"'"';|&)]|$)|id_(rsa|ed25519|ecdsa)([^.]|$)|\.pem([[:space:]"'"'"']|$)|(^|[/[:space:]"'"'"'=])(credentials|secrets|private-files|backups)(/|[[:space:]"'"'"']|$)|(^|[/[:space:]"'"'"'=])keys/|(^|[/[:space:]"'"'"'=])ai-keys[A-Za-z0-9._-]*|\.keystore([[:space:]"'"'"']|$)|keystore\.(json|jks)'
 SECRET_OK_RE='\.env\.(example|dist|sample|template)'
 
@@ -29,15 +35,96 @@ SECRET_OK_RE='\.env\.(example|dist|sample|template)'
 GIT_ARG_RE="(\"[^\"]*\"|'[^']*'|[^[:space:]\"']+)+"
 GIT_GLOBAL_RE="git[[:space:]]+(-[Cc][[:space:]]+${GIT_ARG_RE}|--(git-dir|work-tree|namespace)(=|[[:space:]]+)${GIT_ARG_RE}|--no-pager|--paginate|--bare|--no-optional-locks|-p|-P)[[:space:]]+"
 
-is_secret_path() {
-  local p="$1"
-  printf '%s' "$p" | grep -Eq "$SECRET_OK_RE" && return 1
+# File tools classify normalized paths, never the raw string: "/repo/.env.example/../.env"
+# is "/repo/.env" and "/repo/secrets/.env.example" sits in a sensitive directory.
+# Pure Bash (no realpath -m, missing on macOS, and no extra interpreter).
+
+# lexical_path <path> <base>: absolute path without "", "." or ".." components.
+lexical_path() {
+  local p="$1" rest comp out=""
+  case "$p" in /*) ;; *) p="$2/$p" ;; esac
+  rest="$p/"
+  while [ -n "$rest" ]; do
+    comp=${rest%%/*}
+    rest=${rest#*/}
+    case "$comp" in
+      ''|.) ;;
+      ..) out=${out%/*} ;;
+      *) out="$out/$comp" ;;
+    esac
+  done
+  printf '%s\n' "${out:-/}"
+}
+
+# physical_path <absolute lexical path>: same path with the symlinks of its deepest
+# existing ancestor directory resolved. The last component is kept as is.
+physical_path() {
+  local p="$1" dir tail phys
+  dir=${p%/*}; dir=${dir:-/}
+  tail=${p##*/}
+  while [ ! -d "$dir" ] && [ "$dir" != / ]; do
+    tail="${dir##*/}/$tail"
+    dir=${dir%/*}; dir=${dir:-/}
+  done
+  phys=$(cd -P -- "$dir" 2>/dev/null && pwd -P) || phys=$dir
+  printf '%s\n' "${phys%/}/$tail"
+}
+
+# is_secret_one <normalized path>: a sensitive directory component always wins; then an
+# example file is allowed only by its exact name; then SECRET_RE decides.
+is_secret_one() {
+  local p="$1" rest comp
+  rest="${p#/}/"
+  while [ -n "$rest" ]; do
+    comp=${rest%%/*}
+    rest=${rest#*/}
+    case "$comp" in secrets|credentials|keys|private-files|backups) return 0 ;; esac
+  done
+  case "${p##*/}" in .env.example|.env.dist|.env.sample|.env.template) return 1 ;; esac
   printf '%s' "$p" | grep -Eq "$SECRET_RE"
+}
+
+# is_secret_chain <physical path>: secret if the path or any symlink target along its
+# chain is secret. A chain that cannot be resolved fails closed.
+is_secret_chain() {
+  local lex phys="$1" target hops=0
+  while :; do
+    is_secret_one "$phys" && return 0
+    [ -L "$phys" ] || return 1
+    hops=$((hops + 1))
+    [ "$hops" -le 16 ] || return 0
+    target=$(readlink -- "$phys") || return 0
+    case "$target" in /*) ;; *) target="${phys%/*}/$target" ;; esac
+    lex=$(lexical_path "$target" /)
+    is_secret_one "$lex" && return 0
+    if [ -d "${target%/*}/" ]; then
+      phys=$(lexical_path "$(physical_path "$target")" /)
+    else
+      phys=$(physical_path "$lex")
+    fi
+  done
+}
+
+# is_secret_path <path> <cwd>: classifies the lexical path, its physical path and, when
+# the raw parent directory exists, the path resolved by the kernel rules ("link/.." goes
+# to the parent of the link target, not back to the directory holding the link).
+is_secret_path() {
+  local abs lex
+  abs=$1
+  case "$abs" in /*) ;; *) abs="$2/$abs" ;; esac
+  lex=$(lexical_path "$abs" /)
+  is_secret_one "$lex" && return 0
+  is_secret_chain "$(physical_path "$lex")" && return 0
+  if [ -d "${abs%/*}/" ]; then
+    is_secret_chain "$(lexical_path "$(physical_path "$abs")" /)" && return 0
+  fi
+  return 1
 }
 
 case "$tool" in
   Bash)
-    cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""')
+    jsonok '.tool_input.command | type == "string" and length > 0' || deny "Bash sin command de texto"
+    cmd=$(printf '%s' "$input" | jq -r '.tool_input.command')
     m() { printf '%s' "$cmd" | grep -Eq "$1"; }
 
     # Strip git global options. Each pass removes one option per git call and every
@@ -92,10 +179,42 @@ case "$tool" in
     ;;
 
   Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob)
+    # The path field must be text: file_path (notebook_path for NotebookEdit) is required;
+    # path is optional for Grep and Glob (absent or null searches the cwd).
+    case "$tool" in
+      NotebookEdit) jsonok '.tool_input.notebook_path | type == "string" and length > 0' || deny "$tool sin notebook_path de texto" ;;
+      Grep|Glob) jsonok '.tool_input.path | . == null or type == "string"' || deny "$tool con path que no es texto" ;;
+      *) jsonok '.tool_input.file_path | type == "string" and length > 0' || deny "$tool sin file_path de texto" ;;
+    esac
     path=$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.notebook_path // .tool_input.path // ""')
-    if [ -n "$path" ] && is_secret_path "$path"; then
+    # Relative paths resolve against the session cwd from the hook input, else $PWD.
+    cwd=$(printf '%s' "$input" | jq -r '.cwd // ""')
+    case "$cwd" in /*) ;; *) cwd="$PWD/$cwd" ;; esac
+    if [ -n "$path" ] && is_secret_path "$path" "$cwd"; then
       deny "acceso a fichero de secretos: $path"
     fi
+    ;;
+
+  apply_patch)
+    # Codex sends file edits as one patch (a matcher Edit|Write already receives it). Every
+    # path the patch declares is classified like a file tool path; a patch that declares
+    # no path cannot be classified, so it is blocked.
+    if jsonok '.tool_input.command | type == "string"'; then
+      patch=$(printf '%s' "$input" | jq -r '.tool_input.command')
+    elif jsonok '.tool_input.input | type == "string"'; then
+      patch=$(printf '%s' "$input" | jq -r '.tool_input.input')
+    else
+      deny "apply_patch sin texto de parche"
+    fi
+    paths=$(printf '%s\n' "$patch" | sed -nE 's/^\*\*\* (Add File|Update File|Delete File|Move to): (.*)$/\2/p' | sed -E 's/[[:space:]]+$//') \
+      || deny "no se pudieron extraer las rutas de apply_patch"
+    [ -n "$paths" ] || deny "apply_patch sin ficheros reconocibles"
+    cwd=$(printf '%s' "$input" | jq -r '.cwd // ""')
+    case "$cwd" in /*) ;; *) cwd="$PWD/$cwd" ;; esac
+    while IFS= read -r p; do
+      [ -n "$p" ] || deny "apply_patch con una ruta vacía"
+      is_secret_path "$p" "$cwd" && deny "apply_patch sobre fichero de secretos: $p"
+    done <<< "$paths"
     ;;
 esac
 

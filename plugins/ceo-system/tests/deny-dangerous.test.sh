@@ -18,6 +18,18 @@ t() {
   fi
 }
 
+# tj <exp> '<json>': passes the hook input as is (cases that need fields such as cwd).
+tj() {
+  local exp="$1" json="$2" rc got
+  printf '%s' "$json" | "$HOOK" >/dev/null 2>&1; rc=$?
+  case $rc in 0) got=ok ;; 2) got=DENY ;; *) got="rc=$rc" ;; esac
+  if [ "$got" = "$exp" ]; then
+    printf 'PASS %-4s json  %s\n' "$exp" "$json"
+  else
+    printf 'FAIL %-4s json  %s (got %s)\n' "$exp" "$json" "$got"; fails=$((fails + 1))
+  fi
+}
+
 B=Bash; c=command
 # git
 t DENY $B $c 'git push origin master'
@@ -125,6 +137,70 @@ t ok   Read file_path '/repo/docs/backups.md'
 t ok   Read file_path '/repo/src/keys.ts'
 t ok   Grep path '/repo/src'
 t ok   Read file_path '/repo/src/environment.ts'
+# file tools classify the normalized path: ".", ".." and sensitive directories first
+t DENY Read file_path '/repo/.env.example/../.env'
+t DENY Read file_path '/repo/secrets/.env.example'
+t DENY Read file_path '/repo/credentials/.env.sample'
+t DENY Read file_path '/repo/docs/../.env'
+t DENY Read file_path '/repo/./.env'
+t DENY Read file_path '/repo//.env'
+t DENY Read file_path '/repo/keys/../keys/x.txt'
+t DENY Grep path '/repo/backups'
+t ok   Read file_path '/repo/config/.env.dist'
+t ok   Read file_path '/repo/.env.example.md'
+t ok   Read file_path '/repo/secrets/../src/app.ts'
+tj DENY '{"tool_name":"Read","cwd":"/repo","tool_input":{"file_path":"docs/../.env"}}'
+tj DENY '{"tool_name":"Read","cwd":"/repo","tool_input":{"file_path":"secrets/.env.example"}}'
+tj ok   '{"tool_name":"Read","cwd":"/repo","tool_input":{"file_path":".env.example"}}'
+tj ok   '{"tool_name":"Grep","cwd":"/repo","tool_input":{"path":"src"}}'
+# input schema: fields the hook cannot read as text fail closed
+tj DENY '{"tool_name":"Bash","tool_input":{}}'
+tj DENY '{"tool_name":"Bash","tool_input":{"command":{}}}'
+tj DENY '{"tool_name":"Bash","tool_input":{"command":""}}'
+tj DENY '{"tool_input":{"command":"echo audit"}}'
+tj DENY '{"tool_name":7,"tool_input":{"command":"echo audit"}}'
+tj DENY '{"tool_name":"Read","tool_input":{}}'
+tj DENY '{"tool_name":"Read","tool_input":{"file_path":7}}'
+tj DENY '{"tool_name":"NotebookEdit","tool_input":{"notebook_path":["/repo/.env"]}}'
+tj DENY '{"tool_name":"Grep","tool_input":{"pattern":"x","path":{}}}'
+tj ok   '{"tool_name":"Grep","tool_input":{"pattern":"x"}}'
+tj ok   '{"tool_name":"Glob","tool_input":{"pattern":"**/*.ts"}}'
+tj ok   '{"tool_name":"NotebookEdit","tool_input":{"notebook_path":"/repo/nb.ipynb"}}'
+tj ok   '{"tool_name":"WebFetch","tool_input":{"url":"https://example.com"}}'
+# apply_patch (Codex): every path the patch declares is classified; fixtures use fake values
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Add File: .env\n+FAKE=value\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: secrets/app.json\n@@\n-a\n+b\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Delete File: /repo/.env.production\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: src/app.ts\n*** Move to: .env\n@@\n-a\n+b\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: src/app.ts\n@@\n-a\n+b\n*** Add File: docs/../.env\n+FAKE=value\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"input":"*** Begin Patch\n*** Add File: .env\n+FAKE=value\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n@@\n-a\n+b\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":{}}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{}}'
+tj ok   '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: src/app.ts\n@@\n-a\n+b\n*** End Patch"}}'
+tj ok   '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Add File: .env.example\n+FAKE=value\n*** End Patch"}}'
+tj ok   '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"input":"*** Begin Patch\n*** Update File: src/app.ts\n@@\n-a\n+b\n*** End Patch"}}'
+# symlinks: fixtures are empty files in a temporary directory, never real secrets
+d=$(mktemp -d)
+: > "$d/.env"
+: > "$d/notes.txt"
+mkdir -p "$d/secrets/inner" "$d/docs"
+ln -s .env "$d/link.txt"
+ln -s link.txt "$d/link2.txt"
+ln -s secrets "$d/vault"
+# docs/up/../x is docs/x lexically but secrets/x for the kernel
+ln -s ../secrets/inner "$d/docs/up"
+ln -s loop-b "$d/loop-a"
+ln -s loop-a "$d/loop-b"
+t DENY Read file_path "$d/link.txt"
+t DENY Read file_path "$d/link2.txt"
+t DENY Read file_path "$d/vault/app.json"
+t DENY Write file_path "$d/vault/new/app.json"
+t DENY Read file_path "$d/docs/up/../x"
+t ok   Read file_path "$d/docs/x"
+t DENY Read file_path "$d/loop-a"
+t ok   Read file_path "$d/notes.txt"
+rm -r "$d"
 
 # malformed input must fail closed
 printf 'not json' | "$HOOK" >/dev/null 2>&1
