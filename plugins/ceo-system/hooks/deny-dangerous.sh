@@ -14,6 +14,11 @@ command -v jq >/dev/null 2>&1 || deny "jq no está instalado; el guardarrail no 
 input=$(cat) || deny "no se pudo leer la entrada del hook"
 tool=$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null) || deny "entrada del hook no es JSON válido"
 
+# Schema checks fail closed: a field the hook cannot read as text is never allowed through.
+# jsonok <filter>: true when the filter evaluates to true on the hook input.
+jsonok() { printf '%s' "$input" | jq -e "$1" >/dev/null 2>&1; }
+jsonok '.tool_name | type == "string" and length > 0' || deny "entrada sin tool_name"
+
 # Secret files: real .env files, private keys, credential/secret stores, and the
 # sensitive stores of consumer repos (AI-Automation: ai-keys.txt, private-files/, backups/
 # with production DB dumps). "keys" only counts as a directory (keys/): the bare word
@@ -118,7 +123,8 @@ is_secret_path() {
 
 case "$tool" in
   Bash)
-    cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""')
+    jsonok '.tool_input.command | type == "string" and length > 0' || deny "Bash sin command de texto"
+    cmd=$(printf '%s' "$input" | jq -r '.tool_input.command')
     m() { printf '%s' "$cmd" | grep -Eq "$1"; }
 
     # Strip git global options. Each pass removes one option per git call and every
@@ -173,6 +179,13 @@ case "$tool" in
     ;;
 
   Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Glob)
+    # The path field must be text: file_path (notebook_path for NotebookEdit) is required;
+    # path is optional for Grep and Glob (absent or null searches the cwd).
+    case "$tool" in
+      NotebookEdit) jsonok '.tool_input.notebook_path | type == "string" and length > 0' || deny "$tool sin notebook_path de texto" ;;
+      Grep|Glob) jsonok '.tool_input.path | . == null or type == "string"' || deny "$tool con path que no es texto" ;;
+      *) jsonok '.tool_input.file_path | type == "string" and length > 0' || deny "$tool sin file_path de texto" ;;
+    esac
     path=$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.notebook_path // .tool_input.path // ""')
     # Relative paths resolve against the session cwd from the hook input, else $PWD.
     cwd=$(printf '%s' "$input" | jq -r '.cwd // ""')
@@ -180,6 +193,28 @@ case "$tool" in
     if [ -n "$path" ] && is_secret_path "$path" "$cwd"; then
       deny "acceso a fichero de secretos: $path"
     fi
+    ;;
+
+  apply_patch)
+    # Codex sends file edits as one patch (a matcher Edit|Write already receives it). Every
+    # path the patch declares is classified like a file tool path; a patch that declares
+    # no path cannot be classified, so it is blocked.
+    if jsonok '.tool_input.command | type == "string"'; then
+      patch=$(printf '%s' "$input" | jq -r '.tool_input.command')
+    elif jsonok '.tool_input.input | type == "string"'; then
+      patch=$(printf '%s' "$input" | jq -r '.tool_input.input')
+    else
+      deny "apply_patch sin texto de parche"
+    fi
+    paths=$(printf '%s\n' "$patch" | sed -nE 's/^\*\*\* (Add File|Update File|Delete File|Move to): (.*)$/\2/p' | sed -E 's/[[:space:]]+$//') \
+      || deny "no se pudieron extraer las rutas de apply_patch"
+    [ -n "$paths" ] || deny "apply_patch sin ficheros reconocibles"
+    cwd=$(printf '%s' "$input" | jq -r '.cwd // ""')
+    case "$cwd" in /*) ;; *) cwd="$PWD/$cwd" ;; esac
+    while IFS= read -r p; do
+      [ -n "$p" ] || deny "apply_patch con una ruta vacía"
+      is_secret_path "$p" "$cwd" && deny "apply_patch sobre fichero de secretos: $p"
+    done <<< "$paths"
     ;;
 esac
 

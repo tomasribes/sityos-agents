@@ -153,6 +153,33 @@ tj DENY '{"tool_name":"Read","cwd":"/repo","tool_input":{"file_path":"docs/../.e
 tj DENY '{"tool_name":"Read","cwd":"/repo","tool_input":{"file_path":"secrets/.env.example"}}'
 tj ok   '{"tool_name":"Read","cwd":"/repo","tool_input":{"file_path":".env.example"}}'
 tj ok   '{"tool_name":"Grep","cwd":"/repo","tool_input":{"path":"src"}}'
+# input schema: fields the hook cannot read as text fail closed
+tj DENY '{"tool_name":"Bash","tool_input":{}}'
+tj DENY '{"tool_name":"Bash","tool_input":{"command":{}}}'
+tj DENY '{"tool_name":"Bash","tool_input":{"command":""}}'
+tj DENY '{"tool_input":{"command":"echo audit"}}'
+tj DENY '{"tool_name":7,"tool_input":{"command":"echo audit"}}'
+tj DENY '{"tool_name":"Read","tool_input":{}}'
+tj DENY '{"tool_name":"Read","tool_input":{"file_path":7}}'
+tj DENY '{"tool_name":"NotebookEdit","tool_input":{"notebook_path":["/repo/.env"]}}'
+tj DENY '{"tool_name":"Grep","tool_input":{"pattern":"x","path":{}}}'
+tj ok   '{"tool_name":"Grep","tool_input":{"pattern":"x"}}'
+tj ok   '{"tool_name":"Glob","tool_input":{"pattern":"**/*.ts"}}'
+tj ok   '{"tool_name":"NotebookEdit","tool_input":{"notebook_path":"/repo/nb.ipynb"}}'
+tj ok   '{"tool_name":"WebFetch","tool_input":{"url":"https://example.com"}}'
+# apply_patch (Codex): every path the patch declares is classified; fixtures use fake values
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Add File: .env\n+FAKE=value\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: secrets/app.json\n@@\n-a\n+b\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Delete File: /repo/.env.production\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: src/app.ts\n*** Move to: .env\n@@\n-a\n+b\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: src/app.ts\n@@\n-a\n+b\n*** Add File: docs/../.env\n+FAKE=value\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"input":"*** Begin Patch\n*** Add File: .env\n+FAKE=value\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n@@\n-a\n+b\n*** End Patch"}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":{}}}'
+tj DENY '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{}}'
+tj ok   '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Update File: src/app.ts\n@@\n-a\n+b\n*** End Patch"}}'
+tj ok   '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"command":"*** Begin Patch\n*** Add File: .env.example\n+FAKE=value\n*** End Patch"}}'
+tj ok   '{"tool_name":"apply_patch","cwd":"/repo","tool_input":{"input":"*** Begin Patch\n*** Update File: src/app.ts\n@@\n-a\n+b\n*** End Patch"}}'
 # symlinks: fixtures are empty files in a temporary directory, never real secrets
 d=$(mktemp -d)
 : > "$d/.env"
