@@ -378,6 +378,11 @@ que nombra una de esas rutas también se bloquea. Pásalo con `git commit -F <fi
 Las reglas git se aplican también con opciones globales entre `git` y el
 subcomando (`git -C <ruta>`, `-c k=v`, `--git-dir`, `--work-tree`, `--no-pager`…):
 `git -C /repo push origin master` se bloquea igual que `git push origin master`.
+El push a `master`/`main` se bloquea también con refs completas
+(`HEAD:refs/heads/master`, con o sin comillas), como borrado
+(`:refs/heads/master`, `--delete master`), con refspecs comodín (cualquier `*` en
+un `git push`) y con `--all`/`--mirror`. `feature/master-plan` o `mastery` siguen
+permitidos.
 Una opción global no reconocida antes de `push`, `reset`, `clean` o `branch`
 (`git --literal-pathspecs push …`, `git --exec-path=… reset …`) bloquea la llamada.
 Se activa en **todas** las sesiones donde el plugin esté habilitado, también

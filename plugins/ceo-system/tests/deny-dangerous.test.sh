@@ -9,7 +9,8 @@ t() {
   local exp="$1" tool="$2" key="$3" val="$4" json rc got
   json=$(jq -nc --arg t "$tool" --arg k "$key" --arg v "$val" '{tool_name:$t, tool_input:{($k):$v}}')
   printf '%s' "$json" | "$HOOK" >/dev/null 2>&1; rc=$?
-  if [ $rc -eq 2 ]; then got=DENY; else got=ok; fi
+  # Any exit code other than 0 (allowed) or 2 (blocked) is a hook failure, never a pass.
+  case $rc in 0) got=ok ;; 2) got=DENY ;; *) got="rc=$rc" ;; esac
   if [ "$got" = "$exp" ]; then
     printf 'PASS %-4s %-5s %s\n' "$exp" "$tool" "$val"
   else
@@ -28,6 +29,20 @@ t ok   $B $c 'git push origin develop'
 t DENY $B $c 'git reset --hard HEAD~1'
 t DENY $B $c 'gh pr merge 12 --squash'
 t ok   $B $c 'gh pr create --base develop --title "DEV-12: x"'
+# git push with full refs, quotes, deletion, wildcards and whole-repo pushes
+t DENY $B $c 'git push origin HEAD:refs/heads/master'
+t DENY $B $c 'git push origin HEAD:refs/heads/main'
+t DENY $B $c 'git push origin "HEAD:refs/heads/master"'
+t DENY $B $c 'git push origin :refs/heads/master'
+t DENY $B $c 'git push origin --delete master'
+t DENY $B $c "git push origin 'refs/heads/*:refs/heads/*'"
+t DENY $B $c 'git push --all origin'
+t DENY $B $c 'git push --mirror origin'
+t DENY $B $c 'git -C /repo push origin HEAD:refs/heads/master'
+t ok   $B $c 'git push origin HEAD:refs/heads/sito/dev-1-x'
+t ok   $B $c 'git push -u origin feature/master-plan'
+t ok   $B $c 'git push origin mastery'
+t ok   $B $c 'echo audit'
 # git with global options (-C, -c, --git-dir, --no-pager) before the subcommand
 t DENY $B $c 'git -C /repo push origin master'
 t DENY $B $c 'git -C "/tmp/a b" push --force origin x'
