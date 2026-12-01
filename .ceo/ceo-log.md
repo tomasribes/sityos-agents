@@ -426,3 +426,13 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   4. Antes de añadir un aviso nuevo a un validador, comprueba qué fixture lo dispararía (`dev-demo.md` sin herramientas Linear) y pide ajustarla en el mismo issue.
   5. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
 - Errores: ninguno
+
+### 2026-12-01T19:30Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261201T193013Z · ceo-system 0.5.0 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@67c1f65
+- Lanzados:
+  - DEV-80 → dev-plugin · In Review · PR #57
+  - DEV-82 → dev-plugin · In Review · PR #56
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna. Las dos ramas contienen la base fijada. DEV-80 sube la versión a 0.5.6 en manifiestos human_only, como pide el issue, y el dueño debe revisarla. DEV-82 detecta fuera de alcance `/content-page ... ES/EN/CA` en `## Uso de los skills` del README.
+- Errores: ninguno
