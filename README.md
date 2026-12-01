@@ -373,7 +373,15 @@ lectura de `.env`, claves, `ai-keys*` y los directorios `secrets/`,
 `credentials/`, `keys/`, `private-files/` y `backups/` (permitidos
 `.env.example` y similares). La palabra `keys` solo cuenta como directorio
 (`keys/`), para no bloquear `jq keys`.
-Las reglas de secretos se aplican al texto del comando: un mensaje de commit
+En Read, Edit, Write, MultiEdit, NotebookEdit, Grep y Glob la ruta se normaliza
+antes de clasificarla: se hace absoluta (las relativas contra el `cwd` de la
+sesión), se resuelven `.`, `..` y `//`, y se siguen los symlinks del directorio y
+del propio fichero. Se bloquea si cualquiera de esas formas es sensible, así que
+`/repo/.env.example/../.env` o un enlace a un `.env` se bloquean. Los directorios
+`secrets/`, `credentials/`, `keys/`, `private-files/` y `backups/` ganan siempre
+sobre `.env.example` (`secrets/.env.example` se bloquea), y `.env.example`,
+`.env.dist`, `.env.sample` y `.env.template` solo se permiten por nombre exacto.
+Las reglas de secretos sobre Bash se aplican al texto del comando: un mensaje de commit
 que nombra una de esas rutas también se bloquea. Pásalo con `git commit -F <fichero>`.
 Las reglas git se aplican también con opciones globales entre `git` y el
 subcomando (`git -C <ruta>`, `-c k=v`, `--git-dir`, `--work-tree`, `--no-pager`…):
