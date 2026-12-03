@@ -31,6 +31,7 @@ en caché, la que carga una sesión normal (con `--plugin-dir` se carga el worki
 - `/ceo-system:live-verify` — Pending live → Done o Blocked.
 - `/ceo-system:pm-digest` — digest diario de los proyectos CEO.
 - `/ceo-system:doctor` — comprueba `.ceo/config.yml`, la rama base y los estados de Linear (solo lectura).
+- `/ceo-system:goals` — edita `goals.md` por conversación con el avance de Linear → PR a la rama base (no escribe en Linear).
 
-Escriben en Linear o GitHub (`pm-digest` y `doctor` solo leen). Solo los lanza el
+Escriben en Linear o GitHub (`pm-digest` y `doctor` solo leen; `goals` solo escribe en GitHub). Solo los lanza el
 dueño: un agente nunca los ejecuta para probarlos.

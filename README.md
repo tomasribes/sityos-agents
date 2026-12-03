@@ -119,6 +119,7 @@ plugins/ceo-system/
 │   ├── ceo-run.md                     → /ceo-system:ceo-run      (goals.md → issues en Proposed)
 │   ├── dispatch.md                    → /ceo-system:dispatch     (issues Ready → agentes → PRs)
 │   ├── doctor.md                      → /ceo-system:doctor       (config, rama base y estados de Linear; solo lectura)
+│   ├── goals.md                       → /ceo-system:goals        (goals.md por conversación → PR; no escribe en Linear)
 │   ├── live-verify.md                 → /ceo-system:live-verify  (Pending live → Done/Blocked)
 │   ├── pm-digest.md                   → /ceo-system:pm-digest
 │   └── review.md                      → /ceo-system:review       (PRs en In Review → revisor)
@@ -316,6 +317,36 @@ que los nueve `linear.states` existen con ese nombre exacto en `linear.team`.
 Avisa también si existe `.ceo/PAUSE`, pero se ejecuta igual. Termina con
 `doctor: <n> errores, <n> avisos` sumando ambas partes. Es de solo lectura: no
 escribe en Linear ni en ficheros, no usa `gh` y no escribe en el log.
+
+### Editar objetivos
+
+`/ceo-system:goals` cambia el `goals.md` del repo por conversación, en la sesión
+principal (no delega en subagentes). Pasos:
+
+1. **Preflight** con `ceo-doctor.sh`: termina solo si la config no se puede leer
+   (salida 2, `ERROR config` o `ERROR yaml`); el resto de `ERROR`/`WARN` se
+   muestra en el resumen. Si falta `goals.md`, ofrece crear uno mínimo
+   (*Active milestones*, KR por objetivo y reglas).
+2. **Resumen** de solo lectura: una línea por KR (cerrado, activo con avance,
+   atascado o sin issues) a partir de los milestones e issues abiertos de
+   `linear.project`, y la capacidad declarada frente a la pendiente.
+3. **Preguntas** con `AskUserQuestion`, como mucho 3 por turno, con opciones y una
+   recomendada: altas, bajas y cambios de KR, orden de *Active milestones*,
+   capacidad y reglas. No activa un KR ni cambia una regla sin una respuesta
+   explícita.
+4. **Diff** completo de `goals.md` y confirmación. Solo exige lo que lee el CEO
+   (*Active milestones* con `KRx.y — Nombre` y la tabla de KR de cada objetivo);
+   conserva las secciones propias del repo y no reordena nada que no se pida.
+5. **PR**: con el mismo patrón que el log, escribe solo `goals.md` (con la
+   *Última revisión* al día) en el worktree `.claude/worktrees/goals`, rama
+   `goals/<YYYY-MM-DD>` (sufijo `-2`, `-3`… si existe) desde `origin/<base>`,
+   commit `Update goals: <resumen>`, push sin forzar y `gh pr create --base
+   <base>` con un resumen de cambios por KR. Si algo falla, no reintenta y
+   muestra el `goals.md` propuesto.
+
+No escribe en Linear: los milestones e issues nuevos los crea
+`/ceo-system:ceo-run` después de fusionar el PR. Nunca toca el checkout
+principal ni la rama base.
 
 ### Ciclo de trabajo
 
