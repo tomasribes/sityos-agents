@@ -100,6 +100,13 @@ if $LINK_CLAUDE_MD; then
   echo ""
   echo "📄 Linking global CLAUDE.md..."
   link "$SCRIPT_DIR/global/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
+  # Per-language rules: each loads only for files matching its `paths` frontmatter.
+  echo "📏 Linking global rules..."
+  mkdir -p "$CLAUDE_DIR/rules"
+  for rule in "$SCRIPT_DIR"/global/rules/*.md; do
+    [[ -f "$rule" ]] || continue
+    link "$rule" "$CLAUDE_DIR/rules/$(basename "$rule")"
+  done
 fi
 
 # ── 5. Project override (opt-in) ──────────────────────────────────────
