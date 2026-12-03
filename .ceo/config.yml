@@ -94,6 +94,7 @@ agents:
   # Reviewer/docs agents do not exist in the plugin yet (audit §3): add them here when they do.
   dev: dev-plugin
   reviewer: ceo-system:review-code
+  architect: ceo-system:architect   # role architect (kr mode) and label needs-architecture (issue mode)
 
 notify:
   digest_hour: "08:30"      # Europe/Madrid
