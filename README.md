@@ -487,6 +487,18 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
   a la rama base. Si el diff sale de `docs/architecture/`, no abre PR y lo deja Blocked.
   Un issue fuera de Ready o sin el label `architect` no se mueve: para y lo dice
   en su respuesta.
+- **Por KR** — lo aplica el CEO en `/ceo-system:ceo-run` (paso *Arquitectura por
+  KR*), solo con `agents.architect` en `.ceo/config.yml` y solo a un KR activo sin
+  ningún issue en su milestone que `goals.md` no exima (por KR o por lote):
+  - Sin `docs/architecture/<KRx.y>.md`, el único issue que crea en ese KR es
+    `Diseñar la arquitectura de <KRx.y>` (labels `architect`, `Feature`, `low`,
+    `auto` = `autonomy.default`, el `goal` y el `area` del KR; en Proposed;
+    verificación `No aplica: documento de diseño en docs/architecture/`). Nada más
+    en ese KR hasta que el documento exista.
+  - Con el documento en la rama base, crea los issues del KR copiando su
+    `### Partición`: mismo título, ficheros en el alcance y `Blocked by` traducido a
+    identificadores de Linear, con el contrato de issue de siempre.
+  - El issue de arquitectura cuenta en `max_new_issues_per_run` como cualquier otro.
 
 ### Guardarraíl
 
