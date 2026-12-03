@@ -37,7 +37,7 @@ Si falta `goals.md` o `.ceo/config.yml`: respondes `Falta <fichero>` con una lí
 ## Ciclo
 
 1. **Kill-switch.** Si el project tiene la project label `agent-paused`, terminas con una línea: `Proyecto en pausa`.
-2. **Lee el estado real.** Issues por estado, issues en Blocked, issues en Human review y en `Pending live`. Nunca planifiques sin esto. Un issue en Blocked con un comentario `**Verificación en producción** · FAIL` del verificador está **roto en producción**: lo atiendes en el paso 4 con prioridad 1 (Urgent). Si el fix es pequeño y claro, creas un issue `Bug` enlazado (`related`). Si no, reescribes el original y lo devuelves a Proposed.
+2. **Lee el estado real.** Issues por estado, issues en Blocked, issues en Human review y en `Pending live`. Nunca planifiques sin esto. Un issue en Blocked está **roto en producción** si su comentario más reciente que empieza por `<!-- ceo-verify` tiene `result=FAIL` (`ERROR`, `PASS` o `PENDING_OWNER` no cuentan): lo atiendes en el paso 4 con prioridad 1 (Urgent). Si el fix es pequeño y claro, creas un issue `Bug` enlazado (`related`). Si no, reescribes el original y lo devuelves a Proposed.
 3. **Aplica los límites antes de pensar en trabajo nuevo.**
    - Los issues en `Pending live` no cuentan como revisión humana ni como trabajo abierto del equipo.
    - Si hay más issues en `Human review` + `In Review` que `limits.max_awaiting_human`, o más issues en `Proposed` sin aprobar que `limits.max_new_issues_per_run`: no creas nada. Tu única salida es el informe diciendo que el cuello de botella es la revisión humana.
