@@ -139,6 +139,22 @@ EOF
 )"
 has 'doctor: 0 errores, 0 avisos'
 
+# Architect role: known role with label, resolved to the plugin agent.
+run architect 0 "$(repo_with architect <<EOF
+$(cat "$FIX/valid.yml")
+  architect: ceo-system:architect
+EOF
+)"
+has 'OK agents.architect ceo-system:architect -> ceo-system/agents/architect.md'
+hasnt 'sin label role'
+run architect-missing 1 "$(repo_with architect-missing <<EOF
+$(cat "$FIX/valid.yml")
+  architect: ceo-system:no-existe
+EOF
+)"
+has 'ERROR agents.architect no existe ceo-system/agents/no-existe.md (ceo-system:no-existe)'
+hasnt 'sin label role'
+
 # dev-protocol detection in the dev agent frontmatter.
 dev_case() { # dev_case <name> <expected exit> <expected line>; agent read from stdin
   local repo

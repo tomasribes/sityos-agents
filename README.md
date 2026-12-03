@@ -296,7 +296,9 @@ Para comprobar `.ceo/config.yml` sin tocar nada, `bash
 plugins/ceo-system/scripts/ceo-doctor.sh <repo>` valida el esquema mínimo
 (claves obligatorias, los nueve estados, autonomía, límites, `gate.commands`,
 `zones.human_only`), resuelve cada `agents.<rol>` a su fichero
-(`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`) y avisa si
+(`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`; un rol
+sin label `role` conocido es `WARN`, y `architect` es conocido y opcional:
+`agents.architect: ceo-system:architect` da `OK` y su ausencia no avisa) y avisa si
 falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. También
 resuelve las `skills:` de cada agente (`ceo-system:<x>` que no existe en el plugin
 es `ERROR`; una skill sin prefijo que no está en `<repo>/.claude/skills/` o con otro
@@ -367,8 +369,16 @@ asigna al label `role` de cada issue (`agents.dev`, `agents.docs`…), con
 `min(max_open_prs − PRs abiertos, max_awaiting_human − issues en revisión)`.
 Descarta los issues con label `flag`, con `blockedBy` abiertos, con rama o PR
 ya existente, con rol `pm`/`tester`/`reviewer` o sin fichero de agente en
-`.claude/agents/`. No mueve estados: el agente pasa el issue a In Progress al
-crear la rama. Registra cada ejecución en `.ceo/ceo-log.md`.
+`.claude/agents/`. Un issue con el label `needs-architecture` se lanza con
+`agents.architect`, sea cual sea su `role`, y con la línea `Modo: issue` al
+final del prompt; si la config no tiene `agents.architect`, se descarta con
+`needs-architecture sin agents.architect`, y si pierde el label antes de
+lanzarse, con `cambió antes de lanzar (sin needs-architecture)`. Un issue con
+`role` `architect` se lanza con `agents.architect` y `Modo: kr`. El prompt de
+los demás agentes no cambia, y los lanzados en `Modo: issue` no pasan la
+comprobación de la base (no crean rama). No mueve estados: el agente pasa el
+issue a In Progress al crear la rama. Registra cada ejecución en
+`.ceo/ceo-log.md`.
 
 Solo corre un dispatch a la vez por clon. Tras los kill-switches crea el lock
 `ceo-dispatch.lock` con `mkdir` en `git rev-parse --git-common-dir` (compartido
