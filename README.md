@@ -306,7 +306,12 @@ prefijo es `WARN`), avisa si el agente dev declara `tools:` sin alguna de las cu
 herramientas de Linear (`get_issue`, `list_comments`, `save_comment`,
 `save_issue`) y, si un agente local tiene espejo en `.codex/agents/<nombre>.toml`,
 avisa de las claves que el espejo descarta (`tools`, `skills`, `model`,
-`maxTurns`). Imprime
+`maxTurns`). Si la config tiene bloque `live`, informa de `live.mode` (`OK` con
+`live-http`, `ci-only` o `manual`; `WARN` si falta, porque el verificador usa
+`live-http`; `ERROR` con otro valor) y da `ERROR` por cada clave que ese modo
+necesita y falta: `url`, `deploy_branch` y `deploy_workflow` en `live-http`,
+las dos últimas en `ci-only` y solo `deploy_branch` en `manual`; sin bloque
+`live` no dice nada. Imprime
 una línea `OK`, `WARN` o `ERROR` por comprobación y sale con 1 si hay algún
 `ERROR`. Solo lee un subconjunto de YAML (mapas de hasta tres niveles con dos
 espacios, escalares, listas `- x` y `[a, b]`, comentarios): lo demás es
