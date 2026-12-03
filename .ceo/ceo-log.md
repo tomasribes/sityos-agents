@@ -482,3 +482,29 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   3. Esta ejecución tampoco tuvo Glob ni Grep. Comprobé con Read que los ficheros existen, y que `sityos-frontend` y `sityos-content` no mencionan DDEV.
   4. En `save_issue`, no escapes las comillas dentro de los criterios: Linear guarda las barras invertidas tal cual.
 - Errores: ninguno
+
+### 2026-12-03 01:04 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T010810Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@be2bc35
+- Lanzados:
+  - DEV-91 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/65
+  - DEV-85 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/64
+- Descartados y motivo: DEV-84 · blockedBy DEV-91 (Ready)
+- Lecciones: Ninguna
+- Errores: ninguno
+
+### 2026-12-03 01:37 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T013800Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@1c7291a
+- Lanzados: ninguno
+- Descartados y motivo: DEV-91 · PR abierto (#65) y rama remota existente · DEV-84 · blockedBy DEV-91 (Ready)
+- Lecciones: DEV-91 pasó de Human review a Ready a las 01:37 con el PR #65 abierto; según linear-conventions, pedir cambios lo devuelve a In Progress. En Ready, ningún dispatch lo relanza mientras exista la rama.
+- Errores: ninguno
+
+### 2026-12-03 01:39 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T013943Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@1c7291a
+- Lanzados: ninguno
+- Descartados y motivo: DEV-91 · PR abierto (#65) y rama remota existente
+- Lecciones: dispatch pedido para DEV-91, que está en Ready con el PR #65 abierto. El dispatcher no relanza un issue con PR abierto o rama remota: para rehacerlo, el dueño cierra el PR y borra la rama, o lo mueve a In Progress y pide los cambios en el PR.
+- Errores: ninguno
