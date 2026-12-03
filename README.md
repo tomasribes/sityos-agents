@@ -306,7 +306,12 @@ prefijo es `WARN`), avisa si el agente dev declara `tools:` sin alguna de las cu
 herramientas de Linear (`get_issue`, `list_comments`, `save_comment`,
 `save_issue`) y, si un agente local tiene espejo en `.codex/agents/<nombre>.toml`,
 avisa de las claves que el espejo descarta (`tools`, `skills`, `model`,
-`maxTurns`). Imprime
+`maxTurns`). Si la config tiene bloque `live`, informa de `live.mode` (`OK` con
+`live-http`, `ci-only` o `manual`; `WARN` si falta, porque el verificador usa
+`live-http`; `ERROR` con otro valor) y da `ERROR` por cada clave que ese modo
+necesita y falta: `url`, `deploy_branch` y `deploy_workflow` en `live-http`,
+las dos últimas en `ci-only` y solo `deploy_branch` en `manual`; sin bloque
+`live` no dice nada. Imprime
 una línea `OK`, `WARN` o `ERROR` por comprobación y sale con 1 si hay algún
 `ERROR`. Solo lee un subconjunto de YAML (mapas de hasta tres niveles con dos
 espacios, escalares, listas `- x` y `[a, b]`, comentarios): lo demás es
@@ -481,6 +486,16 @@ live con `needs-human`) o `ERROR` (sin PR fusionado, con `merge=none`). El CEO y
 PM tratan un issue en Blocked como roto en producción solo si su comentario más
 reciente con esa marca tiene `result=FAIL`; el texto humano de debajo no cuenta.
 
+Desde 0.7.6 el verificador lee `live.mode`: `live-http` (por defecto, sin la clave;
+checks contra `live.url`), `ci-only` (sin peticiones a `live.url`: con `No aplica`
+basta el artefacto activo y cualquier otro check queda para el dueño) o `manual`
+(no exige `deploy_workflow`; todos los checks van a la checklist del dueño con
+`result=PENDING_OWNER`). Con otro valor no verifica nada. El artefacto activo es el
+run `success` más reciente de `deploy_workflow` en `deploy_branch`: si no contiene
+el merge o hay un `rollback_workflow` correcto posterior, el issue sigue en Pending
+live sin comentar. La marca añade `mode=<live-http|ci-only|manual>` y
+`sha=<headSha completo del artefacto activo|none>`.
+
 ### Arquitecto
 
 `ceo-system:architect` diseña antes de que implemente el especialista. No edita
@@ -497,8 +512,9 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
   Un issue fuera de Ready o sin el label `architect` no se mueve: para y lo dice
   en su respuesta.
 - **Por KR** — lo aplica el CEO en `/ceo-system:ceo-run` (paso *Arquitectura por
-  KR*), solo con `agents.architect` en `.ceo/config.yml` y solo a un KR activo sin
-  ningún issue en su milestone que `goals.md` no exima (por KR o por lote):
+  KR*), solo con `agents.architect` en `.ceo/config.yml` y solo a un KR activo que
+  `goals.md` no exima (por KR o por lote) y cuyo milestone no tiene issues o tiene
+  un issue `architect` (en cualquier estado):
   - Sin `docs/architecture/<KRx.y>.md`, el único issue que crea en ese KR es
     `Diseñar la arquitectura de <KRx.y>` (labels `architect`, `Feature`, `low`,
     `auto` = `autonomy.default`, el `goal` y el `area` del KR; en Proposed;
@@ -506,7 +522,10 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
     en ese KR hasta que el documento exista.
   - Con el documento en la rama base, crea los issues del KR copiando su
     `### Partición`: mismo título, ficheros en el alcance y `Blocked by` traducido a
-    identificadores de Linear, con el contrato de issue de siempre.
+    identificadores de Linear, con el contrato de issue de siempre. Un elemento
+    ya creado (issue del milestone con el mismo título, en cualquier estado) no se
+    repite; los que no caben en `max_new_issues_per_run` se crean en ejecuciones
+    siguientes, en el orden de la lista.
   - El issue de arquitectura cuenta en `max_new_issues_per_run` como cualquier otro.
 
 ### Guardarraíl
