@@ -584,3 +584,62 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-03T02:45:32Z · fin=2026-12-03T02:48:48Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T03:05Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261203T030823Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Done: DEV-94 (PR #71, 03fbac0), DEV-93 (PR #70, b87f91d), DEV-92 (PR #69, db50f1e), DEV-84 (PR #68, 17d2761). Los cuatro están en master, y el run 47023382840 de ci.yml (ec3f797, 2026-12-03T02:53Z, success) los contiene (compare = ahead). Su sección de verificación dice "No aplica: marketplace local", así que bastó con el deploy confirmado. DEV-69 (PR #42, 2599ad3): contenido en el run 46669864279 de ci.yml (e733cc5, 2026-12-01T14:39Z). El dueño confirmó en un comentario del 2026-12-03T02:14Z que la línea `Ejecución` muestra una sola versión (`ceo-system 0.5.7`).
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno. No hay `rollback_workflow` en la config.
+- Lecciones: la sección "Verificación en producción" de DEV-69 pedía un check que ningún verificador puede hacer desde fuera: leer el log de un repo consumidor. Eso lo dejó semanas en Pending live con `needs-human`. Los issues que cambian instrucciones del plugin deberían escribir `No aplica` o dar un check observable en `master`. Aparte de eso, `live.url` apunta a un repo privado y no se puede consultar con curl, así que todos los checks fueron `gh` más CI.
+
+### 2026-12-03T03:08Z · sityos-agents
+- Ejecución: ceo-run-20261203T030823Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Creados:
+  - Milestone `KR2.4 — Verificación por artefacto activo` (2026-12-23).
+  - DEV-95 (KR2.10, High, related DEV-93 y DEV-94). Arregla dos cosas:
+    - En `architect.md` §4.1 separa "para sin mover el issue" (no está en Ready o no tiene el label `architect`) de "mueve a Blocked" (solo desde Ready).
+    - La relectura de `dispatch.md` descarta con `cambió antes de lanzar (needs-architecture)` un issue elegido por su `role` que ha ganado el label `needs-architecture`.
+    - Lleva el README en un commit aparte y sube un patch de versión.
+  - DEV-96 (KR2.10, High, blocked by DEV-95). Añade a `ceo.md` el paso **Arquitectura por KR**:
+    - Se aplica si existe `agents.architect`, el KR no tiene ningún issue y goals.md no lo exime.
+    - Sin `docs/architecture/<KR>.md`, el CEO crea un único issue `Diseñar la arquitectura de <KR>`. Con el documento, crea los issues copiando su `Partición`.
+  - DEV-97 (KR2.4 parte H14, Medium, blocked by DEV-96). Primera línea `<!-- ceo-verify result=<PASS|FAIL|PENDING_OWNER|ERROR> issue merge run -->` en cada comentario del verificador. CEO (paso 2) y PM (Atascado) leen la marca en vez del texto `**Verificación en producción** · FAIL`.
+- Descartados y motivo:
+  - KR2.4 parte H10 (modos `live-http`/`ci-only`/`manual` y artefacto activo), KR4.1 y KR3.2: tope de 3 y orden de Active milestones.
+  - Issue de arquitectura por KR para KR2.4, KR4.1 y KR3.2: regla 5 de goals.md (no retroactivo para el lote 2).
+  - Métrica de KR2.9 y prueba de KR2.10: son tareas del dueño, no issues.
+- Preguntas abiertas: ninguna.
+- Lecciones:
+  1. Lo que el dueño pide en un comentario que se trate "en el próximo ceo-run" (DEV-93) va primero en el lote, por delante del trabajo nuevo del mismo KR.
+  2. Un hallazgo menor del reviewer en un issue del mismo KR y en ficheros cercanos (DEV-94) puede ir en el mismo issue que el importante si los dos juntos no pasan de unas 40 líneas. Así no se gasta otro hueco de la cadena de versión.
+  3. Antes de fijar el formato de un contrato nuevo, contrasta el texto que emite el productor con el que busca el consumidor. Los comentarios del verificador en Linear confirmaron el desajuste de H14 (`**Verificación en producción · <fecha>** · FAIL` frente a `**Verificación en producción** · FAIL`).
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
+- Métricas: estado=ok · inicio=2026-12-03T03:03:35Z · fin=2026-12-03T03:08:24Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T03:11Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T031143Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@f612603
+- Lanzados: DEV-95 → dev-plugin · In Review · PR #75
+- Descartados y motivo: DEV-96 · blockedBy DEV-95 (Ready, no Done ni Pending live)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T03:09:22Z · fin=2026-12-03T03:11:43Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T03:19Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T031901Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@68010e8
+- Lanzados: DEV-96 → dev-plugin · In Review · PR #76
+- Descartados y motivo: ninguno
+- Lecciones: el primer criterio de aceptación de DEV-96 ("solo KR sin ningún issue") impedía crear los issues desde la Partición; el agente lo amplió al KR cuyo único issue es el de arquitectura y lo marcó en Riesgos para el dueño. Al redactar criterios de pasos en cadena, contemplar el estado intermedio.
+- Métricas: estado=ok · inicio=2026-12-03T03:16:31Z · fin=2026-12-03T03:19:02Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T03:27Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T032703Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@165c4a3
+- Lanzados: DEV-97 → dev-plugin · In Review · PR #77
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T03:24:46Z · fin=2026-12-03T03:27:04Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
