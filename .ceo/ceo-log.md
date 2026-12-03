@@ -492,3 +492,11 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: DEV-84 · blockedBy DEV-91 (Ready)
 - Lecciones: Ninguna
 - Errores: ninguno
+
+### 2026-12-03 01:37 UTC · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T013800Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@1c7291a
+- Lanzados: ninguno
+- Descartados y motivo: DEV-91 · PR abierto (#65) y rama remota existente · DEV-84 · blockedBy DEV-91 (Ready)
+- Lecciones: DEV-91 pasó de Human review a Ready a las 01:37 con el PR #65 abierto; según linear-conventions, pedir cambios lo devuelve a In Progress. En Ready, ningún dispatch lo relanza mientras exista la rama.
+- Errores: ninguno
