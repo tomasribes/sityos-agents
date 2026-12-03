@@ -497,8 +497,9 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
   Un issue fuera de Ready o sin el label `architect` no se mueve: para y lo dice
   en su respuesta.
 - **Por KR** — lo aplica el CEO en `/ceo-system:ceo-run` (paso *Arquitectura por
-  KR*), solo con `agents.architect` en `.ceo/config.yml` y solo a un KR activo sin
-  ningún issue en su milestone que `goals.md` no exima (por KR o por lote):
+  KR*), solo con `agents.architect` en `.ceo/config.yml` y solo a un KR activo que
+  `goals.md` no exima (por KR o por lote) y cuyo milestone no tiene issues o tiene
+  un issue `architect` (en cualquier estado):
   - Sin `docs/architecture/<KRx.y>.md`, el único issue que crea en ese KR es
     `Diseñar la arquitectura de <KRx.y>` (labels `architect`, `Feature`, `low`,
     `auto` = `autonomy.default`, el `goal` y el `area` del KR; en Proposed;
@@ -506,7 +507,10 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
     en ese KR hasta que el documento exista.
   - Con el documento en la rama base, crea los issues del KR copiando su
     `### Partición`: mismo título, ficheros en el alcance y `Blocked by` traducido a
-    identificadores de Linear, con el contrato de issue de siempre.
+    identificadores de Linear, con el contrato de issue de siempre. Un elemento
+    ya creado (issue del milestone con el mismo título, en cualquier estado) no se
+    repite; los que no caben en `max_new_issues_per_run` se crean en ejecuciones
+    siguientes, en el orden de la lista.
   - El issue de arquitectura cuenta en `max_new_issues_per_run` como cualquier otro.
 
 ### Guardarraíl

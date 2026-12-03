@@ -95,7 +95,7 @@ Compruébalas en este orden.
    - el issue no está en `Ready` (`linear.states.ready`);
    - no tiene el label `architect`.
 
-   Fuera de `Ready` no lo mueves nunca: tu única transición a Blocked es `Ready → Blocked` (`linear-conventions`).
+   Si al arrancar el issue no está en `Ready`, no lo mueves. Tus únicas transiciones a Blocked son `Ready → Blocked` (§4.1 punto 2) e `In Progress → Blocked` (§4.2 y §4.4) (`linear-conventions`).
 
 2. Con el issue en `Ready`, para y muévelo a **Blocked** con un comentario que empiece por `🤖 architect · Bloqueado` y explique el motivo si:
    - falta la línea `Base:` o el SHA no tiene 40 caracteres hexadecimales;
