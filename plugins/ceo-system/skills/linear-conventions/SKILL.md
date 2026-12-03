@@ -40,6 +40,7 @@ Linear is the "what"; GitHub is the "how". No agent keeps its own state: if it i
 | Ready → Blocked | Dev (or Architect, `kr` mode) | A start condition fails |
 | Ready → Human review | Architect | needs-architecture, diseño publicado (`issue` mode: one `🤖 architect · Diseño` comment, no branch or PR) |
 | In Progress → In Review | Dev (or Architect, `kr` mode) | Opens a non-draft PR. A Linear Git automation may do it; the dev re-reads the issue and moves it if it did not (see `pr-contract` → *Linear after the PR*). A draft PR stays In Progress |
+| In Progress → Blocked | Architect (kr mode) | La rama no parte de Base o el diff sale de docs/architecture/ |
 | In Review → In Progress | Tester | FAIL on a criterion |
 | In Review → Blocked | Tester | A criterion is not verifiable as written |
 | In Review → Human review | Reviewer | No blocking findings |
