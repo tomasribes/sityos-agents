@@ -583,6 +583,47 @@ claude plugin validate --strict .
 | Issue | Issue label `agent-paused` |
 | Repo | Fichero `.ceo/PAUSE` |
 
+### Evals
+
+`plugins/ceo-system/evals/` es la suite de `claude plugin eval` del plugin. Mide
+contratos de los comandos con graders deterministas (`regex` y `tool_used`), sin
+juez `llm` ni `baseline`:
+
+| Caso | Comando | Qué comprueba |
+|---|---|---|
+| `pausa-ceo-run` | `/ceo-system:ceo-run` con `.ceo/PAUSE` | Responde `Repo en pausa (.ceo/PAUSE)`, sin llamadas a Linear ni subagentes |
+| `dispatch-rol-ausente` | `/ceo-system:dispatch` | Un issue Ready con `role` `docs` sin `agents.docs` no lanza ningún `Agent` y sale en `Descartados` |
+| `dispatch-needs-architecture` | `/ceo-system:dispatch` | Un issue Ready con `needs-architecture` se lanza con `ceo-system:architect` y la línea `Modo: issue` |
+
+Desde la raíz del repo:
+
+```bash
+bash plugins/ceo-system/evals/run.sh                          # los tres casos
+bash plugins/ceo-system/evals/run.sh --case pausa-ceo-run     # uno solo
+```
+
+`run.sh` ejecuta `claude plugin eval ./plugins/ceo-system --ablation none --runs 1
+--trust-plugin --no-publish --max-cost-usd 3 --scaffold --allow-tools Bash` y deja el
+informe en `plugins/ceo-system/evals/results/` (ignorado por git). Sale con 0 si
+todos los casos pasan.
+
+- **Coste:** cada caso es una sesión real del modelo con tus credenciales. El tope
+  es 3 USD por ejecución; el caso de `needs-architecture` es el más caro porque lanza
+  de verdad el subagente `ceo-system:architect`. El coste real sale en la tabla
+  resumen.
+- **No corre en CI:** lo ejecuta el dueño en local. `ci.yml` no lo llama.
+- **Linear simulado:** el plugin declara el servidor MCP `linear` en
+  `plugins/ceo-system/.mcp.json` para que las evals respondan desde
+  `evals/mocks/linear/` y `evals/<caso>/mocks/linear/`; ninguna llamada sale al
+  Linear real. En las sesiones normales ese servidor aparece sin autenticar en
+  `/mcp` y no hace falta autenticarlo: los comandos y agentes siguen usando el
+  conector de claude.ai.
+- **`gh` simulado:** `run.sh` copia `evals/bin/gh` a un directorio temporal y lo
+  pone el primero en el `PATH`. Responde `pr list`, `repo view` y `pr create` con
+  valores fijos y falla con cualquier otro subcomando: GitHub no se toca.
+- **Workspace:** el scaffold (`evals/scaffold/git-repo.sh`) crea en cada run un
+  repo git en `develop` con `.ceo/config.yml`, `goals.md` y un `origin` bare local.
+
 ### Codex CLI
 
 ceo-system es solo para Claude Code este periodo y está desactivado en Codex. Codex
