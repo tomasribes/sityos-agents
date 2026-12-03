@@ -787,3 +787,13 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Tercera vuelta de DEV-101 por el arquitecto, porque el dueño lo devuelve a Ready sin quitar `needs-architecture`. El ciclo pregunta → respuesta → Ready funciona como rediseño, pero no está en el contrato. O se documenta, o el dueño quita el label al aprobar.
 - Métricas: estado=ok · inicio=2026-12-03T11:17:31Z · fin=2026-12-03T11:19:13Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T11:20:22Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T112732Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 1/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → dev-plugin · In Review · PR #84 (la rama contiene la base a38dbb7; versión 0.7.8; la suite de evals no se ha ejecutado: el criterio 4 lo ejecuta el dueño en Human review)
+- Descartados y motivo: ninguno
+- Lecciones: El aislamiento del worktree del agente rechaza cualquier comando que contenga `eval`, incluido `claude plugin eval --help`. Un dev agent no puede ejecutar la medida de KR4.1; la ejecuta siempre el dueño.
+- Métricas: estado=ok · inicio=2026-12-03T11:20:22Z · fin=2026-12-03T11:27:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
