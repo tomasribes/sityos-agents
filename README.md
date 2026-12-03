@@ -114,7 +114,8 @@ plugins/ceo-system/
 │   ├── ceo.md                         → ceo-system:ceo       (planifica, sin escritura)
 │   ├── verifier.md                    → ceo-system:verifier  (cierra issues tras verificar en producción)
 │   ├── pm.md                          → ceo-system:pm        (digest diario, solo lectura)
-│   └── review-code.md                 → ceo-system:review-code (revisión independiente de un PR, solo lectura)
+│   ├── review-code.md                 → ceo-system:review-code (revisión independiente de un PR, solo lectura)
+│   └── architect.md                   → ceo-system:architect (diseño por issue o por KR; solo escribe docs/architecture/)
 ├── commands/
 │   ├── ceo-run.md                     → /ceo-system:ceo-run      (goals.md → issues en Proposed)
 │   ├── dispatch.md                    → /ceo-system:dispatch     (issues Ready → agentes → PRs)
@@ -458,6 +459,20 @@ avanzó, deja el issue en In Review con el aviso `Head cambió`. Desde 0.5.4 un 
 cuenta como revisado si tiene esa marca con su head completo, escrita por la cuenta
 de `gh api user`; el texto antiguo `Head revisado: <sha corto>` ya no cuenta. Nunca
 aprueba ni fusiona y no escribe en `ceo-log.md`.
+
+### Arquitecto
+
+`ceo-system:architect` diseña antes de que implemente el especialista. No edita
+código: solo escribe en `docs/architecture/**` y nunca ejecuta `gate.never_run`.
+El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mismo
+(Contexto · Componentes · Ficheros · Riesgos · Alternativas descartadas · Decisión):
+
+- **`Modo: issue`** — issue en Ready con label `needs-architecture` (fuera del grupo
+  `flag`): publica un comentario `🤖 architect · Diseño` y lo pasa a Human review,
+  sin rama ni PR. El dueño quita el label y lo devuelve a Ready.
+- **`Modo: kr`** (con `Base:`) — issue `role: architect`: escribe solo
+  `docs/architecture/<KRx.y>.md` con una `Partición` en issues ≤ 3 h y abre un PR
+  a la rama base. Si el diff sale de `docs/architecture/`, no abre PR y lo deja Blocked.
 
 ### Guardarraíl
 
