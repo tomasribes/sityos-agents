@@ -55,9 +55,9 @@ Ordena por prioridad (Urgent > High > Medium > Low > sin prioridad) y después p
 
 ## 4. Lanzamiento
 - Comprueba que `.claude/worktrees/` está ignorado (`git check-ignore -q .claude/worktrees/x`). Si no lo está, avisa en el informe; no edites `.gitignore`.
-- **Relectura justo antes de lanzar.** Para cada issue elegido, vuelve a llamar a `get_issue` con relaciones inmediatamente antes de lanzar su agente. Si ya no está en el estado `ready` de `linear.states`, tiene algún label del grupo `flag`, tiene un `blockedBy` con un issue que no está en `done` ni en `live`, o se eligió por el label `needs-architecture` y ya no lo tiene:
+- **Relectura justo antes de lanzar.** Para cada issue elegido, vuelve a llamar a `get_issue` con relaciones inmediatamente antes de lanzar su agente. Si ya no está en el estado `ready` de `linear.states`, tiene algún label del grupo `flag`, tiene un `blockedBy` con un issue que no está en `done` ni en `live`, se eligió por el label `needs-architecture` y ya no lo tiene, o se eligió por su `role` y ahora tiene `needs-architecture`:
   - no lances su agente y no cambies nada en él (ni estado, ni labels, ni comentarios);
-  - añádelo a `Descartados` con el motivo `cambió antes de lanzar (<estado actual o label flag o blockedBy ID o sin needs-architecture>)`, por ejemplo `cambió antes de lanzar (Proposed)`, `cambió antes de lanzar (needs-human)` o `cambió antes de lanzar (sin needs-architecture)`;
+  - añádelo a `Descartados` con el motivo `cambió antes de lanzar (<estado actual o label flag o blockedBy ID o sin needs-architecture o needs-architecture>)`, por ejemplo `cambió antes de lanzar (Proposed)`, `cambió antes de lanzar (needs-human)`, `cambió antes de lanzar (sin needs-architecture)` o `cambió antes de lanzar (needs-architecture)`;
   - su hueco queda libre en esta ejecución: no elijas otro candidato para ocuparlo.
 - Para cada issue que siga siendo válido tras la relectura, lanza **en paralelo** el agente que le asignó el paso 3 (`agents.architect` o `agents[<role>]`) con la herramienta Agent, `isolation: "worktree"`, y este prompt exacto (sin instrucciones propias):
   ```
