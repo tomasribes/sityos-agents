@@ -540,3 +540,11 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   3. El CEO no puede crear labels en Linear. Los labels nuevos que exige un KR son tareas del dueño y hay que nombrarlas en el status update.
   4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
 - Errores: ninguno
+
+### 2026-12-03T02:09Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T020940Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@0818d4b
+- Lanzados: DEV-84 → dev-plugin · In Review · PR #68
+- Descartados y motivo: DEV-92 · blockedBy DEV-84 (Ready) · DEV-93 · blockedBy DEV-92 (Ready) · DEV-94 · blockedBy DEV-93 y DEV-84 (Ready)
+- Lecciones: la cadena DEV-84 → DEV-92 → DEV-93 → DEV-94 deja un hueco libre sin usar en cada dispatch; KR2.10 (2026-12-19) depende de fusionar cada PR antes del siguiente dispatch.
+- Errores: ninguno
