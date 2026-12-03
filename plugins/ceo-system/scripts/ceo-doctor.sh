@@ -270,6 +270,34 @@ else
   error zones.human_only "falta"
 fi
 
+# Live verification (agents/verifier.md): no "live" block means no production checks, so
+# nothing is reported. An absent live.mode is live-http, the verifier's default.
+if has_key live; then
+  mode=""
+  if ! has_key live.mode; then
+    warn live.mode "ausente: el verificador usa live-http"
+    mode=live-http
+  elif v=$(scalar_of live.mode); then
+    case "$v" in
+      live-http|ci-only|manual) ok live.mode "$v"; mode=$v ;;
+      *) error live.mode "no válido: $v" ;;
+    esac
+  else
+    error live.mode "no válido: no es un escalar"
+  fi
+  case "$mode" in
+    live-http) live_keys="url deploy_branch deploy_workflow" ;;
+    ci-only) live_keys="deploy_branch deploy_workflow" ;;
+    manual) live_keys="deploy_branch" ;;
+    *) live_keys="" ;;
+  esac
+  for key in $live_keys; do
+    if ! v=$(scalar_of "live.$key") || [ -z "$v" ]; then
+      error "live.$key" "falta (modo $mode)"
+    fi
+  done
+fi
+
 # Prints the entries of key $2 in the frontmatter of agent file $1, one per line: a
 # one-line value (comma-separated, optionally quoted or in brackets) or "- item" lines
 # under an empty "key:". Returns 1 if the key is absent or the frontmatter is not closed.

@@ -82,6 +82,7 @@ has 'OK agents.reviewer ceo-system:review-code -> ceo-system/agents/review-code.
 has 'ERROR agents.docs no existe ceo-system/agents/docs.md (ceo-system:docs)'
 has 'ERROR agents.content no existe ceo-system/agents/content.md (ceo-system:content)'
 has 'WARN agents.frontend sin label role'
+has 'WARN live.mode ausente: el verificador usa live-http'
 count 2 '^ERROR '
 
 # Usage and missing config.
@@ -154,6 +155,57 @@ EOF
 )"
 has 'ERROR agents.architect no existe ceo-system/agents/no-existe.md (ceo-system:no-existe)'
 hasnt 'sin label role'
+
+# Live verification mode and the keys each mode needs.
+run live-http 0 "$(repo_with live-http <<EOF
+$(cat "$FIX/valid.yml")
+live:
+  mode: live-http
+  url: https://demo.example.com
+  deploy_branch: master
+  deploy_workflow: build-release.yml
+EOF
+)"
+has 'OK live.mode live-http'
+hasnt '^(ERROR|WARN) live'
+run live-ci-only-no-workflow 1 "$(repo_with live-ci-only-no-workflow <<EOF
+$(cat "$FIX/valid.yml")
+live:
+  mode: ci-only
+  deploy_branch: master
+EOF
+)"
+has 'OK live.mode ci-only'
+has 'ERROR live.deploy_workflow falta (modo ci-only)'
+count 1 '^ERROR '
+run live-manual 0 "$(repo_with live-manual <<EOF
+$(cat "$FIX/valid.yml")
+live:
+  mode: manual
+  deploy_branch: master
+EOF
+)"
+has 'OK live.mode manual'
+hasnt '^(ERROR|WARN) live'
+run live-canary 1 "$(repo_with live-canary <<EOF
+$(cat "$FIX/valid.yml")
+live:
+  mode: canary
+  deploy_branch: master
+EOF
+)"
+has 'ERROR live.mode no válido: canary'
+count 1 '^ERROR '
+run live-no-mode 0 "$(repo_with live-no-mode <<EOF
+$(cat "$FIX/valid.yml")
+live:
+  url: https://demo.example.com
+  deploy_branch: master
+  deploy_workflow: ci.yml
+EOF
+)"
+has 'WARN live.mode ausente: el verificador usa live-http'
+has 'doctor: 0 errores, 1 avisos'
 
 # dev-protocol detection in the dev agent frontmatter.
 dev_case() { # dev_case <name> <expected exit> <expected line>; agent read from stdin
