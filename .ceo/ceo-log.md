@@ -767,3 +767,13 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna en el arranque. DEV-101 es la primera prueba real del arquitecto en modo issue (medida de KR2.10).
 - Métricas: estado=ok · inicio=2026-12-03T10:29:30Z · fin=2026-12-03T10:32:47Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T10:40:51Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T104357Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 1/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → ceo-system:architect (Modo: issue) · Human review · sin PR (diseño revisado con la opción B que eligió el dueño; sustituye al anterior)
+- Descartados y motivo: ninguno
+- Lecciones: El dueño devolvió DEV-101 a Ready con `needs-architecture` puesto tras contestar al diseño, así que dispatch relanzó al arquitecto en vez de al dev. Para pasar al dev, el dueño quita el label. Para pedir un diseño revisado, el contrato del arquitecto debería contemplar el caso explícitamente: ahora lo resolvió por su cuenta.
+- Métricas: estado=ok · inicio=2026-12-03T10:40:51Z · fin=2026-12-03T10:43:57Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
