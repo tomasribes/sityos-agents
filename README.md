@@ -8,7 +8,9 @@ Sistema de agentes y skills para el ecosistema **SITYOS AI / Sityos Automate**.
 sityos-agents/
 ├── install-sityos-agents.sh        ← Script de instalación
 ├── global/
-│   └── CLAUDE.md                   → ~/.claude/CLAUDE.md (symlink, --link-claude-md)
+│   ├── CLAUDE.md                   → ~/.claude/CLAUDE.md (symlink, --link-claude-md)
+│   ├── rules/*.md                  → ~/.claude/rules/ (symlinks, --link-claude-md; estándares por lenguaje con `paths`)
+│   └── references/                 projects.md y brand.md (no se enlazan: se leen cuando hacen falta)
 ├── agents/                         skills sityos-* (symlinks, se editan aquí y aplican al instante)
 │   ├── sityos-frontend/SKILL.md    → ~/.claude/skills/sityos-frontend
 │   ├── sityos-drupal/SKILL.md      → ~/.claude/skills/sityos-drupal
@@ -41,10 +43,19 @@ sección 2 del script (`register_mcp`). Secretos siempre vía `${VAR}`, nunca in
 ### Global (`~/.claude/`)
 Aplica a **todas las sesiones** de Claude Code. `global/CLAUDE.md` es la fuente de verdad
 de `~/.claude/CLAUDE.md` una vez enlazado con `--link-claude-md`. Contiene:
-- Rol, contexto operativo y proyectos activos
-- Brand context de Sityos y tabla de skills `sityos-*`
-- Estándares de código, comportamiento y formato de respuesta
-- Convenciones de proyecto (`AGENTS.md` canónico), índice de `~/ai-projects` y sistema CEO
+- Rol y contexto operativo
+- Tabla de skills, comportamiento, criterios de arquitectura y formato de respuesta
+- Estándares de código generales (idioma, secretos, `Co-Authored-By`, i18n/UTC, Dockerfiles)
+- Convenciones de proyecto (`AGENTS.md` canónico) y sistema CEO
+
+`--link-claude-md` también crea `~/.claude/rules/` y enlaza cada `global/rules/*.md`
+(`drupal-php.md`, `scss.md`, `python.md`, `typescript.md`). Son los estándares por lenguaje
+y sus puntos del checklist de calidad; cada regla lleva frontmatter `paths` y Claude Code
+solo la carga cuando lee o edita un fichero que coincide.
+
+`global/references/` guarda lo que no hace falta en cada sesión: `projects.md` (proyectos
+activos, otras carpetas de `~/ai-projects` y stack) y `brand.md` (marca Sityos). El global
+solo cita su ruta, sin `@`, para que no se carguen enteros; se leen cuando hacen falta.
 
 ### Proyecto (`<proyecto>/CLAUDE.md`)
 Override que aplica **solo dentro de ese directorio**. `install-sityos-agents.sh --project`
