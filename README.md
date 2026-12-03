@@ -69,7 +69,7 @@ Se activan solos según su `description`, o explícitamente:
 
 # Slash commands del proyecto
 /drupal-module <nombre>      → Scaffolding módulo Drupal
-/content-page <tipo> <tema>  → Copy trilingual ES/EN/CA
+/content-page <tipo> <tema> [idiomas]  → Copy en es,en por defecto (ca a petición)
 ```
 
 ## Skills globales
