@@ -548,3 +548,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: DEV-92 · blockedBy DEV-84 (Ready) · DEV-93 · blockedBy DEV-92 (Ready) · DEV-94 · blockedBy DEV-93 y DEV-84 (Ready)
 - Lecciones: la cadena DEV-84 → DEV-92 → DEV-93 → DEV-94 deja un hueco libre sin usar en cada dispatch; KR2.10 (2026-12-19) depende de fusionar cada PR antes del siguiente dispatch.
 - Errores: ninguno
+
+### 2026-12-03T02:19Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T022139Z · ceo-system 0.6.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@17d2761
+- Lanzados: DEV-92 → dev-plugin · In Review · PR #69
+- Descartados y motivo: DEV-93 · blockedBy DEV-92 (Ready) · DEV-94 · blockedBy DEV-93 (Ready)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T02:19:17Z · fin=2026-12-03T02:21:46Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
