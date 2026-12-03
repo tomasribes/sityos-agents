@@ -634,3 +634,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: el primer criterio de aceptación de DEV-96 ("solo KR sin ningún issue") impedía crear los issues desde la Partición; el agente lo amplió al KR cuyo único issue es el de arquitectura y lo marcó en Riesgos para el dueño. Al redactar criterios de pasos en cadena, contemplar el estado intermedio.
 - Métricas: estado=ok · inicio=2026-12-03T03:16:31Z · fin=2026-12-03T03:19:02Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T03:27Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T032703Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@165c4a3
+- Lanzados: DEV-97 → dev-plugin · In Review · PR #77
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T03:24:46Z · fin=2026-12-03T03:27:04Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
