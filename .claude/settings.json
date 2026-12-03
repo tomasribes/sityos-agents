@@ -5,7 +5,7 @@
       "source": {
         "source": "github",
         "repo": "tomasribes/sityos-agents",
-        "ref": "ceo-system-v0.5.0"
+        "ref": "ceo-system-v0.7.1"
       }
     }
   },
