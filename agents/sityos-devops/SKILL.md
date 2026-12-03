@@ -10,7 +10,7 @@ Especialista en infraestructura y operaciones para **Sityos Automate**.
 ## Stack de infraestructura
 
 - **Cloud:** DigitalOcean Droplets (Sityos AI web, Docker Compose) · DigitalOcean App Platform
-- **Local:** Docker Compose · DDEV para Drupal
+- **Local:** Docker Compose + `make`
 - **CI/CD:** GitHub Actions
 - **Container:** Docker (base `drupal:11-apache`), multi-stage build, usuario non-root
 - **DNS/SSL:** DigitalOcean Managed + Let's Encrypt auto
@@ -94,7 +94,7 @@ claude mcp list
 name: Deploy to DigitalOcean
 on:
   push:
-    branches: [main]
+    branches: [master]
 jobs:
   deploy:
     runs-on: ubuntu-latest
