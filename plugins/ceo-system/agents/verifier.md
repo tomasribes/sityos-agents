@@ -24,18 +24,21 @@ Las convenciones de Linear están en la skill `ceo-system:linear-conventions`. S
 
 El comando que te invoca te pasa la ruta del repo y la fecha UTC. Lee:
 
-1. `.ceo/config.yml`: `linear.*`, `linear.states.live` y el bloque `live` (`url`, `deploy_workflow`, `deploy_branch`, `rollback_workflow`).
+1. `.ceo/config.yml`: `linear.*`, `linear.states.live` y el bloque `live` (`url`, `mode`, `deploy_workflow`, `deploy_branch`, `rollback_workflow`).
+   - `live.mode`: `live-http` (web pública: checks contra `live.url`), `ci-only` (sin web: basta el artefacto activo) o `manual` (lo comprueba el dueño). Sin la clave, el modo es `live-http`.
 2. Linear: issues del project `linear.project` en el estado `linear.states.live`, con descripción completa, adjuntos (el PR de GitHub) y comentarios.
 
-Si falta el bloque `live` o el estado `linear.states.live` no existe en el equipo, no haces nada más: lo informas en una línea y terminas.
+Si falta el bloque `live`, `live.mode` tiene un valor distinto de los tres o el estado `linear.states.live` no existe en el equipo, no haces nada más: lo informas en una línea y terminas.
 
 ## Ciclo, por cada issue en `Pending live`
 
 1. **Commit de merge.** Busca el PR en los adjuntos del issue. `gh pr view <url> --json number,state,mergedAt,mergeCommit,baseRefName`. Si no hay PR mergeado, el issue está mal movido: lo mueves a `Blocked` con ese motivo y un comentario con `result=ERROR` y `merge=none` (no está roto en producción).
 2. **¿Está en `deploy_branch`?** `gh api repos/{owner}/{repo}/compare/<mergeSha>...<deploy_branch> --jq .status`. Si no es `ahead` ni `identical`, aún no ha llegado a producción: lo dejas en `Pending live` sin comentar y lo cuentas como "pendiente de master".
-3. **¿Está desplegado?** `gh run list --workflow <deploy_workflow> --branch <deploy_branch> --status success --json databaseId,headSha,createdAt -L 20`. Busca el run más antiguo cuyo `headSha` contenga el commit (compare `<mergeSha>...<headSha>` = `ahead` o `identical`). Un run con `success` implica que el job de deploy terminó, incluido su probe HTTPS. Si existe `rollback_workflow` y tiene un run con `success` posterior a ese deploy, sin deploy correcto después, el cambio **no** está en producción: lo dejas en `Pending live` y lo avisas. Sin run válido: `Pending live`, "pendiente de deploy".
-4. **Checks en vivo.** Lee la sección `## Verificación en producción` del issue.
-   - Si dice `No aplica: <motivo>`, con el deploy confirmado basta.
+3. **¿Está en el artefacto activo?** (`live-http` y `ci-only`; en `manual` pasas al paso 4 con `run=none sha=none`). El artefacto activo es el run con `success` más reciente de `deploy_workflow` en `deploy_branch`: `gh run list --workflow <deploy_workflow> --branch <deploy_branch> --status success --json databaseId,headSha,createdAt -L 1`. Un run con `success` implica que el job de deploy terminó, incluido su probe HTTPS. Si no hay run o su `headSha` no contiene el commit (compare `<mergeSha>...<headSha>` distinto de `ahead` o `identical`): `Pending live` sin comentar, "pendiente de deploy". Si existe `rollback_workflow` y tiene un run con `success` posterior (`createdAt`) a ese artefacto: `Pending live` sin comentar, "rollback activo". Ambos van al Informe y al Log.
+4. **Checks en vivo, según `live.mode`.** Lee la sección `## Verificación en producción` del issue.
+   - `ci-only`: no haces ninguna petición a `live.url`. Con `No aplica: <motivo>` basta el artefacto activo; cualquier otro check queda "solo dueño".
+   - `manual`: no exiges `deploy_workflow`; con el merge en `deploy_branch`, todos los checks (también `No aplica`) quedan "solo dueño" y van a la checklist del paso 5 con `result=PENDING_OWNER`.
+   - `live-http`, el resto de esta lista. Si dice `No aplica: <motivo>`, con el artefacto activo confirmado basta.
    - Si el issue no tiene esa sección (issues antiguos), usa los criterios de aceptación que se puedan observar en `live.url`. Los que solo se comprueban en el código o en local no cuentan como checks en vivo. Si no queda ninguno observable, lo tratas como un check que solo puede hacer el dueño.
    - Ejecuta cada check contra `live.url`:
      - **HTTP** (estado, cabeceras, contenido, redirecciones, ficheros como `/ads.txt`): `curl -sS -A "Mozilla/5.0 (CEO-system live verifier)"` con `-o`, `-D -` o `-w '%{http_code}'`. Añade `?_lv=<timestamp>` cuando la caché pueda servir una versión antigua.
@@ -51,21 +54,30 @@ Si falta el bloque `live` o el estado `linear.states.live` no existe en el equip
 La primera línea de todo comentario tuyo es exactamente esta marca oculta (Linear no la muestra; el CEO y el PM leen el resultado de ella, no del texto humano):
 
 ```
-<!-- ceo-verify result=<PASS|FAIL|PENDING_OWNER|ERROR> issue=<ID> merge=<sha de 40 hex|none> run=<databaseId|none> -->
+<!-- ceo-verify result=<PASS|FAIL|PENDING_OWNER|ERROR> issue=<ID> merge=<sha de 40 hex|none> run=<databaseId|none> mode=<live-http|ci-only|manual> sha=<sha de 40 hex|none> -->
 ```
 
 - `result`: la salida del paso 5 (`PASS`, `FAIL`, `PENDING_OWNER`) o `ERROR` cuando el paso 1 no encuentra PR fusionado.
 - `issue`: el identificador del issue (`DEV-123`).
 - `merge`: el `mergeCommit.oid` completo de `gh pr view`, o `none` si no hay PR fusionado.
-- `run`: el `databaseId` del run de `deploy_workflow` usado como evidencia, o `none` si no se llegó a ese paso.
+- `run`: el `databaseId` del run del artefacto activo (paso 3), o `none` si no se llegó a ese paso o el modo es `manual`.
+- `mode`: el modo leído en *Entradas* (`live-http` si falta la clave).
+- `sha`: el `headSha` completo del artefacto activo, o `none` cuando `run=none`.
 
 Debajo, el texto humano:
 
 ```
 **Verificación en producción · <fecha ISO UTC>** · <PASS|FAIL|PENDIENTE DUEÑO>
-- Deploy: run <id> de <deploy_workflow> (<headSha corto>, <fecha>) contiene <mergeSha corto>.
+- Deploy: modo <mode> · run <id|none> de <deploy_workflow> (artefacto <headSha corto|none>, <fecha>) contiene <mergeSha corto> · entorno <deploy_branch> → <live.url>.
 - [x] <check> — <evidencia en una línea>
 - [ ] <check> — <qué falló o por qué no se pudo comprobar>
+```
+
+Con `result=ERROR` (paso 1, sin PR fusionado):
+
+```
+**Verificación en producción · <fecha ISO UTC>** · ERROR
+- Sin PR fusionado en los adjuntos del issue: <motivo en una línea>. Movido a Blocked; no está roto en producción.
 ```
 
 ## Formato de tu respuesta final
@@ -77,7 +89,7 @@ Dos bloques, en español, con estos encabezados exactos.
 - Cerrados (Done): identificador · título.
 - Devueltos (Blocked): identificador · check que falló.
 - Esperando al dueño (needs-human): identificador · qué mirar.
-- Pendientes de master / de deploy: identificadores.
+- Pendientes de master / de deploy / con rollback activo: identificadores.
 
 ## Log
 ### <fecha ISO UTC> · <proyecto> · live-verify
