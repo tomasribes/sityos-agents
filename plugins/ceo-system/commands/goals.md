@@ -98,9 +98,12 @@ Mismo patrón que *Publicar el log* de `ceo-run`. `WT` es `.claude/worktrees/goa
 2. Rama: `<rama>` = `goals/<date -u +%F>`. Si ya existe en local (`git rev-parse --verify --quiet refs/heads/<rama>`) o en el remoto (`git ls-remote --exit-code --heads origin <rama>`), prueba `goals/<fecha>-2`, `-3`… hasta dar con una libre.
 3. Prepara `WT`:
    - Si no existe: `git worktree add -b <rama> .claude/worktrees/goals origin/<base>`.
-   - Si existe y `git -C .claude/worktrees/goals status --porcelain` no está vacío, o `git -C .claude/worktrees/goals rev-list HEAD --not --remotes` no está vacío (commits sin publicar): no toques nada y ve al paso 9 con el motivo `worktree goals con cambios o commits sin publicar`.
-   - Si existe y está limpio: `git -C .claude/worktrees/goals switch -c <rama> origin/<base>`.
-4. Comprueba que partes del mismo `goals.md` que leíste: `cmp -s goals.md .claude/worktrees/goals/goals.md` (con `goals.md` nuevo, que `WT` tampoco lo tenga). Si difieren, `origin/<base>` trae cambios que no viste: ve al paso 9 con el motivo `goals.md de origin/<base> distinto del leído; actualiza el checkout y relanza`.
+   - Si existe, comprueba en este orden y, en cuanto una condición se cumpla, no toques nada y ve al paso 9 con su motivo:
+     1. `git -C .claude/worktrees/goals status --porcelain` no está vacío, o `<rama WT>` = `git -C .claude/worktrees/goals branch --show-current` está vacía (HEAD separado): `worktree goals con cambios o commits sin publicar`.
+     2. `gh pr list --head <rama WT> --state open --json url --jq '.[0].url // empty'` no está vacío: `PR de goals abierto: <url>; fusiónalo o ciérralo antes`.
+     3. `git -C .claude/worktrees/goals rev-list HEAD --not --remotes` no está vacío **y** `gh pr list --head <rama WT> --state all --json number --jq length` da `0` (commits que nunca llegaron a un PR): `worktree goals con cambios o commits sin publicar`.
+   - Si existe y ninguna se cumple (limpio, o con un PR de `<rama WT>` ya fusionado o cerrado, aunque se borrase la rama remota): `git -C .claude/worktrees/goals switch -c <rama> origin/<base>`.
+4. Comprueba que partes del mismo `goals.md` que leíste: `cmp -s goals.md .claude/worktrees/goals/goals.md` (con `goals.md` nuevo, que `WT` tampoco lo tenga). Si difieren, `origin/<base>` trae cambios que no viste: ve al paso 9 con el motivo `goals.md de origin/<base> distinto del leído; ejecuta git switch <base> && git pull --ff-only y relanza`, con `<base>` sustituido por su valor.
 5. Copia la propuesta a `.claude/worktrees/goals/goals.md`. Es el único fichero que tocas.
 6. `git -C .claude/worktrees/goals add goals.md` y `git -C .claude/worktrees/goals commit -m "Update goals: <resumen>" -- goals.md`. `<resumen>` en inglés, imperativo, asunto total ≤ 72 caracteres (por ejemplo, `Update goals: activate KR2.10, close KR2.9`). Sin trailers (`Co-Authored-By`, "Generated with").
 7. `git -C .claude/worktrees/goals push -u origin <rama>`. Nunca forzado y nunca a otra rama.
