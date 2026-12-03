@@ -643,3 +643,40 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-03T03:24:46Z · fin=2026-12-03T03:27:04Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03 · sityos-agents · live-verify
+- Ejecución: ceo-run-20261203T033717Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Done: DEV-95 (merge 68010e8), DEV-96 (merge 165c4a3), DEV-97 (merge e34b4b6). Run 47028392590 de `ci.yml` en 79bbc60.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: Ninguna.
+
+### 2026-12-03T03:37Z · sityos-agents
+- Ejecución: ceo-run-20261203T033717Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Creados:
+  - DEV-98 (KR2.10, High, related con DEV-96 y DEV-95). El paso 6 de `ceo.md` se aplica a un KR sin issues o con un issue `architect` en cualquier estado.
+    - Un elemento de la Partición ya creado se reconoce porque su título coincide exactamente con el de un issue del milestone.
+    - `Blocked by` se traduce también entre ejecuciones distintas.
+    - Se corrige la línea de `architect.md` §4.1 que contradecía a §4.4, y `linear-conventions` gana la fila `In Progress → Blocked` para el arquitecto en modo kr.
+    - Lleva el README en un commit aparte y sube un patch de versión.
+  - DEV-99 (KR2.4 H10, High, blocked by DEV-98, related con DEV-97). En `verifier.md`:
+    - Lee `live.mode`, que vale `live-http` por defecto.
+    - El artefacto activo es el run `success` más reciente de `deploy_workflow`, siempre que no haya un rollback posterior.
+    - `ci-only` no hace peticiones a `live.url`, y `manual` siempre termina en `PENDING_OWNER`.
+    - La marca suma `mode` y `sha`, y la plantilla humana incluye el caso `ERROR`.
+    - Lleva el README en un commit aparte y sube un patch de versión.
+  - DEV-100 (KR2.4, Medium, blocked by DEV-99). `ceo-doctor.sh` valida `live.mode` y las claves que exige cada modo.
+    - Sin bloque `live` no imprime nada. Si falta el modo da WARN; si el modo no existe o falta una clave da ERROR.
+    - Cinco casos en línea en el test, sin fixtures nuevas.
+- Descartados y motivo:
+  - KR3.2 y KR4.1, por el tope de 3 y el orden de los Active milestones. KR4.1 además va después de KR2.4.
+  - El issue de arquitectura por KR para KR4.1 y KR3.2: la regla 5 de goals.md dice que no es retroactivo para el lote 2.
+  - La config `live` de AI-Automation y la de este repo: van en el proyecto Sityos-AI y en manos del dueño, en zona human_only.
+- Preguntas abiertas: ninguna.
+- Lecciones:
+  1. Los hallazgos "importantes" de review-code en issues que se fusionan igual (DEV-96) son trabajo del mismo KR. Van primero en el siguiente lote, por delante del trabajo nuevo.
+  2. Si un contrato nuevo se lee con un valor por defecto (`live.mode` ausente = `live-http`), los consumidores actuales no se rompen y el doctor puede avisar con WARN en vez de ERROR. Antes de fijar el criterio del test hay que comprobar qué fixtures traen el bloque (`valid.yml` no lo trae y `ai-automation.yml` sí).
+  3. Los tres issues de este lote suben la versión del plugin y forman una cadena. Para el siguiente lote conviene incluir KR3.2, que no toca el plugin y puede ir en paralelo.
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
+- Métricas: estado=ok · inicio=2026-12-03T03:32:34Z · fin=2026-12-03T03:37:23Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
