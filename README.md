@@ -373,7 +373,9 @@ ya existente, con rol `pm`/`tester`/`reviewer` o sin fichero de agente en
 `agents.architect`, sea cual sea su `role`, y con la línea `Modo: issue` al
 final del prompt; si la config no tiene `agents.architect`, se descarta con
 `needs-architecture sin agents.architect`, y si pierde el label antes de
-lanzarse, con `cambió antes de lanzar (sin needs-architecture)`. Un issue con
+lanzarse, con `cambió antes de lanzar (sin needs-architecture)`. Un issue
+elegido por su `role` que gana el label antes de lanzarse se descarta con
+`cambió antes de lanzar (needs-architecture)`. Un issue con
 `role` `architect` se lanza con `agents.architect` y `Modo: kr`. El prompt de
 los demás agentes no cambia, y los lanzados en `Modo: issue` no pasan la
 comprobación de la base (no crean rama). No mueve estados: el agente pasa el
@@ -483,6 +485,8 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
 - **`Modo: kr`** (con `Base:`) — issue `role: architect`: escribe solo
   `docs/architecture/<KRx.y>.md` con una `Partición` en issues ≤ 3 h y abre un PR
   a la rama base. Si el diff sale de `docs/architecture/`, no abre PR y lo deja Blocked.
+  Un issue fuera de Ready o sin el label `architect` no se mueve: para y lo dice
+  en su respuesta.
 
 ### Guardarraíl
 
