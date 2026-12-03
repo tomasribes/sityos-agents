@@ -756,3 +756,14 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   4. Este agente sigue sin Glob ni Grep. La existencia de ficheros se comprobó con Read, y la documentación con WebFetch.
 - Métricas: estado=ok · inicio=2026-12-03T10:21:23Z · fin=2026-12-03T10:27:03Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T10:29:30Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T103240Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → ceo-system:architect (Modo: issue) · Human review · sin PR (diseño en comentario; el arquitecto pide al dueño que elija A o B: Linear y `gh` no se pueden simular en las evals de dispatch)
+  - DEV-102 → dev-plugin · In Review · PR #83 (la rama contiene la base a38dbb7)
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna en el arranque. DEV-101 es la primera prueba real del arquitecto en modo issue (medida de KR2.10).
+- Métricas: estado=ok · inicio=2026-12-03T10:29:30Z · fin=2026-12-03T10:32:47Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
