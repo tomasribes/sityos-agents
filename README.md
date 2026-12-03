@@ -472,6 +472,15 @@ cuenta como revisado si tiene esa marca con su head completo, escrita por la cue
 de `gh api user`; el texto antiguo `Head revisado: <sha corto>` ya no cuenta. Nunca
 aprueba ni fusiona y no escribe en `ceo-log.md`.
 
+Desde 0.7.4 el verificador (`/ceo-system:live-verify`) empieza todos sus comentarios
+con una marca oculta
+(`<!-- ceo-verify result=… issue=<ID> merge=<sha|none> run=<databaseId|none> -->`,
+`merge` con el SHA completo). `result` vale `PASS` (pasa a Done), `FAIL` (pasa a
+Blocked), `PENDING_OWNER` (checks que solo puede hacer el dueño; sigue en Pending
+live con `needs-human`) o `ERROR` (sin PR fusionado, con `merge=none`). El CEO y el
+PM tratan un issue en Blocked como roto en producción solo si su comentario más
+reciente con esa marca tiene `result=FAIL`; el texto humano de debajo no cuenta.
+
 ### Arquitecto
 
 `ceo-system:architect` diseña antes de que implemente el especialista. No edita
