@@ -481,6 +481,16 @@ live con `needs-human`) o `ERROR` (sin PR fusionado, con `merge=none`). El CEO y
 PM tratan un issue en Blocked como roto en producción solo si su comentario más
 reciente con esa marca tiene `result=FAIL`; el texto humano de debajo no cuenta.
 
+Desde 0.7.6 el verificador lee `live.mode`: `live-http` (por defecto, sin la clave;
+checks contra `live.url`), `ci-only` (sin peticiones a `live.url`: con `No aplica`
+basta el artefacto activo y cualquier otro check queda para el dueño) o `manual`
+(no exige `deploy_workflow`; todos los checks van a la checklist del dueño con
+`result=PENDING_OWNER`). Con otro valor no verifica nada. El artefacto activo es el
+run `success` más reciente de `deploy_workflow` en `deploy_branch`: si no contiene
+el merge o hay un `rollback_workflow` correcto posterior, el issue sigue en Pending
+live sin comentar. La marca añade `mode=<live-http|ci-only|manual>` y
+`sha=<headSha completo del artefacto activo|none>`.
+
 ### Arquitecto
 
 `ceo-system:architect` diseña antes de que implemente el especialista. No edita
