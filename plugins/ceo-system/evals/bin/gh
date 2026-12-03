@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Simulated gh for the ceo-system evals: fixed answers, never calls GitHub.
+set -euo pipefail
+
+has_jq=false
+for arg in "$@"; do
+  case "$arg" in
+    --jq | --jq=* | -q) has_jq=true ;;
+  esac
+done
+
+case "${1:-} ${2:-}" in
+  "pr list")
+    if "$has_jq"; then echo 0; else echo '[]'; fi
+    ;;
+  "repo view")
+    if "$has_jq"; then echo 'ceo-eval/fixture'; else echo '{"nameWithOwner":"ceo-eval/fixture"}'; fi
+    ;;
+  "pr create")
+    echo 'https://github.com/ceo-eval/fixture/pull/1'
+    ;;
+  *)
+    echo "gh simulado: subcomando no soportado: $*" >&2
+    exit 1
+    ;;
+esac

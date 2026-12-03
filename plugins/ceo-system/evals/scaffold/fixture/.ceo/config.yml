@@ -1,0 +1,36 @@
+# Fixture for the ceo-system evals. The Linear answers come from evals/mocks/.
+project: eval-fixture
+archetype: local-tool
+
+linear:
+  team: DEV
+  owner_team: TOM
+  project: Eval Fixture
+  states:
+    backlog: Backlog
+    proposed: Proposed
+    ready: Ready
+    in_progress: In Progress
+    in_review: In Review
+    human: Human review
+    blocked: Blocked
+    live: Pending live
+    done: Done
+
+autonomy:
+  ceiling: L2
+  default: L0
+
+limits:
+  max_new_issues_per_run: 3
+  max_open_prs: 2
+  # The list_issues mock answers the same issue for every state: 5 absorbs it.
+  max_awaiting_human: 5
+  max_pr_diff_lines: 400
+
+branches:
+  base: develop
+
+# No `docs` entry on purpose: dispatch-rol-ausente relies on it.
+agents:
+  architect: ceo-system:architect

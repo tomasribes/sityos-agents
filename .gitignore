@@ -9,6 +9,8 @@ CLAUDE.local.md
 
 # Local runtime state
 .mcp.json
+# The plugin's own MCP declaration (Linear server mocked by the evals) is tracked.
+!/plugins/ceo-system/.mcp.json
 *.db
 *.db-journal
 *.db-wal
@@ -24,3 +26,6 @@ node_modules/
 
 # Internal Reports
 reports/
+
+# Plugin eval results (claude plugin eval)
+plugins/ceo-system/evals/results/
