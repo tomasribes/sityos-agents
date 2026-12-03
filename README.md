@@ -405,8 +405,15 @@ agentes.
 
 Al publicar, el comando añade bajo cada encabezado `###` la línea `- Ejecución:`
 (ID de ejecución `<comando>-<UTC>`, versión de `ceo-system` y repo según
-`gh repo view`) y cierra la entrada con una sola línea `- Errores:` (fallos de subagentes, bloques
-`## Log` ausentes, `ERROR:` de `Lanzados`, o `ninguno`). En `ceo-run` los
+`gh repo view`) y cierra la entrada con una sola línea `- Métricas:` seguida de
+una sola línea `- Errores:` (fallos de subagentes, bloques
+`## Log` ausentes, `ERROR:` de `Lanzados`, o `ninguno`). `- Métricas:` lleva el
+estado (`ok` si `- Errores:` es `ninguno`, `error` en otro caso, también en las
+entradas `ERROR`), el inicio y el fin de la ejecución en UTC (`inicio` se toma
+como primer paso del comando, antes de `.ceo/PAUSE`) y los tres campos de tokens
+en `null` con `motivo_tokens=no expuesto al comando`: el comando no tiene acceso
+al consumo de la sesión y nunca lo estima. `limits.daily_token_budget` no se
+aplica todavía (`presupuesto_diario=no aplicado`). En `ceo-run` los
 bloques del verificador y del CEO comparten la misma línea `- Ejecución:`:
 
 ```
@@ -416,6 +423,7 @@ bloques del verificador y del CEO comparten la misma línea `- Ejecución:`:
 - Lanzados: DEV-50 → dev-plugin · In Review · #21
 - Descartados y motivo: ninguno
 - Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-11-26T09:14:02Z · fin=2026-11-26T09:15:00Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
 ```
 
