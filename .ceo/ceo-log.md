@@ -454,3 +454,31 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: ninguno (DEV-83 era el único Ready)
 - Lecciones: Ninguna. La rama contiene la base fijada. Solo toca `docs/compat/codex.md` y `README.md` (commit aparte); `plugins/ceo-system/` sin cambios, sin subida de versión.
 - Errores: ninguno
+
+### 2026-12-01T23:30Z · sityos-agents · live-verify
+- Ejecución: ceo-run-20261201T233124Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Done: DEV-83 (PR #60, 9a8504a, run 46769731712 sobre 92c3243). DEV-81 (PR #58, b688229), DEV-80 (PR #57, e35df58) y DEV-82 (PR #56, 01715db), los tres en el run 46751181719 sobre 604ef93. Los cuatro tienen `No aplica` en su verificación. Los cuatro commits de merge están en master (compare = ahead) y el run de `ci.yml` terminó en success. `live.deploy_workflow` no tiene `rollback_workflow`.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-69 (needs-human, espera la respuesta del dueño).
+- Lecciones: ninguna. DEV-69 tiene una verificación que depende del uso real por repos consumidores, que fijan el tag publicado. Eso no se puede comprobar desde fuera y exige al dueño. Habría sido mejor `No aplica` más un criterio de cierre automático.
+
+### 2026-12-01T23:31Z · sityos-agents
+- Ejecución: ceo-run-20261201T233124Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Creados:
+  - Milestone `KR4.2 — Eventos y métricas mínimas` (2026-12-15).
+  - DEV-84 (KR4.2, High). Añade la línea `- Métricas: estado=<ok|error> · inicio · fin · tokens_*=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado` en el paso 4 de **Publicar el log** de ceo-run, dispatch y live-verify. `inicio` se toma antes del primer paso. Lleva el README en un commit aparte y sube un patch de versión. Cubre H08.
+  - DEV-85 (KR3.3, Medium, related con DEV-82). Quita DDEV de `sityos-drupal` y `sityos-devops`, cambia `branches: [main]` a `master` en el ejemplo de despliegue y corrige la línea de `/content-page` en el README. No toca el plugin. Cubre lo que queda de H12.
+- Descartados y motivo:
+  - Métricas de `/ceo-system:review`: no escribe en el log, y elegir dónde registrarlas es decisión del dueño (H06).
+  - Medir los tokens de verdad: KR4.2 admite `null` con motivo y ningún fichero lee hoy el consumo.
+  - Bloque *Comandos frecuentes* y ejemplos `doctl` de las skills: fuera de KR3.3.
+  - No queda más trabajo en los Active milestones.
+- Preguntas abiertas:
+  1. Dónde registra `review` sus métricas: (a) entrada en el log, recomendada · (b) línea en el comentario del revisor en el PR · (c) fuera de KR4.2 este periodo.
+  2. DEV-69 sigue esperando la confirmación del dueño.
+- Lecciones:
+  1. La dependencia de KR4.2 con KR2.5 ya está resuelta (KR2.5 en Done), pero el doctor no fijó ningún "resultado estructurado por ejecución". El formato de las métricas lo decide el issue de KR4.2, apoyándose en las líneas `Ejecución`/`Errores` que ya existen.
+  2. Los fuera de alcance que reportan los agentes de dev en issues Done, como `/content-page` en el README de DEV-82, son trabajo listo para meter en el siguiente issue del mismo KR.
+  3. Esta ejecución tampoco tuvo Glob ni Grep. Comprobé con Read que los ficheros existen, y que `sityos-frontend` y `sityos-content` no mencionan DDEV.
+  4. En `save_issue`, no escapes las comillas dentro de los criterios: Linear guarda las barras invertidas tal cual.
+- Errores: ninguno
