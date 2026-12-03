@@ -508,3 +508,79 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Descartados y motivo: DEV-91 · PR abierto (#65) y rama remota existente
 - Lecciones: dispatch pedido para DEV-91, que está en Ready con el PR #65 abierto. El dispatcher no relanza un issue con PR abierto o rama remota: para rehacerlo, el dueño cierra el PR y borra la rama, o lo mueve a In Progress y pide los cambios en el PR.
 - Errores: ninguno
+
+### 2026-12-03T01:53Z · sityos-agents · live-verify
+- Ejecución: ceo-run-20261203T015803Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Done: DEV-85 (PR #64, merge 1c7291a) y DEV-91 (PR #65, merge edd809b). Ambos están en master y contenidos en el run 47015186501 de ci.yml (success, e87c6d7, 2026-12-03T01:52Z). Los dos tenían "No aplica: marketplace local", así que bastó el deploy confirmado. Para DEV-85 comprobé además que los dos `grep` salen vacíos en el árbol. Para DEV-91, que `commands/goals.md` existe.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-69 sigue en Pending live con `needs-human`, esperando respuesta del dueño. No hay `rollback_workflow` configurado.
+- Lecciones: ninguna.
+
+### 2026-12-03T01:57Z · sityos-agents
+- Ejecución: ceo-run-20261203T015803Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Creados:
+  - DEV-92 (KR2.9, Medium, blocked by DEV-84, related DEV-91). En el paso 5.3 de `commands/goals.md`, el worktree con commits sin publicar se reutiliza si su rama ya tuvo un PR fusionado o cerrado. Un PR de goals abierto detiene el comando. El motivo del paso 5.4 incluye `git switch <base> && git pull --ff-only`. Lleva el README en un commit aparte y sube un patch de versión.
+  - Milestone `KR2.10 — Arquitecto de soluciones` (2026-12-19).
+  - DEV-93 (KR2.10, High, blocked by DEV-92). Crea `agents/architect.md`:
+    - Write/Edit solo sobre `docs/architecture/**`.
+    - Formato de diseño propio: Contexto, Componentes, Ficheros, Riesgos, Alternativas descartadas y Decisión, más Partición en modo `kr`.
+    - Modo `issue`: deja el diseño en un comentario y mueve el issue de Ready a Human review.
+    - Modo `kr`: escribe el documento y abre un PR según `pr-contract`.
+    - En linear-conventions: rol `architect`, label `needs-architecture` fuera del grupo `flag` y dos transiciones nuevas.
+    - Sube un minor de versión.
+  - DEV-94 (KR2.10, High, blocked by DEV-93 y DEV-84). Dispatch enruta `needs-architecture` (con `Modo: issue`) y `role architect` (con `Modo: kr`) a `agents.architect`. El doctor acepta el rol `architect` sin aviso. Añade dos casos en línea en `ceo-doctor.test.sh` y sube un patch de versión.
+- Descartados y motivo:
+  - KR2.10 parte 3 (`agents/ceo.md` crea el issue por KR): tope de 3.
+  - KR2.4, KR4.1 y KR3.2: van después en el orden de Active milestones.
+  - Avisar en el doctor si falta `agents.architect`: es opcional por repo y daría ruido en los consumidores.
+- Preguntas abiertas: ninguna nueva. Quedan como tareas del dueño crear los labels `architect` (grupo role) y `needs-architecture` (sin grupo), añadir `agents.architect` a `.ceo/config.yml`, confirmar DEV-69 y hacer la sesión real de `/ceo-system:goals`.
+- Lecciones:
+  1. Los hallazgos menores que el dueño pide corregir en un comentario pueden quedar sin hacer si el PR se fusiona igual (DEV-91). Hay que leer los comentarios de los issues Done recientes y convertir esos hallazgos en un issue del mismo KR.
+  2. Un label que tiene que enrutar un issue y no pararlo (`needs-architecture`) no puede ir en el grupo `flag`, porque ese grupo saca el issue de la cola del dispatcher. Hay que decidir el grupo de un label nuevo en el mismo issue que lo introduce.
+  3. El CEO no puede crear labels en Linear. Los labels nuevos que exige un KR son tareas del dueño y hay que nombrarlas en el status update.
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
+- Errores: ninguno
+
+### 2026-12-03T02:09Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T020940Z · ceo-system 0.5.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@0818d4b
+- Lanzados: DEV-84 → dev-plugin · In Review · PR #68
+- Descartados y motivo: DEV-92 · blockedBy DEV-84 (Ready) · DEV-93 · blockedBy DEV-92 (Ready) · DEV-94 · blockedBy DEV-93 y DEV-84 (Ready)
+- Lecciones: la cadena DEV-84 → DEV-92 → DEV-93 → DEV-94 deja un hueco libre sin usar en cada dispatch; KR2.10 (2026-12-19) depende de fusionar cada PR antes del siguiente dispatch.
+- Errores: ninguno
+
+### 2026-12-03T02:19Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T022139Z · ceo-system 0.6.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@17d2761
+- Lanzados: DEV-92 → dev-plugin · In Review · PR #69
+- Descartados y motivo: DEV-93 · blockedBy DEV-92 (Ready) · DEV-94 · blockedBy DEV-93 (Ready)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T02:19:17Z · fin=2026-12-03T02:21:46Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T02:26Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T022948Z · ceo-system 0.6.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@db50f1e
+- Lanzados: DEV-93 → dev-plugin · In Review · PR #70
+- Descartados y motivo: DEV-94 · blockedBy DEV-93 (Ready)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T02:26:19Z · fin=2026-12-03T02:29:56Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T02:38Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T023823Z · ceo-system 0.6.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@db50f1e
+- Lanzados: ninguno
+- Descartados y motivo: DEV-94 · blockedBy DEV-93 (In Progress, PR #70 abierto)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T02:38:13Z · fin=2026-12-03T02:38:31Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T02:45Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T024840Z · ceo-system 0.6.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@b87f91d
+- Lanzados: DEV-94 → dev-plugin · In Review · PR #71
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T02:45:32Z · fin=2026-12-03T02:48:48Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
