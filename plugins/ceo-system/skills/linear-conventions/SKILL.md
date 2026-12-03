@@ -37,12 +37,14 @@ Linear is the "what"; GitHub is the "how". No agent keeps its own state: if it i
 | Proposed → Ready | **Owner** | Approves it |
 | Proposed → Backlog | CEO | Batch priority changed before approval |
 | Ready → In Progress | Agent launched by `/ceo-system:dispatch` | WIP slot free and `role` label has an agent; the agent moves it when it creates the branch (the dispatcher never moves states) |
-| Ready → Blocked | Dev | A start condition fails |
-| In Progress → In Review | Dev | Opens a non-draft PR. A Linear Git automation may do it; the dev re-reads the issue and moves it if it did not (see `pr-contract` → *Linear after the PR*). A draft PR stays In Progress |
+| Ready → Blocked | Dev (or Architect, `kr` mode) | A start condition fails |
+| Ready → Human review | Architect | needs-architecture, diseño publicado (`issue` mode: one `🤖 architect · Diseño` comment, no branch or PR) |
+| In Progress → In Review | Dev (or Architect, `kr` mode) | Opens a non-draft PR. A Linear Git automation may do it; the dev re-reads the issue and moves it if it did not (see `pr-contract` → *Linear after the PR*). A draft PR stays In Progress |
 | In Review → In Progress | Tester | FAIL on a criterion |
 | In Review → Blocked | Tester | A criterion is not verifiable as written |
 | In Review → Human review | Reviewer | No blocking findings |
 | Human review → In Progress | **Owner** | Requests changes |
+| Human review → Ready | **Owner** | quita needs-architecture tras aprobar el diseño (the specialist takes it next) |
 | Human review → Pending live | **Owner** (via GitHub merge) | `Fixes DEV-123` + Linear Git automation "PR merged → Pending live" |
 | Pending live → Done | Verifier | Merge commit deployed by a successful `live.deploy_workflow` run and every live check PASS |
 | Pending live → Blocked | Verifier | A live check FAILS (evidence in a comment) |
@@ -73,13 +75,15 @@ Label names are **unique across the workspace**: apply them by their bare name (
 
 | Group | Values | Rule |
 |---|---|---|
-| `role` | dev · tester · reviewer · docs · content · research · pm | exactly 1 — dispatcher routes by it |
+| `role` | dev · tester · reviewer · docs · content · research · pm · architect | exactly 1 — dispatcher routes by it |
 | `type` | Bug · Feature · Improvement · Maintenance | exactly 1 |
 | `risk` | low · medium · high | exactly 1 |
 | `auto` | L0 · L1 · L2 · L3 | exactly 1 — never above the archetype ceiling nor `autonomy.default` |
 | `goal` | O1 · O2 · O3 · O4 | exactly 1 when the repo has goals with objectives |
 | `area` | drupal · scss · backend · mcp · infra · data · seo · video · editorial | 1 or 2 (`editorial` = content work) |
 | `flag` | needs-scoping · needs-human · budget-hit · agent-paused | any; any flag removes the issue from the queue |
+
+`needs-architecture` is a label **outside** the `flag` group (no group): it does not remove the issue from the queue, it routes it to the architect (`ceo-system:architect`, `issue` mode) before the specialist. The architect posts the design and moves the issue to Human review; the owner removes the label once the design is approved and moves the issue back to Ready. `role: architect` issues are the per-KR design (`kr` mode): one PR with `docs/architecture/<KR>.md`.
 
 `needs-human` means "blocked on an owner decision", never "touches a human_only zone". Scope that touches `zones.human_only` is stated in the description (`**Zona human_only:** ...`) and enforced by the reviewer at PR time.
 
