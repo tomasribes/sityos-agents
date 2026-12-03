@@ -341,8 +341,9 @@ principal (no delega en subagentes). Pasos:
    *Última revisión* al día) en el worktree `.claude/worktrees/goals`, rama
    `goals/<YYYY-MM-DD>` (sufijo `-2`, `-3`… si existe) desde `origin/<base>`,
    commit `Update goals: <resumen>`, push sin forzar y `gh pr create --base
-   <base>` con un resumen de cambios por KR. Si algo falla, no reintenta y
-   muestra el `goals.md` propuesto.
+   <base>` con un resumen de cambios por KR. Reutiliza el worktree si el PR
+   anterior de goals se fusionó o se cerró, y se detiene si sigue abierto. Si
+   algo falla, no reintenta y muestra el `goals.md` propuesto.
 
 No escribe en Linear: los milestones e issues nuevos los crea
 `/ceo-system:ceo-run` después de fusionar el PR. Nunca toca el checkout
