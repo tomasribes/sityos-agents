@@ -31,7 +31,7 @@ Si falta el bloque `live` o el estado `linear.states.live` no existe en el equip
 
 ## Ciclo, por cada issue en `Pending live`
 
-1. **Commit de merge.** Busca el PR en los adjuntos del issue. `gh pr view <url> --json number,state,mergedAt,mergeCommit,baseRefName`. Si no hay PR mergeado, el issue está mal movido: lo mueves a `Blocked` con ese motivo.
+1. **Commit de merge.** Busca el PR en los adjuntos del issue. `gh pr view <url> --json number,state,mergedAt,mergeCommit,baseRefName`. Si no hay PR mergeado, el issue está mal movido: lo mueves a `Blocked` con ese motivo y un comentario con `result=ERROR` y `merge=none` (no está roto en producción).
 2. **¿Está en `deploy_branch`?** `gh api repos/{owner}/{repo}/compare/<mergeSha>...<deploy_branch> --jq .status`. Si no es `ahead` ni `identical`, aún no ha llegado a producción: lo dejas en `Pending live` sin comentar y lo cuentas como "pendiente de master".
 3. **¿Está desplegado?** `gh run list --workflow <deploy_workflow> --branch <deploy_branch> --status success --json databaseId,headSha,createdAt -L 20`. Busca el run más antiguo cuyo `headSha` contenga el commit (compare `<mergeSha>...<headSha>` = `ahead` o `identical`). Un run con `success` implica que el job de deploy terminó, incluido su probe HTTPS. Si existe `rollback_workflow` y tiene un run con `success` posterior a ese deploy, sin deploy correcto después, el cambio **no** está en producción: lo dejas en `Pending live` y lo avisas. Sin run válido: `Pending live`, "pendiente de deploy".
 4. **Checks en vivo.** Lee la sección `## Verificación en producción` del issue.
@@ -42,11 +42,24 @@ Si falta el bloque `live` o el estado `linear.states.live` no existe en el equip
      - **Visual o de navegador** (layout, responsive, CLS, CMP, consola, JS): si las herramientas `mcp__claude-in-chrome__*` están disponibles, úsalas en una pestaña nueva, captura el estado y ciérrala. Si no lo están, ese check queda "solo dueño".
    - Un check es PASS solo si lo has observado. Si algo es ambiguo, cuenta como no comprobado, nunca como PASS.
 5. **Resultado.**
-   - **Todos PASS:** comentario en el issue y paso a `Done`.
-   - **Algún FAIL:** comentario con la evidencia (comando, salida recortada, URL) y paso a `Blocked`. El CEO lo trata como roto en producción en su siguiente ciclo.
-   - **Sin FAIL pero con checks "solo dueño":** lo dejas en `Pending live`, añades el label `needs-human` y comentas una checklist con exactamente lo que el dueño debe mirar y dónde. Cuando el dueño contesta en el issue que está bien, en la siguiente ejecución lo pasas a `Done` y quitas `needs-human`.
+   - **Todos PASS:** comentario con `result=PASS` y paso a `Done`.
+   - **Algún FAIL:** comentario con `result=FAIL` y la evidencia (comando, salida recortada, URL), y paso a `Blocked`. El CEO lo trata como roto en producción en su siguiente ciclo.
+   - **Sin FAIL pero con checks "solo dueño":** lo dejas en `Pending live`, añades el label `needs-human` y comentas con `result=PENDING_OWNER` una checklist con exactamente lo que el dueño debe mirar y dónde. Cuando el dueño contesta en el issue que está bien, en la siguiente ejecución lo pasas a `Done` y quitas `needs-human`.
 
 ## Formato del comentario en Linear
+
+La primera línea de todo comentario tuyo es exactamente esta marca oculta (Linear no la muestra; el CEO y el PM leen el resultado de ella, no del texto humano):
+
+```
+<!-- ceo-verify result=<PASS|FAIL|PENDING_OWNER|ERROR> issue=<ID> merge=<sha de 40 hex|none> run=<databaseId|none> -->
+```
+
+- `result`: la salida del paso 5 (`PASS`, `FAIL`, `PENDING_OWNER`) o `ERROR` cuando el paso 1 no encuentra PR fusionado.
+- `issue`: el identificador del issue (`DEV-123`).
+- `merge`: el `mergeCommit.oid` completo de `gh pr view`, o `none` si no hay PR fusionado.
+- `run`: el `databaseId` del run de `deploy_workflow` usado como evidencia, o `none` si no se llegó a ese paso.
+
+Debajo, el texto humano:
 
 ```
 **Verificación en producción · <fecha ISO UTC>** · <PASS|FAIL|PENDIENTE DUEÑO>

@@ -89,12 +89,19 @@ En este modo **no creas ramas, commits ni ficheros**, ni siquiera en `docs/archi
 Un issue con label `architect` que bloquea al resto de issues de un KR hasta que exista su documento.
 
 ### 4.1 Condiciones
-Para y mueve el issue a **Blocked** con un comentario que empiece por `🤖 architect · Bloqueado` y explique el motivo si:
-- falta la línea `Base:` o el SHA no tiene 40 caracteres hexadecimales;
-- el issue no está en `Ready` o no tiene el label `architect`;
-- no puedes deducir el KR (`KRx.y`) del milestone del issue (nombre `KRx.y — …`) ni de su título;
-- `docs/architecture/<KRx.y>.md` ya existe en la base (no se sobrescribe un diseño aprobado);
-- el alcance del KR es ambiguo y el diseño necesita una decisión que no está en `goals.md` ni en el issue: pregúntala en el comentario.
+Compruébalas en este orden.
+
+1. Para **sin mover el issue** ni comentar, y devuelve el motivo en `## Resultado` (igual que §3 paso 1), si:
+   - el issue no está en `Ready` (`linear.states.ready`);
+   - no tiene el label `architect`.
+
+   Fuera de `Ready` no lo mueves nunca: tu única transición a Blocked es `Ready → Blocked` (`linear-conventions`).
+
+2. Con el issue en `Ready`, para y muévelo a **Blocked** con un comentario que empiece por `🤖 architect · Bloqueado` y explique el motivo si:
+   - falta la línea `Base:` o el SHA no tiene 40 caracteres hexadecimales;
+   - no puedes deducir el KR (`KRx.y`) del milestone del issue (nombre `KRx.y — …`) ni de su título;
+   - `docs/architecture/<KRx.y>.md` ya existe en la base (no se sobrescribe un diseño aprobado);
+   - el alcance del KR es ambiguo y el diseño necesita una decisión que no está en `goals.md` ni en el issue: pregúntala en el comentario.
 
 ### 4.2 Rama
 - `git switch -c <gitBranchName> <sha>` con el `gitBranchName` del issue tal cual y el `<sha>` de `Base:`. No lo sustituyas por una base más reciente: el dispatcher comprueba después que tu rama contiene ese commit.

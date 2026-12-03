@@ -373,7 +373,9 @@ ya existente, con rol `pm`/`tester`/`reviewer` o sin fichero de agente en
 `agents.architect`, sea cual sea su `role`, y con la línea `Modo: issue` al
 final del prompt; si la config no tiene `agents.architect`, se descarta con
 `needs-architecture sin agents.architect`, y si pierde el label antes de
-lanzarse, con `cambió antes de lanzar (sin needs-architecture)`. Un issue con
+lanzarse, con `cambió antes de lanzar (sin needs-architecture)`. Un issue
+elegido por su `role` que gana el label antes de lanzarse se descarta con
+`cambió antes de lanzar (needs-architecture)`. Un issue con
 `role` `architect` se lanza con `agents.architect` y `Modo: kr`. El prompt de
 los demás agentes no cambia, y los lanzados en `Modo: issue` no pasan la
 comprobación de la base (no crean rama). No mueve estados: el agente pasa el
@@ -470,6 +472,15 @@ cuenta como revisado si tiene esa marca con su head completo, escrita por la cue
 de `gh api user`; el texto antiguo `Head revisado: <sha corto>` ya no cuenta. Nunca
 aprueba ni fusiona y no escribe en `ceo-log.md`.
 
+Desde 0.7.4 el verificador (`/ceo-system:live-verify`) empieza todos sus comentarios
+con una marca oculta
+(`<!-- ceo-verify result=… issue=<ID> merge=<sha|none> run=<databaseId|none> -->`,
+`merge` con el SHA completo). `result` vale `PASS` (pasa a Done), `FAIL` (pasa a
+Blocked), `PENDING_OWNER` (checks que solo puede hacer el dueño; sigue en Pending
+live con `needs-human`) o `ERROR` (sin PR fusionado, con `merge=none`). El CEO y el
+PM tratan un issue en Blocked como roto en producción solo si su comentario más
+reciente con esa marca tiene `result=FAIL`; el texto humano de debajo no cuenta.
+
 ### Arquitecto
 
 `ceo-system:architect` diseña antes de que implemente el especialista. No edita
@@ -483,6 +494,20 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
 - **`Modo: kr`** (con `Base:`) — issue `role: architect`: escribe solo
   `docs/architecture/<KRx.y>.md` con una `Partición` en issues ≤ 3 h y abre un PR
   a la rama base. Si el diff sale de `docs/architecture/`, no abre PR y lo deja Blocked.
+  Un issue fuera de Ready o sin el label `architect` no se mueve: para y lo dice
+  en su respuesta.
+- **Por KR** — lo aplica el CEO en `/ceo-system:ceo-run` (paso *Arquitectura por
+  KR*), solo con `agents.architect` en `.ceo/config.yml` y solo a un KR activo sin
+  ningún issue en su milestone que `goals.md` no exima (por KR o por lote):
+  - Sin `docs/architecture/<KRx.y>.md`, el único issue que crea en ese KR es
+    `Diseñar la arquitectura de <KRx.y>` (labels `architect`, `Feature`, `low`,
+    `auto` = `autonomy.default`, el `goal` y el `area` del KR; en Proposed;
+    verificación `No aplica: documento de diseño en docs/architecture/`). Nada más
+    en ese KR hasta que el documento exista.
+  - Con el documento en la rama base, crea los issues del KR copiando su
+    `### Partición`: mismo título, ficheros en el alcance y `Blocked by` traducido a
+    identificadores de Linear, con el contrato de issue de siempre.
+  - El issue de arquitectura cuenta en `max_new_issues_per_run` como cualquier otro.
 
 ### Guardarraíl
 
