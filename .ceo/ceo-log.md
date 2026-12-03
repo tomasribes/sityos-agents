@@ -777,3 +777,13 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: El dueño devolvió DEV-101 a Ready con `needs-architecture` puesto tras contestar al diseño, así que dispatch relanzó al arquitecto en vez de al dev. Para pasar al dev, el dueño quita el label. Para pedir un diseño revisado, el contrato del arquitecto debería contemplar el caso explícitamente: ahora lo resolvió por su cuenta.
 - Métricas: estado=ok · inicio=2026-12-03T10:40:51Z · fin=2026-12-03T10:43:57Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T11:17:31Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T111913Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 1/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → ceo-system:architect (Modo: issue) · Human review · sin PR (diseño final; recoge las respuestas del dueño de las 11:16 y no deja preguntas abiertas)
+- Descartados y motivo: ninguno
+- Lecciones: Tercera vuelta de DEV-101 por el arquitecto, porque el dueño lo devuelve a Ready sin quitar `needs-architecture`. El ciclo pregunta → respuesta → Ready funciona como rediseño, pero no está en el contrato. O se documenta, o el dueño quita el label al aprobar.
+- Métricas: estado=ok · inicio=2026-12-03T11:17:31Z · fin=2026-12-03T11:19:13Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
