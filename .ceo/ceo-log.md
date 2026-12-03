@@ -689,3 +689,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-03T09:33:17Z · fin=2026-12-03T09:35:47Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T09:45Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T094517Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 1/3) · base develop@6d8ad93
+- Lanzados: ninguno
+- Descartados y motivo: DEV-99 · blockedBy DEV-98 (Human review) · DEV-100 · blockedBy DEV-99 (Ready)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-03T09:44:59Z · fin=2026-12-03T09:45:18Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
