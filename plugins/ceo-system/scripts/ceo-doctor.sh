@@ -361,7 +361,7 @@ if [ -n "$roles" ]; then
       continue
     fi
     case "$role" in
-      dev|tester|reviewer|docs|content|research|pm) ;;
+      dev|tester|reviewer|docs|content|research|pm|architect) ;;
       *) warn "agents.$role" "sin label role" ;;
     esac
     case "$v" in

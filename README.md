@@ -114,7 +114,8 @@ plugins/ceo-system/
 │   ├── ceo.md                         → ceo-system:ceo       (planifica, sin escritura)
 │   ├── verifier.md                    → ceo-system:verifier  (cierra issues tras verificar en producción)
 │   ├── pm.md                          → ceo-system:pm        (digest diario, solo lectura)
-│   └── review-code.md                 → ceo-system:review-code (revisión independiente de un PR, solo lectura)
+│   ├── review-code.md                 → ceo-system:review-code (revisión independiente de un PR, solo lectura)
+│   └── architect.md                   → ceo-system:architect (diseño por issue o por KR; solo escribe docs/architecture/)
 ├── commands/
 │   ├── ceo-run.md                     → /ceo-system:ceo-run      (goals.md → issues en Proposed)
 │   ├── dispatch.md                    → /ceo-system:dispatch     (issues Ready → agentes → PRs)
@@ -295,7 +296,9 @@ Para comprobar `.ceo/config.yml` sin tocar nada, `bash
 plugins/ceo-system/scripts/ceo-doctor.sh <repo>` valida el esquema mínimo
 (claves obligatorias, los nueve estados, autonomía, límites, `gate.commands`,
 `zones.human_only`), resuelve cada `agents.<rol>` a su fichero
-(`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`) y avisa si
+(`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`; un rol
+sin label `role` conocido es `WARN`, y `architect` es conocido y opcional:
+`agents.architect: ceo-system:architect` da `OK` y su ausencia no avisa) y avisa si
 falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. También
 resuelve las `skills:` de cada agente (`ceo-system:<x>` que no existe en el plugin
 es `ERROR`; una skill sin prefijo que no está en `<repo>/.claude/skills/` o con otro
@@ -341,8 +344,9 @@ principal (no delega en subagentes). Pasos:
    *Última revisión* al día) en el worktree `.claude/worktrees/goals`, rama
    `goals/<YYYY-MM-DD>` (sufijo `-2`, `-3`… si existe) desde `origin/<base>`,
    commit `Update goals: <resumen>`, push sin forzar y `gh pr create --base
-   <base>` con un resumen de cambios por KR. Si algo falla, no reintenta y
-   muestra el `goals.md` propuesto.
+   <base>` con un resumen de cambios por KR. Reutiliza el worktree si el PR
+   anterior de goals se fusionó o se cerró, y se detiene si sigue abierto. Si
+   algo falla, no reintenta y muestra el `goals.md` propuesto.
 
 No escribe en Linear: los milestones e issues nuevos los crea
 `/ceo-system:ceo-run` después de fusionar el PR. Nunca toca el checkout
@@ -365,8 +369,16 @@ asigna al label `role` de cada issue (`agents.dev`, `agents.docs`…), con
 `min(max_open_prs − PRs abiertos, max_awaiting_human − issues en revisión)`.
 Descarta los issues con label `flag`, con `blockedBy` abiertos, con rama o PR
 ya existente, con rol `pm`/`tester`/`reviewer` o sin fichero de agente en
-`.claude/agents/`. No mueve estados: el agente pasa el issue a In Progress al
-crear la rama. Registra cada ejecución en `.ceo/ceo-log.md`.
+`.claude/agents/`. Un issue con el label `needs-architecture` se lanza con
+`agents.architect`, sea cual sea su `role`, y con la línea `Modo: issue` al
+final del prompt; si la config no tiene `agents.architect`, se descarta con
+`needs-architecture sin agents.architect`, y si pierde el label antes de
+lanzarse, con `cambió antes de lanzar (sin needs-architecture)`. Un issue con
+`role` `architect` se lanza con `agents.architect` y `Modo: kr`. El prompt de
+los demás agentes no cambia, y los lanzados en `Modo: issue` no pasan la
+comprobación de la base (no crean rama). No mueve estados: el agente pasa el
+issue a In Progress al crear la rama. Registra cada ejecución en
+`.ceo/ceo-log.md`.
 
 Solo corre un dispatch a la vez por clon. Tras los kill-switches crea el lock
 `ceo-dispatch.lock` con `mkdir` en `git rev-parse --git-common-dir` (compartido
@@ -405,8 +417,15 @@ agentes.
 
 Al publicar, el comando añade bajo cada encabezado `###` la línea `- Ejecución:`
 (ID de ejecución `<comando>-<UTC>`, versión de `ceo-system` y repo según
-`gh repo view`) y cierra la entrada con una sola línea `- Errores:` (fallos de subagentes, bloques
-`## Log` ausentes, `ERROR:` de `Lanzados`, o `ninguno`). En `ceo-run` los
+`gh repo view`) y cierra la entrada con una sola línea `- Métricas:` seguida de
+una sola línea `- Errores:` (fallos de subagentes, bloques
+`## Log` ausentes, `ERROR:` de `Lanzados`, o `ninguno`). `- Métricas:` lleva el
+estado (`ok` si `- Errores:` es `ninguno`, `error` en otro caso, también en las
+entradas `ERROR`), el inicio y el fin de la ejecución en UTC (`inicio` se toma
+como primer paso del comando, antes de `.ceo/PAUSE`) y los tres campos de tokens
+en `null` con `motivo_tokens=no expuesto al comando`: el comando no tiene acceso
+al consumo de la sesión y nunca lo estima. `limits.daily_token_budget` no se
+aplica todavía (`presupuesto_diario=no aplicado`). En `ceo-run` los
 bloques del verificador y del CEO comparten la misma línea `- Ejecución:`:
 
 ```
@@ -416,6 +435,7 @@ bloques del verificador y del CEO comparten la misma línea `- Ejecución:`:
 - Lanzados: DEV-50 → dev-plugin · In Review · #21
 - Descartados y motivo: ninguno
 - Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-11-26T09:14:02Z · fin=2026-11-26T09:15:00Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
 ```
 
@@ -449,6 +469,20 @@ avanzó, deja el issue en In Review con el aviso `Head cambió`. Desde 0.5.4 un 
 cuenta como revisado si tiene esa marca con su head completo, escrita por la cuenta
 de `gh api user`; el texto antiguo `Head revisado: <sha corto>` ya no cuenta. Nunca
 aprueba ni fusiona y no escribe en `ceo-log.md`.
+
+### Arquitecto
+
+`ceo-system:architect` diseña antes de que implemente el especialista. No edita
+código: solo escribe en `docs/architecture/**` y nunca ejecuta `gate.never_run`.
+El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mismo
+(Contexto · Componentes · Ficheros · Riesgos · Alternativas descartadas · Decisión):
+
+- **`Modo: issue`** — issue en Ready con label `needs-architecture` (fuera del grupo
+  `flag`): publica un comentario `🤖 architect · Diseño` y lo pasa a Human review,
+  sin rama ni PR. El dueño quita el label y lo devuelve a Ready.
+- **`Modo: kr`** (con `Base:`) — issue `role: architect`: escribe solo
+  `docs/architecture/<KRx.y>.md` con una `Partición` en issues ≤ 3 h y abre un PR
+  a la rama base. Si el diff sale de `docs/architecture/`, no abre PR y lo deja Blocked.
 
 ### Guardarraíl
 

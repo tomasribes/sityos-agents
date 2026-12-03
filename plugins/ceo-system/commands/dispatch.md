@@ -8,6 +8,7 @@ Eres el **dispatcher** del sistema CEO para el repo actual. Lanzas los agentes d
 Argumentos: `$ARGUMENTS`. Si trae identificadores (`DEV-19 DEV-20`), solo consideras esos; si está vacío, todos los candidatos del proyecto.
 
 ## 1. Kill-switches
+0. Toma `inicio` una sola vez con `date -u +%Y-%m-%dT%H:%M:%SZ`, antes de cualquier otra comprobación, y guárdalo para la línea `- Métricas:` de **Publicar el log**. No lo recalcules en esta ejecución.
 1. Si existe `.ceo/PAUSE` en la raíz del repo, responde `Repo en pausa (.ceo/PAUSE)` y termina.
 2. Si no existe `.ceo/config.yml`, responde `Falta .ceo/config.yml` y termina.
 3. Lee `.ceo/config.yml`: `project`, `linear.team`, `linear.project`, `linear.states`, `agents`, `limits`, `autonomy`, `branches.base`.
@@ -42,7 +43,9 @@ Una sola vez por ejecución, desde la raíz del repo y con `<base>` = `branches.
 ## 3. Candidatos
 Issues del proyecto `linear.project`, team `linear.team`, en el estado `ready` de `linear.states` (filtrados por `$ARGUMENTS` si los hay). Un issue es candidato solo si cumple **todo**:
 - No tiene ningún label del grupo `flag` (`needs-human`, `needs-scoping`, `budget-hit`, `agent-paused`).
-- Su label `role` tiene entrada en `agents` y **no** es `pm`, `tester` ni `reviewer` (esos no trabajan sobre `Ready`: `pm` es trabajo del dueño; tester y reviewer actúan sobre PRs abiertos).
+- Tiene agente asignado, por esta regla:
+  - Con el label `needs-architecture` (fuera del grupo `flag`), el agente es `agents.architect`, sea cual sea su `role`, y se lanza en `Modo: issue`. Si `agents.architect` no existe en la config, descártalo con el motivo `needs-architecture sin agents.architect`.
+  - Sin ese label, su label `role` tiene entrada en `agents` y **no** es `pm`, `tester` ni `reviewer` (esos no trabajan sobre `Ready`: `pm` es trabajo del dueño; tester y reviewer actúan sobre PRs abiertos). Con `role` `architect`, el agente es `agents.architect` y se lanza en `Modo: kr`.
 - El agente existe: `.claude/agents/<nombre>.md` en el repo, o un agente `ceo-system:<nombre>` del plugin. Un fichero de agente nuevo solo está disponible tras reiniciar la sesión: si existe pero el tipo de agente no está disponible, descártalo con `requiere reiniciar la sesión`.
 - Su label `auto` no supera `autonomy.ceiling`.
 - No tiene relaciones `blockedBy` con issues que no estén en `done` o en `live` (`get_issue` con relaciones).
@@ -52,23 +55,23 @@ Ordena por prioridad (Urgent > High > Medium > Low > sin prioridad) y después p
 
 ## 4. Lanzamiento
 - Comprueba que `.claude/worktrees/` está ignorado (`git check-ignore -q .claude/worktrees/x`). Si no lo está, avisa en el informe; no edites `.gitignore`.
-- **Relectura justo antes de lanzar.** Para cada issue elegido, vuelve a llamar a `get_issue` con relaciones inmediatamente antes de lanzar su agente. Si ya no está en el estado `ready` de `linear.states`, tiene algún label del grupo `flag` o tiene un `blockedBy` con un issue que no está en `done` ni en `live`:
+- **Relectura justo antes de lanzar.** Para cada issue elegido, vuelve a llamar a `get_issue` con relaciones inmediatamente antes de lanzar su agente. Si ya no está en el estado `ready` de `linear.states`, tiene algún label del grupo `flag`, tiene un `blockedBy` con un issue que no está en `done` ni en `live`, o se eligió por el label `needs-architecture` y ya no lo tiene:
   - no lances su agente y no cambies nada en él (ni estado, ni labels, ni comentarios);
-  - añádelo a `Descartados` con el motivo `cambió antes de lanzar (<estado actual o label flag o blockedBy ID>)`, por ejemplo `cambió antes de lanzar (Proposed)` o `cambió antes de lanzar (needs-human)`;
+  - añádelo a `Descartados` con el motivo `cambió antes de lanzar (<estado actual o label flag o blockedBy ID o sin needs-architecture>)`, por ejemplo `cambió antes de lanzar (Proposed)`, `cambió antes de lanzar (needs-human)` o `cambió antes de lanzar (sin needs-architecture)`;
   - su hueco queda libre en esta ejecución: no elijas otro candidato para ocuparlo.
-- Para cada issue que siga siendo válido tras la relectura, lanza **en paralelo** el agente `agents[<role>]` con la herramienta Agent, `isolation: "worktree"`, y este prompt exacto (sin instrucciones propias):
+- Para cada issue que siga siendo válido tras la relectura, lanza **en paralelo** el agente que le asignó el paso 3 (`agents.architect` o `agents[<role>]`) con la herramienta Agent, `isolation: "worktree"`, y este prompt exacto (sin instrucciones propias):
   ```
   Issue: <ID>
   Ruta de trabajo: el worktree aislado en el que arrancas (tu directorio actual). Trabaja solo ahí.
   Fecha actual (UTC): <fecha>
   Base: origin/<base> @ <BASE_SHA>. Crea tu rama desde ese commit.
   ```
-  `<BASE_SHA>` va completo (40 caracteres), el fijado en **1c. Base fijada**.
+  `<BASE_SHA>` va completo (40 caracteres), el fijado en **1c. Base fijada**. Solo el prompt de `agents.architect` añade una última línea con su modo del paso 3: `Modo: issue` (label `needs-architecture`) o `Modo: kr` (`role` `architect`). El prompt de los demás agentes no cambia.
 - **No muevas el estado del issue.** El agente comprueba que esté en `Ready` y lo pasa a `In Progress` al crear la rama.
 - Espera a que terminen todos. No implementes nada tú, aunque un agente falle.
 
 ## 4b. Comprobación de la base
-Cuando hayan terminado todos los agentes, comprueba cada issue lanzado cuya rama (`gitBranchName`) exista en el remoto (`git ls-remote --heads origin <rama>` no vacío). Los que no la empujaron no se comprueban.
+Cuando hayan terminado todos los agentes, comprueba cada issue lanzado cuya rama (`gitBranchName`) exista en el remoto (`git ls-remote --heads origin <rama>` no vacío). Los que no la empujaron no se comprueban, y tampoco los lanzados en `Modo: issue` (el arquitecto no crea rama en ese modo).
 
 1. `git fetch origin <rama>`.
 2. `git merge-base --is-ancestor <BASE_SHA> origin/<rama>`. Exit 0: la rama parte de la base fijada (o la contiene), correcto.
@@ -107,11 +110,14 @@ La entrada nunca se escribe ni se commitea en el checkout principal ni en la ram
    - Si no existe: `git worktree add -B ceo-log .claude/worktrees/ceo-log <punto de partida>`.
    - Si existe y `git -C .claude/worktrees/ceo-log status --porcelain` no está vacío, o la rama tiene upstream y `git -C .claude/worktrees/ceo-log rev-list @{u}..HEAD` no está vacío (commits sin publicar): no toques nada y ve al paso 8 con el motivo `worktree ceo-log con cambios o commits sin publicar`.
    - Si existe y está limpio: `git -C .claude/worktrees/ceo-log switch -C ceo-log <punto de partida>`.
-4. Completa la entrada con dos líneas y añádela al final de `.claude/worktrees/ceo-log/.ceo/ceo-log.md` (créalo con el encabezado `# CEO log` si no existe). Es el único fichero que tocas. Nunca escribas en `.ceo/ceo-log.md` del checkout principal. Las entradas `ERROR` también llevan las dos líneas.
+4. Completa la entrada con tres líneas y añádela al final de `.claude/worktrees/ceo-log/.ceo/ceo-log.md` (créalo con el encabezado `# CEO log` si no existe). Es el único fichero que tocas. Nunca escribas en `.ceo/ceo-log.md` del checkout principal. Las entradas `ERROR` también llevan las tres líneas.
    - Justo debajo de cada encabezado `###` de la entrada, la línea `- Ejecución: <run_id> · ceo-system <versión> · <repo>`. Calcula los valores una sola vez: si la entrada tiene varios encabezados (en `ceo-run`, el del verificador y el del CEO), todos llevan la misma línea.
      - `<run_id>` = `<comando>-<UTC>`. `<comando>` es el de este fichero (`ceo-run`, `dispatch` o `live-verify`) y `<UTC>` es la salida de `date -u +%Y%m%dT%H%M%SZ`. Ejemplo: `dispatch-20261126T091500Z`.
      - `<versión>` = salida de `claude plugin list --json | jq -r --arg root "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" 'map(select(.id == "ceo-system@sityos-agents" and .enabled == true)) | (map(select(.scope != "user" and .projectPath == $root)) + map(select(.scope == "user"))) | .[0].version // "desconocida"'`, desde el checkout del repo. Da una sola línea: la versión de la instalación habilitada del proyecto actual (`projectPath` igual a la raíz del checkout principal, calculada desde el directorio común de git para que valga también en un worktree); si no la hay, la de usuario; si no hay ninguna, `desconocida`. Si el comando falla o la salida está vacía, `desconocida`; nunca la deduzcas de otro sitio.
      - `<repo>` = salida de `gh repo view --json nameWithOwner -q .nameWithOwner`.
+   - Al final de la entrada, una sola vez aunque tenga varios encabezados y justo antes de `- Errores:`, la línea `- Métricas: estado=<ok|error> · inicio=<ISO> · fin=<ISO> · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado`. Los campos de tokens, `motivo_tokens` y `presupuesto_diario` se escriben tal cual: nunca estimes el consumo.
+     - `estado` = `ok` si la línea `- Errores:` de esta entrada es `ninguno`; `error` en cualquier otro caso, incluidas las entradas `ERROR`.
+     - `inicio` = el valor tomado en el primer paso de este comando. `fin` = salida de `date -u +%Y-%m-%dT%H:%M:%SZ`, tomada en este paso.
    - Al final de la entrada, una sola vez aunque tenga varios encabezados, la línea `- Errores: <lista o "ninguno">`. Recoge, separados por ` · `, el fallo de un subagente, un bloque `## Log` ausente y cada `ERROR:` de `Lanzados`. Nunca incluye `ceo-log sin publicar`: ese caso no llega al fichero.
 5. `git -C .claude/worktrees/ceo-log add .ceo/ceo-log.md` y `git -C .claude/worktrees/ceo-log commit -m "Update CEO log: dispatch <fecha UTC>" -- .ceo/ceo-log.md`. Solo ese fichero. Sin trailers.
 6. `git -C .claude/worktrees/ceo-log push -u origin ceo-log`. Nunca forzado y nunca a otra rama. Si se rechaza (por ejemplo, el PR anterior se fusionó con squash y la rama remota sigue ahí), ve al paso 8.
