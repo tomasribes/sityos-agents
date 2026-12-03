@@ -72,7 +72,7 @@ modules/custom/sityos_[feature]/
 ### Sityos Automate (Drupal 11)
 - Ruta local: `~/ai-projects/AI-Automation`
 - Publicado en DigitalOcean Droplet (Docker Compose); App Platform como target alternativo
-- Local con DDEV
+- Local con Docker Compose + `make` (`make drush c="cr"`, `make composer c="..."`) · docroot `docroot/` · PRs a `develop`
 - Ver `.env.example` para variables requeridas
 
 ### Nestlé Goodnes VI (Drupal 11)
