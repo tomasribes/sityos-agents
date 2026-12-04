@@ -830,3 +830,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   4. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
 - Métricas: estado=ok · inicio=2026-12-04T15:44:47Z · fin=2026-12-04T15:49:52Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-04T15:51Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T155341Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@8113db4
+- Lanzados: DEV-117 → dev-plugin · In Review · PR #86
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-04T15:51:15Z · fin=2026-12-04T15:53:52Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
