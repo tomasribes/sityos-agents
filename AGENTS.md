@@ -13,6 +13,8 @@ del sistema CEO.
 | Ruta | Responsabilidad | Quién lo consume |
 |---|---|---|
 | `global/CLAUDE.md` | Instrucciones globales; symlink a `~/.claude/CLAUDE.md` | Todas las sesiones de Claude Code del dueño |
+| `global/rules/*.md` | Estándares por lenguaje con frontmatter `paths`; symlinks en `~/.claude/rules/` | Sesiones del dueño, solo al leer o editar un fichero que coincide |
+| `global/references/*.md` | Inventario de proyectos y stack (`projects.md`) y marca Sityos (`brand.md`); no se enlazan ni se importan | Sesiones del dueño, que los leen cuando hacen falta |
 | `agents/sityos-*/SKILL.md` | Skills `sityos-*` (el directorio se llama `agents/`, pero son skills); el instalador las enlaza en `~/.claude/skills` | Sesiones del dueño en proyectos Sityos |
 | `project-override/` | Plantilla de `CLAUDE.md` y comandos (`.claude/commands/`) para un proyecto Drupal | `install-sityos-agents.sh --project <ruta>` |
 | `install-sityos-agents.sh` | Instalador: escribe en `~/.claude` (skills, MCP de usuario, symlink del global) | Solo el dueño, a mano |

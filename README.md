@@ -8,7 +8,9 @@ Sistema de agentes y skills para el ecosistema **SITYOS AI / Sityos Automate**.
 sityos-agents/
 ├── install-sityos-agents.sh        ← Script de instalación
 ├── global/
-│   └── CLAUDE.md                   → ~/.claude/CLAUDE.md (symlink, --link-claude-md)
+│   ├── CLAUDE.md                   → ~/.claude/CLAUDE.md (symlink, --link-claude-md)
+│   ├── rules/*.md                  → ~/.claude/rules/ (symlinks, --link-claude-md; estándares por lenguaje con `paths`)
+│   └── references/                 projects.md y brand.md (no se enlazan: se leen cuando hacen falta)
 ├── agents/                         skills sityos-* (symlinks, se editan aquí y aplican al instante)
 │   ├── sityos-frontend/SKILL.md    → ~/.claude/skills/sityos-frontend
 │   ├── sityos-drupal/SKILL.md      → ~/.claude/skills/sityos-drupal
@@ -41,10 +43,19 @@ sección 2 del script (`register_mcp`). Secretos siempre vía `${VAR}`, nunca in
 ### Global (`~/.claude/`)
 Aplica a **todas las sesiones** de Claude Code. `global/CLAUDE.md` es la fuente de verdad
 de `~/.claude/CLAUDE.md` una vez enlazado con `--link-claude-md`. Contiene:
-- Rol, contexto operativo y proyectos activos
-- Brand context de Sityos y tabla de skills `sityos-*`
-- Estándares de código, comportamiento y formato de respuesta
-- Convenciones de proyecto (`AGENTS.md` canónico), índice de `~/ai-projects` y sistema CEO
+- Rol y contexto operativo
+- Tabla de skills, comportamiento, criterios de arquitectura y formato de respuesta
+- Estándares de código generales (idioma, secretos, `Co-Authored-By`, i18n/UTC, Dockerfiles)
+- Convenciones de proyecto (`AGENTS.md` canónico) y sistema CEO
+
+`--link-claude-md` también crea `~/.claude/rules/` y enlaza cada `global/rules/*.md`
+(`drupal-php.md`, `scss.md`, `python.md`, `typescript.md`). Son los estándares por lenguaje
+y sus puntos del checklist de calidad; cada regla lleva frontmatter `paths` y Claude Code
+solo la carga cuando lee o edita un fichero que coincide.
+
+`global/references/` guarda lo que no hace falta en cada sesión: `projects.md` (proyectos
+activos, otras carpetas de `~/ai-projects` y stack) y `brand.md` (marca Sityos). El global
+solo cita su ruta, sin `@`, para que no se carguen enteros; se leen cuando hacen falta.
 
 ### Proyecto (`<proyecto>/CLAUDE.md`)
 Override que aplica **solo dentro de ese directorio**. `install-sityos-agents.sh --project`
@@ -582,6 +593,47 @@ claude plugin validate --strict .
 | Proyecto | Project label `agent-paused` en Linear (`ceo-run`, `live-verify` y `dispatch` salen sin hacer nada; el verificador tampoco se lanza) |
 | Issue | Issue label `agent-paused` |
 | Repo | Fichero `.ceo/PAUSE` |
+
+### Evals
+
+`plugins/ceo-system/evals/` es la suite de `claude plugin eval` del plugin. Mide
+contratos de los comandos con graders deterministas (`regex` y `tool_used`), sin
+juez `llm` ni `baseline`:
+
+| Caso | Comando | Qué comprueba |
+|---|---|---|
+| `pausa-ceo-run` | `/ceo-system:ceo-run` con `.ceo/PAUSE` | Responde `Repo en pausa (.ceo/PAUSE)`, sin llamadas a Linear ni subagentes |
+| `dispatch-rol-ausente` | `/ceo-system:dispatch` | Un issue Ready con `role` `docs` sin `agents.docs` no lanza ningún `Agent` y sale en `Descartados` |
+| `dispatch-needs-architecture` | `/ceo-system:dispatch` | Un issue Ready con `needs-architecture` se lanza con `ceo-system:architect` y la línea `Modo: issue` |
+
+Desde la raíz del repo:
+
+```bash
+bash plugins/ceo-system/evals/run.sh                          # los tres casos
+bash plugins/ceo-system/evals/run.sh --case pausa-ceo-run     # uno solo
+```
+
+`run.sh` ejecuta `claude plugin eval ./plugins/ceo-system --ablation none --runs 1
+--trust-plugin --no-publish --max-cost-usd 3 --scaffold --allow-tools Bash` y deja el
+informe en `plugins/ceo-system/evals/results/` (ignorado por git). Sale con 0 si
+todos los casos pasan.
+
+- **Coste:** cada caso es una sesión real del modelo con tus credenciales. El tope
+  es 3 USD por ejecución; el caso de `needs-architecture` es el más caro porque lanza
+  de verdad el subagente `ceo-system:architect`. El coste real sale en la tabla
+  resumen.
+- **No corre en CI:** lo ejecuta el dueño en local. `ci.yml` no lo llama.
+- **Linear simulado:** el plugin declara el servidor MCP `linear` en
+  `plugins/ceo-system/.mcp.json` para que las evals respondan desde
+  `evals/mocks/linear/` y `evals/<caso>/mocks/linear/`; ninguna llamada sale al
+  Linear real. En las sesiones normales ese servidor aparece sin autenticar en
+  `/mcp` y no hace falta autenticarlo: los comandos y agentes siguen usando el
+  conector de claude.ai.
+- **`gh` simulado:** `run.sh` copia `evals/bin/gh` a un directorio temporal y lo
+  pone el primero en el `PATH`. Responde `pr list`, `repo view` y `pr create` con
+  valores fijos y falla con cualquier otro subcomando: GitHub no se toca.
+- **Workspace:** el scaffold (`evals/scaffold/git-repo.sh`) crea en cada run un
+  repo git en `develop` con `.ceo/config.yml`, `goals.md` y un `origin` bare local.
 
 ### Codex CLI
 
