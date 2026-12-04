@@ -848,3 +848,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Al enlazar el PR, la integración GitHub de Linear devolvió DEV-118 de In Review a In Progress 0,7 s después de que el agente lo moviera. Un `save_issue` con el nombre del estado no se aplicó y otro con el ID sí. El agente tuvo que releer y repetir el cambio. Además, el aislamiento del worktree impide `git init` fuera de él, así que los `scaffold.sh` nuevos de las evals solo se prueban con el `run.sh` del dueño. Ese `run.sh` sigue sin ejecutarse, y el prerrequisito que puso el CEO no frenó el lanzamiento porque el dispatcher no comprueba prerrequisitos del dueño.
 - Métricas: estado=ok · inicio=2026-12-04T15:59:21Z · fin=2026-12-04T16:04:29Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-04T16:21Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T162138Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@bde8a2f
+- Lanzados: ninguno
+- Descartados y motivo: DEV-119 · blockedBy DEV-118 (In Progress)
+- Lecciones: review-code dejó DEV-118 en Human review y ahora el issue está en In Progress con el PR #87 abierto. Puede que sea un cambio pedido por el dueño o la integración GitHub de Linear al recibir el comentario de revisión. No lo he comprobado.
+- Métricas: estado=ok · inicio=2026-12-04T16:21:10Z · fin=2026-12-04T16:21:40Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
