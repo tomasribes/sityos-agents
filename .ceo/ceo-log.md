@@ -839,3 +839,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-04T15:51:15Z · fin=2026-12-04T15:53:52Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-04T15:59Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T160417Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@bde8a2f
+- Lanzados: DEV-118 → dev-plugin · In Review · PR #87
+- Descartados y motivo: DEV-119 · blockedBy DEV-118 (Ready)
+- Lecciones: Al enlazar el PR, la integración GitHub de Linear devolvió DEV-118 de In Review a In Progress 0,7 s después de que el agente lo moviera. Un `save_issue` con el nombre del estado no se aplicó y otro con el ID sí. El agente tuvo que releer y repetir el cambio. Además, el aislamiento del worktree impide `git init` fuera de él, así que los `scaffold.sh` nuevos de las evals solo se prueban con el `run.sh` del dueño. Ese `run.sh` sigue sin ejecutarse, y el prerrequisito que puso el CEO no frenó el lanzamiento porque el dispatcher no comprueba prerrequisitos del dueño.
+- Métricas: estado=ok · inicio=2026-12-04T15:59:21Z · fin=2026-12-04T16:04:29Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
