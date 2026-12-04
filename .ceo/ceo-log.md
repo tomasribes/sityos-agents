@@ -716,3 +716,84 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-03T10:09:25Z · fin=2026-12-03T10:12:20Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-03T10:21:23Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261203T102644Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Done: DEV-98, DEV-99 y DEV-100.
+  - PR #79, #80 y #81, fusionados en `develop` con los commits 9625ee9, 8cdda3f y 7be8795.
+  - Los tres commits están en `master`: el compare con `master` da `ahead`.
+  - El run 47085147803 de `ci.yml` en `master` (headSha 09454a7, 2026-12-03T10:21:00Z) terminó con success y contiene los tres commits.
+  - La config no define `rollback_workflow`, así que no hay reversión que comprobar.
+  - Los tres issues tienen `No aplica: marketplace local`, y el deploy confirmado basta.
+  - Cada issue tiene su comentario `ceo-verify result=PASS`.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: este repo no tiene web pública (`live.url` apunta al repo privado), así que todo se cierra por el run de `ci.yml` y el `No aplica`.
+  - DEV-99 añade `live.mode` y los campos `mode` y `sha` a la marca. Este verificador aún no los usa: la marca de los comentarios lleva solo `result`, `issue`, `merge` y `run`.
+  - DEV-99 propone añadir `mode: ci-only` al bloque `live` de `.ceo/config.yml` de este repo. Lo hace el dueño: sin esa clave el modo sigue siendo `live-http`, y DEV-100 hará que el doctor avise con `WARN` de que falta.
+
+### 2026-12-03T10:26Z · sityos-agents
+- Ejecución: ceo-run-20261203T102644Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Creados:
+  - Milestones `KR4.1 — Evals del plugin` y `KR3.2 — Global < 200 líneas`, los dos con fecha 2026-12-31.
+  - DEV-101 (KR4.1, High, `needs-architecture`): crea `plugins/ceo-system/evals/` con tres casos (`pausa-ceo-run`, `dispatch-rol-ausente`, `dispatch-needs-architecture`).
+    - Solo graders deterministas, con mocks versionados. Las evals no entran en `ci.yml`.
+    - Ejecución de prueba: `--ablation none --runs 1 --max-cost-usd 3`.
+    - Excluye `evals/results/` en `.gitignore`, lleva el README `### Evals` en un commit aparte y sube un patch de versión.
+    - El diseño decide cómo se simula Linear.
+  - DEV-102 (KR3.2, Medium): mueve los estándares por lenguaje a `global/rules/{drupal-php,scss,python,typescript}.md` con `paths`.
+    - El inventario, STACK y la marca pasan a `global/references/` sin `@`.
+    - `--link-claude-md` enlaza las reglas en `~/.claude/rules/`. README y AGENTS.md se actualizan y no sube versión.
+- Descartados y motivo:
+  - La parte 2 de KR4.1 espera al diseño de DEV-101.
+  - El issue de arquitectura por KR para KR4.1 y KR3.2: regla 5 de goals.md (no retroactivo para el lote 2).
+  - Los hallazgos menores de DEV-98 (un `Blocked by` que apunta a un elemento Canceled) y de DEV-100 (el caso `valid` no fija la ausencia de `OK live`): no tienen impacto.
+- Preguntas abiertas: ninguna. Al dueño le quedan las medidas de KR2.9 y KR2.10 y, si quiere, `live.mode: ci-only` en `.ceo/config.yml`.
+- Lecciones:
+  1. Antes de fijar la herramienta de medida de un KR (`claude plugin eval`), lee su documentación. Los mocks solo sustituyen servidores MCP que declara el plugin, y los conectores claude.ai no se cargan en una ejecución de evals. Eso convierte KR4.1 en un problema de diseño.
+  2. Un KR que la regla 5 exime del documento por KR puede pasar por el arquitecto en modo issue con `needs-architecture`. Así se resuelve la incertidumbre técnica sin preguntar al dueño, y además sirve como prueba de KR2.10.
+  3. Un import `@` en CLAUDE.md no reduce contexto. Para bajar líneas, usa reglas con `paths` o referencias sin import.
+  4. Este agente sigue sin Glob ni Grep. La existencia de ficheros se comprobó con Read, y la documentación con WebFetch.
+- Métricas: estado=ok · inicio=2026-12-03T10:21:23Z · fin=2026-12-03T10:27:03Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T10:29:30Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T103240Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → ceo-system:architect (Modo: issue) · Human review · sin PR (diseño en comentario; el arquitecto pide al dueño que elija A o B: Linear y `gh` no se pueden simular en las evals de dispatch)
+  - DEV-102 → dev-plugin · In Review · PR #83 (la rama contiene la base a38dbb7)
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna en el arranque. DEV-101 es la primera prueba real del arquitecto en modo issue (medida de KR2.10).
+- Métricas: estado=ok · inicio=2026-12-03T10:29:30Z · fin=2026-12-03T10:32:47Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T10:40:51Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T104357Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 1/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → ceo-system:architect (Modo: issue) · Human review · sin PR (diseño revisado con la opción B que eligió el dueño; sustituye al anterior)
+- Descartados y motivo: ninguno
+- Lecciones: El dueño devolvió DEV-101 a Ready con `needs-architecture` puesto tras contestar al diseño, así que dispatch relanzó al arquitecto en vez de al dev. Para pasar al dev, el dueño quita el label. Para pedir un diseño revisado, el contrato del arquitecto debería contemplar el caso explícitamente: ahora lo resolvió por su cuenta.
+- Métricas: estado=ok · inicio=2026-12-03T10:40:51Z · fin=2026-12-03T10:43:57Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T11:17:31Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T111913Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 1/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → ceo-system:architect (Modo: issue) · Human review · sin PR (diseño final; recoge las respuestas del dueño de las 11:16 y no deja preguntas abiertas)
+- Descartados y motivo: ninguno
+- Lecciones: Tercera vuelta de DEV-101 por el arquitecto, porque el dueño lo devuelve a Ready sin quitar `needs-architecture`. El ciclo pregunta → respuesta → Ready funciona como rediseño, pero no está en el contrato. O se documenta, o el dueño quita el label al aprobar.
+- Métricas: estado=ok · inicio=2026-12-03T11:17:31Z · fin=2026-12-03T11:19:13Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-03T11:20:22Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261203T112732Z · ceo-system 0.7.1 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 1/3) · base develop@a38dbb7
+- Lanzados:
+  - DEV-101 → dev-plugin · In Review · PR #84 (la rama contiene la base a38dbb7; versión 0.7.8; la suite de evals no se ha ejecutado: el criterio 4 lo ejecuta el dueño en Human review)
+- Descartados y motivo: ninguno
+- Lecciones: El aislamiento del worktree del agente rechaza cualquier comando que contenga `eval`, incluido `claude plugin eval --help`. Un dev agent no puede ejecutar la medida de KR4.1; la ejecuta siempre el dueño.
+- Métricas: estado=ok · inicio=2026-12-03T11:20:22Z · fin=2026-12-03T11:27:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
