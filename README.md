@@ -516,7 +516,11 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
 
 - **`Modo: issue`** — issue en Ready con label `needs-architecture` (fuera del grupo
   `flag`): publica un comentario `🤖 architect · Diseño` y lo pasa a Human review,
-  sin rama ni PR. El dueño quita el label y lo devuelve a Ready.
+  sin rama ni PR. Si el issue vuelve a Ready con el label y hay un comentario
+  del dueño (que no empieza por `🤖`) posterior al último diseño, publica un
+  diseño revisado que indica a cuál sustituye; si no lo hay, no repite el
+  comentario y solo lo pasa a Human review. Para pasar al especialista, el dueño
+  quita `needs-architecture` antes de devolverlo a Ready.
 - **`Modo: kr`** (con `Base:`) — issue `role: architect`: escribe solo
   `docs/architecture/<KRx.y>.md` con una `Partición` en issues ≤ 3 h y abre un PR
   a la rama base. Si el diff sale de `docs/architecture/`, no abre PR y lo deja Blocked.
