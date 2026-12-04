@@ -1,13 +1,42 @@
 #!/usr/bin/env bash
-# Simulated gh for the ceo-system evals: fixed answers, never calls GitHub.
+# Simulated gh for the ceo-system evals: never calls GitHub.
+# Per-case answers: if .eval/gh/<arg1>-<arg2>.json exists in the working
+# directory, print it (filtered with `jq -r <expr>` when the call has --jq/-q).
+# Otherwise fall back to the fixed answers below.
 set -euo pipefail
 
 has_jq=false
-for arg in "$@"; do
-  case "$arg" in
-    --jq | --jq=* | -q) has_jq=true ;;
+jq_expr=""
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+  case "${args[i]}" in
+    --jq=*)
+      has_jq=true
+      jq_expr="${args[i]#--jq=}"
+      ;;
+    --jq | -q)
+      has_jq=true
+      if ((i + 1 < ${#args[@]})); then jq_expr="${args[i + 1]}"; fi
+      ;;
   esac
 done
+
+# Prints a JSON answer, applying the call's jq expression when there is one.
+respond() {
+  local json="$1"
+  if ! "$has_jq"; then
+    printf '%s\n' "$json"
+    return
+  fi
+  command -v jq >/dev/null 2>&1 || { echo "gh simulado: falta jq" >&2; exit 1; }
+  printf '%s\n' "$json" | jq -r "$jq_expr"
+}
+
+case_file=".eval/gh/${1:-}-${2:-}.json"
+if [[ -n ${1:-} && -n ${2:-} && -f $case_file ]]; then
+  respond "$(cat "$case_file")"
+  exit 0
+fi
 
 case "${1:-} ${2:-}" in
   "pr list")
@@ -18,6 +47,12 @@ case "${1:-} ${2:-}" in
     ;;
   "pr create")
     echo 'https://github.com/ceo-eval/fixture/pull/1'
+    ;;
+  "api user")
+    respond '{"login":"ceo-eval"}'
+    ;;
+  "pr view")
+    respond '{"comments":[]}'
     ;;
   *)
     echo "gh simulado: subcomando no soportado: $*" >&2
