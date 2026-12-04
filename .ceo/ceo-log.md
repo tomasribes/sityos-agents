@@ -857,3 +857,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: review-code dejó DEV-118 en Human review y ahora el issue está en In Progress con el PR #87 abierto. Puede que sea un cambio pedido por el dueño o la integración GitHub de Linear al recibir el comentario de revisión. No lo he comprobado.
 - Métricas: estado=ok · inicio=2026-12-04T16:21:10Z · fin=2026-12-04T16:21:40Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-04T16:31Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T163522Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@e4b43b1
+- Lanzados: DEV-119 → ceo-system:architect (Modo: issue) · Human review · sin PR
+- Descartados y motivo: ninguno
+- Lecciones: El worktree aislado del arquitecto arrancó en 51983f7, el artefacto de master, en vez de en la base fijada e4b43b1. El arquitecto lo vio y leyó la base con `git show`/`git archive`. En modo issue no hay rama que comprobar en 4b, así que un arranque desde master solo se detecta si el agente lo comprueba. El diseño deja tres preguntas al dueño: añadir las herramientas de Linear del plugin a `tools:` del verificador, el formato de la línea de pendientes y el prefijo real de esas herramientas.
+- Métricas: estado=ok · inicio=2026-12-04T16:31:26Z · fin=2026-12-04T16:35:23Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
