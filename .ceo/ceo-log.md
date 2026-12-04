@@ -797,3 +797,36 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: El aislamiento del worktree del agente rechaza cualquier comando que contenga `eval`, incluido `claude plugin eval --help`. Un dev agent no puede ejecutar la medida de KR4.1; la ejecuta siempre el dueño.
 - Métricas: estado=ok · inicio=2026-12-03T11:20:22Z · fin=2026-12-03T11:27:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-04 · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261204T154948Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: DEV-102 (PR #83, merge 33dc832) y DEV-101 (PR #84, merge 598d52e). Ambos merges están en `master` (`compare` da `ahead`). El run 47368001317 de `ci.yml` en `master` (success, artefacto 51983f7, 2026-12-04T15:43:40Z) los contiene. `.ceo/config.yml` no define `rollback_workflow`. El modo es `live-http` por defecto, y los dos issues dicen "No aplica: marketplace local", así que bastó el artefacto activo sin peticiones a `live.url`.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: la sección "Verificación en producción" de DEV-101 y DEV-102 dice "No aplica". Con ese texto el verificador no comprueba criterios que dependen del dueño, como la ejecución de `run.sh` en DEV-101 o el instalador en DEV-102. Esos criterios deberían quedar en un check aparte, por ejemplo como `needs-human`, antes de pasar a Pending live. `config.yml` mantiene `live.url` apuntando a un repo privado y no define `live.mode`. Convendría fijar `live.mode: ci-only` para que el modo sea explícito.
+
+### 2026-12-04T15:49Z · sityos-agents
+- Ejecución: ceo-run-20261204T154948Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados:
+  - DEV-117 (KR2.10, High). Cambia `architect.md` §3 paso 2:
+    - Si el último `🤖 architect · Diseño` no tiene ninguna respuesta posterior sin `🤖`, el arquitecto pasa al paso 4.
+    - Si la tiene, publica un diseño nuevo con la línea `Revisión: sustituye al diseño del <fecha>…`.
+    - Incluye la viñeta README `Modo: issue` en un commit aparte y sube un patch de versión.
+  - DEV-118 (KR4.1, High, blocked by DEV-117, related DEV-101). Añade dos casos:
+    - `dispatch-lock-huerfano`: mide la "reserva caducada" con el contrato vigente, sin caducidad, porque eso es KR2.7.
+    - `review-head-cambiado`: lo mide en el lanzador `review.md`, porque review-code usa el conector, que no carga en las evals.
+    - `gh` simulado lee respuestas por caso en `.eval/gh/<a1>-<a2>.json` y les aplica `jq -r` si la llamada trae `--jq`.
+    - Prerrequisito del dueño: ejecutar `run.sh` con los tres casos de DEV-101.
+  - DEV-119 (KR4.1, Medium, `needs-architecture`, blocked by DEV-118, related DEV-99/DEV-101): casos de artefacto activo y rollback de live-verify. Lo que tiene que resolver el diseño es que el verificador solo tiene el conector `mcp__claude_ai_Linear__*` en `tools:`.
+- Descartados y motivo:
+  - Issue de arquitectura por KR: los milestones activos ya tienen issues y la regla 5 no es retroactiva.
+  - Medidas de KR2.9 y KR2.10 e instalación de las reglas de DEV-102: tareas del dueño.
+  - Hallazgo sin verificar de `allowed_tools` en DEV-101: se queda como prerrequisito del dueño (`run.sh`). Si falla, sale un Bug que va antes que DEV-118.
+- Preguntas abiertas: ninguna nueva que bloquee. Pendiente del dueño: ejecutar `run.sh` y `--link-claude-md`, y activar el siguiente KR, porque el lote 2 ya está planificado entero.
+- Lecciones:
+  1. Una lección que se repite en el log de dispatch y contradice un contrato (el arquitecto republicó el diseño en contra de su §3.2) es deuda que ya causó un fallo. Va en un issue del KR del contrato, no en otra lección.
+  2. Las evals solo ven el servidor `linear` del plugin. Un caso que pasa por un subagente con el conector en `tools:` (verifier, review-code) es un problema de diseño, así que va con `needs-architecture`. Si el contrato está en el comando lanzador, se mide ahí sin diseño.
+  3. Antes de ampliar una suite cuyo primer run lo debe hacer el dueño, ese run va como prerrequisito del issue siguiente. Si no, cualquier fallo de base se multiplica.
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
+- Métricas: estado=ok · inicio=2026-12-04T15:44:47Z · fin=2026-12-04T15:49:52Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
