@@ -797,3 +797,72 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: El aislamiento del worktree del agente rechaza cualquier comando que contenga `eval`, incluido `claude plugin eval --help`. Un dev agent no puede ejecutar la medida de KR4.1; la ejecuta siempre el dueño.
 - Métricas: estado=ok · inicio=2026-12-03T11:20:22Z · fin=2026-12-03T11:27:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-04 · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261204T154948Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: DEV-102 (PR #83, merge 33dc832) y DEV-101 (PR #84, merge 598d52e). Ambos merges están en `master` (`compare` da `ahead`). El run 47368001317 de `ci.yml` en `master` (success, artefacto 51983f7, 2026-12-04T15:43:40Z) los contiene. `.ceo/config.yml` no define `rollback_workflow`. El modo es `live-http` por defecto, y los dos issues dicen "No aplica: marketplace local", así que bastó el artefacto activo sin peticiones a `live.url`.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: la sección "Verificación en producción" de DEV-101 y DEV-102 dice "No aplica". Con ese texto el verificador no comprueba criterios que dependen del dueño, como la ejecución de `run.sh` en DEV-101 o el instalador en DEV-102. Esos criterios deberían quedar en un check aparte, por ejemplo como `needs-human`, antes de pasar a Pending live. `config.yml` mantiene `live.url` apuntando a un repo privado y no define `live.mode`. Convendría fijar `live.mode: ci-only` para que el modo sea explícito.
+
+### 2026-12-04T15:49Z · sityos-agents
+- Ejecución: ceo-run-20261204T154948Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados:
+  - DEV-117 (KR2.10, High). Cambia `architect.md` §3 paso 2:
+    - Si el último `🤖 architect · Diseño` no tiene ninguna respuesta posterior sin `🤖`, el arquitecto pasa al paso 4.
+    - Si la tiene, publica un diseño nuevo con la línea `Revisión: sustituye al diseño del <fecha>…`.
+    - Incluye la viñeta README `Modo: issue` en un commit aparte y sube un patch de versión.
+  - DEV-118 (KR4.1, High, blocked by DEV-117, related DEV-101). Añade dos casos:
+    - `dispatch-lock-huerfano`: mide la "reserva caducada" con el contrato vigente, sin caducidad, porque eso es KR2.7.
+    - `review-head-cambiado`: lo mide en el lanzador `review.md`, porque review-code usa el conector, que no carga en las evals.
+    - `gh` simulado lee respuestas por caso en `.eval/gh/<a1>-<a2>.json` y les aplica `jq -r` si la llamada trae `--jq`.
+    - Prerrequisito del dueño: ejecutar `run.sh` con los tres casos de DEV-101.
+  - DEV-119 (KR4.1, Medium, `needs-architecture`, blocked by DEV-118, related DEV-99/DEV-101): casos de artefacto activo y rollback de live-verify. Lo que tiene que resolver el diseño es que el verificador solo tiene el conector `mcp__claude_ai_Linear__*` en `tools:`.
+- Descartados y motivo:
+  - Issue de arquitectura por KR: los milestones activos ya tienen issues y la regla 5 no es retroactiva.
+  - Medidas de KR2.9 y KR2.10 e instalación de las reglas de DEV-102: tareas del dueño.
+  - Hallazgo sin verificar de `allowed_tools` en DEV-101: se queda como prerrequisito del dueño (`run.sh`). Si falla, sale un Bug que va antes que DEV-118.
+- Preguntas abiertas: ninguna nueva que bloquee. Pendiente del dueño: ejecutar `run.sh` y `--link-claude-md`, y activar el siguiente KR, porque el lote 2 ya está planificado entero.
+- Lecciones:
+  1. Una lección que se repite en el log de dispatch y contradice un contrato (el arquitecto republicó el diseño en contra de su §3.2) es deuda que ya causó un fallo. Va en un issue del KR del contrato, no en otra lección.
+  2. Las evals solo ven el servidor `linear` del plugin. Un caso que pasa por un subagente con el conector en `tools:` (verifier, review-code) es un problema de diseño, así que va con `needs-architecture`. Si el contrato está en el comando lanzador, se mide ahí sin diseño.
+  3. Antes de ampliar una suite cuyo primer run lo debe hacer el dueño, ese run va como prerrequisito del issue siguiente. Si no, cualquier fallo de base se multiplica.
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
+- Métricas: estado=ok · inicio=2026-12-04T15:44:47Z · fin=2026-12-04T15:49:52Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-04T15:51Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T155341Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@8113db4
+- Lanzados: DEV-117 → dev-plugin · In Review · PR #86
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-04T15:51:15Z · fin=2026-12-04T15:53:52Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-04T15:59Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T160417Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@bde8a2f
+- Lanzados: DEV-118 → dev-plugin · In Review · PR #87
+- Descartados y motivo: DEV-119 · blockedBy DEV-118 (Ready)
+- Lecciones: Al enlazar el PR, la integración GitHub de Linear devolvió DEV-118 de In Review a In Progress 0,7 s después de que el agente lo moviera. Un `save_issue` con el nombre del estado no se aplicó y otro con el ID sí. El agente tuvo que releer y repetir el cambio. Además, el aislamiento del worktree impide `git init` fuera de él, así que los `scaffold.sh` nuevos de las evals solo se prueban con el `run.sh` del dueño. Ese `run.sh` sigue sin ejecutarse, y el prerrequisito que puso el CEO no frenó el lanzamiento porque el dispatcher no comprueba prerrequisitos del dueño.
+- Métricas: estado=ok · inicio=2026-12-04T15:59:21Z · fin=2026-12-04T16:04:29Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-04T16:21Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T162138Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@bde8a2f
+- Lanzados: ninguno
+- Descartados y motivo: DEV-119 · blockedBy DEV-118 (In Progress)
+- Lecciones: review-code dejó DEV-118 en Human review y ahora el issue está en In Progress con el PR #87 abierto. Puede que sea un cambio pedido por el dueño o la integración GitHub de Linear al recibir el comentario de revisión. No lo he comprobado.
+- Métricas: estado=ok · inicio=2026-12-04T16:21:10Z · fin=2026-12-04T16:21:40Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-04T16:31Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261204T163522Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@e4b43b1
+- Lanzados: DEV-119 → ceo-system:architect (Modo: issue) · Human review · sin PR
+- Descartados y motivo: ninguno
+- Lecciones: El worktree aislado del arquitecto arrancó en 51983f7, el artefacto de master, en vez de en la base fijada e4b43b1. El arquitecto lo vio y leyó la base con `git show`/`git archive`. En modo issue no hay rama que comprobar en 4b, así que un arranque desde master solo se detecta si el agente lo comprueba. El diseño deja tres preguntas al dueño: añadir las herramientas de Linear del plugin a `tools:` del verificador, el formato de la línea de pendientes y el prefijo real de esas herramientas.
+- Métricas: estado=ok · inicio=2026-12-04T16:31:26Z · fin=2026-12-04T16:35:23Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
