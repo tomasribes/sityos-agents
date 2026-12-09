@@ -940,3 +940,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   2. Si un issue nuevo desbloquea la medida de un KR y otro ya creado solo sube la versión de forma condicional, el que desbloquea la medida va primero en la cadena `blocked by`, aunque se haya creado después.
 - Métricas: estado=ok · inicio=2026-12-09T18:00:13Z · fin=2026-12-09T18:07:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T18:08:05Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T180946Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@1f15957
+- Lanzados: DEV-134 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/91
+- Descartados y motivo: DEV-133 · blockedBy DEV-134 (Ready, no done ni live)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-09T18:08:05Z · fin=2026-12-09T18:09:55Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
