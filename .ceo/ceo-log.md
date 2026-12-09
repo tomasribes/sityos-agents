@@ -1060,3 +1060,30 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: shellcheck no está instalado en local, así que el criterio `shellcheck -S error` de DEV-139 solo se comprueba en el CI del PR. DEV-138 no encontró en la documentación una frase literal que confirme que un agente de plugin precarga skills de otro plugin: lo dedujo de tres fuentes y lo probó con un plugin desechable.
 - Métricas: estado=ok · inicio=2026-12-09T21:32:00Z · fin=2026-12-09T21:37:42Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T21:50:11Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T215437Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: DEV-138, DEV-139, DEV-135, DEV-136.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: `.ceo/config.yml` no declara `live.mode`. Conviene fijar `mode: ci-only` en el bloque `live`, porque el repo no tiene web pública y la `url` es de GitHub, que no se puede consultar con curl.
+
+### 2026-12-09T21:55Z · sityos-agents
+- Ejecución: ceo-run-20261209T215437Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados:
+  - DEV-140 (KR2.11, elemento 3, High, L0, Bug). `release-tag.yml` recorre `plugins[]` y busca cada entrada por nombre. Un tag existente se compara solo con `plugins/<name>` y con su entrada del catálogo. Si un plugin falla, los demás se etiquetan igual. `ci.yml` añade `Validate sityos-dev`. Blocked by DEV-138 y DEV-139.
+  - DEV-141 (KR2.11, elemento 4, Medium, L0). El doctor resuelve `<plugin>:<agente>` en `$plugin_dir/../<plugin>/agents/`. Si no lo encuentra, da WARN "no comprobable". También da WARN si falta `"<plugin>@sityos-agents"` en settings. La fixture usa `sityos-dev:dev-drupal`, el agente real, en lugar de un `dev-fixture` que se publicaría con el plugin. Sube un patch de ceo-system. Blocked by DEV-138.
+  - DEV-142 (KR1.4, elemento 2, Medium, L0). Paso `Installer tests` en `ci.yml`, el fichero de prueba en `bash -n` y el texto correspondiente en AGENTS.md. Blocked by DEV-137 y DEV-140 porque comparten `ci.yml`.
+  - Actualizado DEV-137: la pregunta respondida pasa a decisión del dueño (opción 1).
+- Descartados y motivo:
+  - KR2.11, elementos 5 a 7: tope de 3 y cadena tras DEV-141.
+  - KR1.4, elementos 3 a 9: tope de 3 y cadena tras DEV-137.
+  - Elegí el elemento 3 de KR2.11 primero porque probablemente hay algo roto en master (job de tags), aunque KR1.4 va antes en el orden de milestones.
+- Preguntas abiertas: ninguna nueva. Pendiente del dueño: pasar DEV-137 a Ready y comprobar el último run de `release-tag` en master.
+- Lecciones:
+  1. Un aviso del dev del tipo "no fusionar develop→master antes del elemento N" no frena la fusión del dueño. Cuando el aviso protege master (release-tag), el elemento N pasa a ser lo roto en producción y va el primero del siguiente lote, con prioridad High.
+  2. Cuando el dueño responde la pregunta de un issue en Proposed y quita `needs-human`, el CEO cambia en la descripción la pregunta por la decisión, para que el dev no lea una pregunta ya cerrada.
+  3. Los elementos de KRs distintos que tocan el mismo fichero (`ci.yml` en KR1.4-2 y KR2.11-3) se encadenan con `blocked by` aunque el diseño de cada KR no lo declare.
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
+- Métricas: estado=ok · inicio=2026-12-09T21:50:11Z · fin=2026-12-09T21:54:40Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
