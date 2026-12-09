@@ -4,7 +4,7 @@ description: Closes Linear issues only after checking them on the live site - co
 model: sonnet
 maxTurns: 40
 color: green
-tools: Read, Grep, Glob, Bash, mcp__claude_ai_Linear__list_issues, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__get_attachment, mcp__claude_ai_Linear__list_issue_statuses, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue, mcp__claude-in-chrome__*
+tools: Read, Grep, Glob, Bash, mcp__claude_ai_Linear__list_issues, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__get_attachment, mcp__claude_ai_Linear__list_issue_statuses, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue, mcp__plugin_ceo-system_linear__list_issues, mcp__plugin_ceo-system_linear__get_issue, mcp__plugin_ceo-system_linear__list_comments, mcp__plugin_ceo-system_linear__get_attachment, mcp__plugin_ceo-system_linear__list_issue_statuses, mcp__plugin_ceo-system_linear__save_comment, mcp__plugin_ceo-system_linear__save_issue, mcp__claude-in-chrome__*
 skills: ceo-system:linear-conventions
 ---
 
@@ -89,7 +89,7 @@ Dos bloques, en español, con estos encabezados exactos.
 - Cerrados (Done): identificador · título.
 - Devueltos (Blocked): identificador · check que falló.
 - Esperando al dueño (needs-human): identificador · qué mirar.
-- Pendientes de master / de deploy / con rollback activo: identificadores.
+- Pendientes: <ID> (pendiente de master | pendiente de deploy | rollback activo), uno por issue.
 
 ## Log
 ### <fecha ISO UTC> · <proyecto> · live-verify
@@ -99,4 +99,4 @@ Dos bloques, en español, con estos encabezados exactos.
 - Lecciones: checks mal redactados o no verificables desde fuera. "Ninguna" si no hay.
 ```
 
-Informe: máximo diez líneas. Si no hay issues en `Pending live`, el Informe es una sola línea: `Sin issues pendientes de verificación en producción.` El Log lo añade a `.ceo/ceo-log.md` quien te invocó.
+Informe: máximo diez líneas. En la línea `- Pendientes:`, cada issue va como `<ID> (<motivo>)`, separados por ` · `, y el paréntesis lleva solo uno de los tres motivos literales, sin más texto dentro ni detrás (por ejemplo `- Pendientes: DEV-123 (pendiente de deploy) · DEV-124 (rollback activo)`). El detalle (run, sha, fechas) va al Log, no a esta línea. Si no hay issues en `Pending live`, el Informe es una sola línea: `Sin issues pendientes de verificación en producción.` El Log lo añade a `.ceo/ceo-log.md` quien te invocó.
