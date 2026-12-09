@@ -1,4 +1,5 @@
-# Creates the annotated tag ceo-system-v<version> on master after a green ci run.
+# Creates the annotated tag <name>-v<version> on master after a green ci run, for each
+# plugin of .claude-plugin/marketplace.json that does not have it yet.
 # Kept out of ci.yml on purpose: ci.yml is the "live" signal of the ceo-system verifier
 # (live.deploy_workflow), so a tagging failure must not turn it red. This also confines
 # contents: write to this small workflow.
@@ -31,40 +32,103 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
-      - name: Create ceo-system tag if missing
+      - name: Create missing plugin tags
         env:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
 
-          plugin_version="$(jq -r '.version' plugins/ceo-system/.claude-plugin/plugin.json)"
-          catalog_version="$(jq -r '.metadata.version' .claude-plugin/marketplace.json)"
-          entry_version="$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)"
-
-          if [[ -z "$plugin_version" || "$plugin_version" == "null" ]]; then
-            echo "::error::plugins/ceo-system/.claude-plugin/plugin.json has no version"
-            exit 1
-          fi
-          if [[ "$plugin_version" != "$catalog_version" || "$plugin_version" != "$entry_version" ]]; then
-            echo "::error::Version mismatch: plugin.json=$plugin_version, marketplace metadata.version=$catalog_version, plugins[0].version=$entry_version. No tag created."
-            exit 1
-          fi
-
-          tag="ceo-system-v${plugin_version}"
-
-          if [[ -n "$(git ls-remote --tags origin "refs/tags/${tag}")" ]]; then
-            # A tag is never moved, but one version must not describe two plugins.
-            # fetch-depth: 0 brings the tag; a missing or unreadable tag fails here too.
-            if ! git diff --quiet "$tag" "$HEAD_SHA" -- plugins/ceo-system .claude-plugin; then
-              echo "::error::Tag ${tag} exists with different content than ${HEAD_SHA} (plugins/ceo-system, .claude-plugin). Bump the version."
-              exit 1
-            fi
-            echo "::notice::Tag ${tag} already exists on origin; left unchanged."
-            exit 0
-          fi
+          catalog=.claude-plugin/marketplace.json
+          main_plugin=ceo-system
+          failed=0
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "$tag" -m "ceo-system ${plugin_version}" "$HEAD_SHA"
-          git push origin "refs/tags/${tag}"
-          echo "::notice::Created tag ${tag} on ${HEAD_SHA}."
+
+          # Catalog entry of plugin $2 (sorted keys) in the marketplace.json of revision $1.
+          entry_at() {
+            git show "$1:$catalog" | jq -S --arg n "$2" '[.plugins[] | select(.name == $n)]'
+          }
+
+          # Tags one plugin. Returns 1 on failure; never moves or deletes a tag.
+          # Runs inside `if`, where set -e is off: every step checks its own status.
+          tag_plugin() {
+            local name="$1" entry_version="$2" plugin_json plugin_version tag remote
+            plugin_json="plugins/${name}/.claude-plugin/plugin.json"
+
+            if [[ ! -f "$plugin_json" ]]; then
+              echo "::error::${name}: missing ${plugin_json}. No tag created."
+              return 1
+            fi
+            plugin_version="$(jq -r '.version // empty' "$plugin_json")" || return 1
+            if [[ -z "$plugin_version" || "$plugin_version" != "$entry_version" ]]; then
+              echo "::error::${name}: version mismatch: plugin.json=${plugin_version:-<none>}, marketplace entry=${entry_version:-<none>}. No tag created."
+              return 1
+            fi
+            if [[ "$name" == "$main_plugin" && "$catalog_version" != "$entry_version" ]]; then
+              echo "::error::${name}: marketplace metadata.version=${catalog_version:-<none>} differs from its entry ${entry_version}. No tag created."
+              return 1
+            fi
+
+            tag="${name}-v${plugin_version}"
+            if ! remote="$(git ls-remote --tags origin "refs/tags/${tag}")"; then
+              echo "::error::${name}: cannot list tags on origin."
+              return 1
+            fi
+
+            if [[ -n "$remote" ]]; then
+              # A tag is never moved, but one version must not describe two contents.
+              # Only this plugin and its own catalog entry count. fetch-depth: 0 brings
+              # the tag; a missing or unreadable tag fails here too.
+              if ! git diff --quiet "$tag" "$HEAD_SHA" -- "plugins/${name}"; then
+                echo "::error::${name}: tag ${tag} exists with different content than ${HEAD_SHA} in plugins/${name}. Bump the version."
+                return 1
+              fi
+              local tag_entry head_entry
+              if ! tag_entry="$(entry_at "$tag" "$name")" || ! head_entry="$(entry_at "$HEAD_SHA" "$name")"; then
+                echo "::error::${name}: cannot read the catalog entry at ${tag} or ${HEAD_SHA}."
+                return 1
+              fi
+              if [[ "$tag_entry" != "$head_entry" ]]; then
+                echo "::error::${name}: tag ${tag} exists with a different catalog entry than ${HEAD_SHA}. Bump the version."
+                return 1
+              fi
+              echo "::notice::${name}: tag ${tag} already exists on origin; left unchanged."
+              return 0
+            fi
+
+            if ! git tag -a "$tag" -m "${name} ${plugin_version}" "$HEAD_SHA"; then
+              echo "::error::${name}: cannot create tag ${tag}."
+              return 1
+            fi
+            if ! git push origin "refs/tags/${tag}"; then
+              echo "::error::${name}: cannot push tag ${tag}."
+              return 1
+            fi
+            echo "::notice::${name}: created tag ${tag} on ${HEAD_SHA}."
+          }
+
+          catalog_version="$(jq -r '.metadata.version // empty' "$catalog")"
+          entries="$(jq -r '.plugins[] | "\(.name)|\(.version)"' "$catalog")"
+          if [[ "$(jq --arg n "$main_plugin" '[.plugins[] | select(.name == $n)] | length' "$catalog")" != 1 ]]; then
+            echo "::error::${catalog} must have exactly one ${main_plugin} entry."
+            failed=1
+          fi
+
+          while IFS='|' read -r name entry_version; do
+            if [[ ! "$name" =~ ^[a-z0-9-]+$ ]]; then
+              echo "::error::Invalid plugin name '${name}' in ${catalog}. No tag created."
+              failed=1
+              continue
+            fi
+            if [[ "$(jq --arg n "$name" '[.plugins[] | select(.name == $n)] | length' "$catalog")" != 1 ]]; then
+              echo "::error::${name}: duplicated entry in ${catalog}. No tag created."
+              failed=1
+              continue
+            fi
+            if ! tag_plugin "$name" "$entry_version"; then
+              failed=1
+            fi
+          done <<< "$entries"
+
+          exit "$failed"
