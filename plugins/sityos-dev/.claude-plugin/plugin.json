@@ -1,0 +1,10 @@
+{
+  "name": "sityos-dev",
+  "version": "0.1.0",
+  "description": "Stack-specific CEO-system developer agents (Drupal, TypeScript) on top of the ceo-system dev protocol",
+  "author": {
+    "name": "Tomas Ribes"
+  },
+  "license": "UNLICENSED",
+  "keywords": ["agents", "developer", "drupal", "typescript", "ceo"]
+}
