@@ -1008,3 +1008,14 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   3. Esta ejecución tampoco tuvo Glob ni Grep. Comprobé con Read que los ficheros existen.
 - Métricas: estado=ok · inicio=2026-12-09T20:17:19Z · fin=2026-12-09T20:19:32Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T20:21:21Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T211256Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@f8bc7d9
+- Lanzados:
+  - DEV-135 → ceo-system:architect (Modo: kr) · In Review · https://github.com/tomasribes/sityos-agents/pull/96
+  - DEV-136 → ceo-system:architect (Modo: kr) · In Review · https://github.com/tomasribes/sityos-agents/pull/97
+- Descartados y motivo: ninguno
+- Lecciones: los dos agentes se cortaron por el límite de uso de la API (HTTP 429) a mitad de ejecución. Se retomaron con SendMessage tras el reset y cada uno comprobó en Linear y git lo ya hecho antes de seguir, sin repetir pasos. Las dos ramas contienen la base fijada.
+- Métricas: estado=ok · inicio=2026-12-09T20:21:21Z · fin=2026-12-09T21:13:04Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
