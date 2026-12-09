@@ -929,3 +929,14 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   4. En esta ejecución tampoco tuve Glob ni Grep (ToolSearch no los encuentra). Comprobé con Read que los ficheros existen y conté las líneas de `global/CLAUDE.md` con Read y offset.
 - Métricas: estado=ok · inicio=2026-12-09T18:00:13Z · fin=2026-12-09T18:03:07Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T18:07Z · sityos-agents · continuación
+- Ejecución: ceo-run-20261209T180303Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados: DEV-134 (KR4.1, High, L0, Bug, related DEV-119). El paso 6 de `commands/live-verify.md` muestra el bloque `## Informe` del subagente tal cual, sin reformatear, resumir ni traducir. Sube un patch de versión. No toca el README ni los graders. El criterio de medida lo ejecuta el dueño: los dos casos de live-verify dan 1.00. Actualizado DEV-133: blocked by DEV-134, porque comparten los manifiestos de versión.
+- Descartados y motivo: arreglar los graders en lugar del comando, porque el formato `<ID> (<motivo>)` ya está aprobado en el diseño de DEV-119.
+- Preguntas abiertas: ninguna. El dueño confirmó que los casos siguen en 0.80 (opción b) y que activará el siguiente KR con `/ceo-system:goals`.
+- Lecciones:
+  1. Cuando un arreglo deja una segunda causa sin tocar porque queda fuera del diseño, y la medida sigue fallando, esa causa es el siguiente issue del KR.
+  2. Si un issue nuevo desbloquea la medida de un KR y otro ya creado solo sube la versión de forma condicional, el que desbloquea la medida va primero en la cadena `blocked by`, aunque se haya creado después.
+- Métricas: estado=ok · inicio=2026-12-09T18:00:13Z · fin=2026-12-09T18:07:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
