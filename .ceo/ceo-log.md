@@ -1019,3 +1019,44 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: los dos agentes se cortaron por el límite de uso de la API (HTTP 429) a mitad de ejecución. Se retomaron con SendMessage tras el reset y cada uno comprobó en Linear y git lo ya hecho antes de seguir, sin repetir pasos. Las dos ramas contienen la base fijada.
 - Métricas: estado=ok · inicio=2026-12-09T20:21:21Z · fin=2026-12-09T21:13:04Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T21:21:45Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T212531Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: ninguno.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-135 y DEV-136, a la espera del merge `develop` → `master` por el dueño. Después harán falta un `ci.yml` verde en `master` y una nueva ejecución del verificador. Ambos tienen `No aplica: documento de diseño`, así que bastará el artefacto activo. Los dos tienen además comentarios del architect con preguntas abiertas de `### Decisión` para el dueño (no bloquean el cierre del issue).
+- Lecciones: Ninguna.
+
+### 2026-12-09T21:25Z · sityos-agents
+- Ejecución: ceo-run-20261209T212531Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados:
+  - DEV-137 (KR1.4, elemento 1, High, L0, `needs-human`): la prueba del instalador actual en un `HOME` temporal con un `claude` falso y un guard que sale con 99. El falso responde 0 a `mcp get` porque, si falla, el instalador actual aborta en `add-json` por `set -e` antes de la sección de attribution.
+  - DEV-138 (KR2.11, elemento 1, Medium, L0): el plugin `sityos-dev` 0.1.0 con `dev-drupal` y `dev-typescript` y su entrada en el catálogo, sin subir la versión de ceo-system. Condición de parada: el dev tiene que citar la documentación que confirma que `skills:` admite skills de otro plugin.
+  - DEV-139 (KR2.11, elemento 2, Medium, L0): `check-release-version.sh` recorre `plugins[]` con un prefijo de tag por plugin.
+- Descartados y motivo:
+  - KR1.4, elementos 2 a 9: dependen de la pregunta 1 y del elemento 1.
+  - KR2.11, elementos 3 a 7: no caben en el tope de 3 y dependen de 1 y 2.
+  - Di por aprobadas por la fusión las decisiones de diseño sin respuesta (`metadata.version`, colisiones con `--backup`).
+- Preguntas abiertas:
+  1. Si un agente puede ejecutar la prueba del instalador (DEV-137).
+  2. Repos piloto de KR2.11.
+  3. Versiones `npx` y repos que usan los MCP de KR1.4.
+- Lecciones:
+  1. El dueño fusiona el documento del arquitecto sin responder las preguntas de `### Decisión`. Si una pregunta bloquea el primer elemento de la Partición, ese issue nace con `needs-human` y la pregunta con opciones. Las que solo afectan a elementos posteriores se dejan en el status update.
+  2. Antes de escribir los criterios de una prueba sobre un script existente, léelo entero. El `claude` falso "que falla" del diseño habría abortado el instalador actual antes del comportamiento que hay que probar.
+  3. Un elemento de la Partición que cambia el catálogo antes de que se adapte `release-tag.yml` rompe el job de tags en master. Hay que avisarlo en el issue y en el status update para que el dueño ordene la fusión develop→master.
+  4. Al crear varios elementos en un lote, prioriza los que pueden avanzar en paralelo frente a los que quedan aparcados en cadena (KR2.11, elementos 1 y 2, frente a KR1.4, elemento 2).
+  5. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
+- Métricas: estado=ok · inicio=2026-12-09T21:21:39Z · fin=2026-12-09T21:25:37Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T21:32:17Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T213733Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@a720886
+- Lanzados:
+  - DEV-138 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/100
+  - DEV-139 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/99
+- Descartados y motivo: ninguno
+- Lecciones: shellcheck no está instalado en local, así que el criterio `shellcheck -S error` de DEV-139 solo se comprueba en el CI del PR. DEV-138 no encontró en la documentación una frase literal que confirme que un agente de plugin precarga skills de otro plugin: lo dedujo de tres fuentes y lo probó con un plugin desechable.
+- Métricas: estado=ok · inicio=2026-12-09T21:32:00Z · fin=2026-12-09T21:37:42Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
