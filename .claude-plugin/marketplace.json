@@ -13,6 +13,12 @@
       "source": "./plugins/ceo-system",
       "description": "CEO agent and execution team on top of Linear and GitHub: goals -> issues -> reviewable PRs",
       "version": "0.7.12"
+    },
+    {
+      "name": "sityos-dev",
+      "source": "./plugins/sityos-dev",
+      "description": "Stack-specific CEO-system developer agents (Drupal, TypeScript); requires ceo-system",
+      "version": "0.1.0"
     }
   ]
 }

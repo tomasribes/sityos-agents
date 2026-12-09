@@ -958,3 +958,105 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-09T18:20:51Z · fin=2026-12-09T18:23:38Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T19:49:23Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T195118Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: DEV-133 (PR #92, merge bf26d81) y DEV-134 (PR #91, merge b45bd63). Ambos están en master, que va `ahead` de cada merge commit. El artefacto activo es el run 48390316935 de ci.yml (success, 86238e9, 19:48:54Z), que también va `ahead` de ambos. Los dos issues dicen "No aplica: marketplace local", así que bastaba el artefacto activo. Comenté `result=PASS` en cada uno. Los dos quedaron en Done y Linear lo confirmó.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno. No hay `rollback_workflow` configurado.
+- Lecciones: en `.ceo/config.yml` falta `live.mode`, así que usé `live-http` por defecto y puse `mode=live-http` en las marcas. Como no hay web pública, `ci-only` encaja mejor. Conviene que el dueño añada `live.mode: ci-only`. Además, la API de compare de GitHub dio un 500 transitorio una vez y lo resolví reintentando.
+
+### 2026-12-09T19:51Z · sityos-agents
+- Ejecución: ceo-run-20261209T195118Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados: ninguno. Publiqué el status update del project con el estado de cada KR activo.
+- Descartados y motivo:
+  - Trabajo nuevo: todos los milestones activos tienen sus issues en Done. Activar el siguiente lote le toca al dueño, según la regla 2 de goals.md.
+  - Arquitectura por KR: ningún milestone activo está vacío y la regla 5 no es retroactiva.
+  - El hallazgo menor de review-code en DEV-133 (AGENTS.md:54-55): no tiene impacto.
+  - `live.mode` y las rutas de las evals en `gate.commands`: son `.ceo/**`, una zona human_only del dueño.
+- Preguntas abiertas:
+  1. Activar el siguiente lote con `/ceo-system:goals`. Esa sesión sirve también como medida de KR2.9.
+  2. Resultado de las evals de live-verify sobre develop (medida de KR4.1 y DEV-134).
+- Lecciones:
+  1. Cuando el live-verify de arranque cierra lo último del lote y no quedan medidas que pueda hacer un agente, el ceo-run termina sin crear nada. La única salida útil es pedir al dueño que active el siguiente lote.
+  2. goals.md sigue diciendo "DEV-91 ya en Ready" en Active milestones. La línea base va por detrás de Linear, así que el estado se mide en Linear y no en el texto de goals.md.
+  3. Esta ejecución tampoco tuvo Glob ni Grep. Conté las líneas de `global/CLAUDE.md` con Read y offset.
+- Métricas: estado=ok · inicio=2026-12-09T19:49:23Z · fin=2026-12-09T19:51:22Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T20:17:19Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T201920Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: ninguno.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno (0 issues en Pending live).
+- Lecciones: Ninguna.
+
+### 2026-12-09T20:17Z · sityos-agents
+- Ejecución: ceo-run-20261209T201920Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados:
+  - Milestones `KR1.4 — Instalador con preflight` y `KR2.11 — Agentes dev por stack`, con fecha 2026-12-31.
+  - DEV-135 (KR1.4, High, L0, role architect). Pide `docs/architecture/KR1.4.md` con los siete entregables de H13, la prueba en un perfil temporal sin tocar `~/.claude` y la sección Partición.
+  - DEV-136 (KR2.11, Medium, L0, role architect). Pide `docs/architecture/KR2.11.md` con el plugin `sityos-dev` y su versión aparte, `dev-drupal` y `dev-typescript` sobre `dev-protocol`, cómo los valida CI, cómo resuelven el doctor y dispatch `sityos-dev:<agente>`, y la sección Partición. El patrón tiene que servir también para KR2.12.
+- Descartados y motivo:
+  - Issues de implementación: el paso 6 no los permite hasta que exista el documento de cada KR.
+  - El tercer hueco del tope queda libre: no hay más trabajo permitido.
+  - `live.mode` en la config: es `.ceo/**`, una zona del dueño.
+- Preguntas abiertas: ninguna nueva. El dueño tiene que aprobar DEV-135 y DEV-136.
+- Lecciones:
+  1. Cuando el dueño activa un lote nuevo, los milestones no existen en Linear. Hay que crearlos con `save_milestone` antes de aplicar el paso 6, que exige un milestone sin issues.
+  2. Es el primer lote en el que el arquitecto por KR se aplica desde el principio (regla 5). Los dos documentos solo escriben en `docs/architecture/`, así que pueden ir en paralelo sin `blocked by`.
+  3. Esta ejecución tampoco tuvo Glob ni Grep. Comprobé con Read que los ficheros existen.
+- Métricas: estado=ok · inicio=2026-12-09T20:17:19Z · fin=2026-12-09T20:19:32Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T20:21:21Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T211256Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@f8bc7d9
+- Lanzados:
+  - DEV-135 → ceo-system:architect (Modo: kr) · In Review · https://github.com/tomasribes/sityos-agents/pull/96
+  - DEV-136 → ceo-system:architect (Modo: kr) · In Review · https://github.com/tomasribes/sityos-agents/pull/97
+- Descartados y motivo: ninguno
+- Lecciones: los dos agentes se cortaron por el límite de uso de la API (HTTP 429) a mitad de ejecución. Se retomaron con SendMessage tras el reset y cada uno comprobó en Linear y git lo ya hecho antes de seguir, sin repetir pasos. Las dos ramas contienen la base fijada.
+- Métricas: estado=ok · inicio=2026-12-09T20:21:21Z · fin=2026-12-09T21:13:04Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T21:21:45Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T212531Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: ninguno.
+- Blocked y motivo: ninguno.
+- Pendientes: DEV-135 y DEV-136, a la espera del merge `develop` → `master` por el dueño. Después harán falta un `ci.yml` verde en `master` y una nueva ejecución del verificador. Ambos tienen `No aplica: documento de diseño`, así que bastará el artefacto activo. Los dos tienen además comentarios del architect con preguntas abiertas de `### Decisión` para el dueño (no bloquean el cierre del issue).
+- Lecciones: Ninguna.
+
+### 2026-12-09T21:25Z · sityos-agents
+- Ejecución: ceo-run-20261209T212531Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados:
+  - DEV-137 (KR1.4, elemento 1, High, L0, `needs-human`): la prueba del instalador actual en un `HOME` temporal con un `claude` falso y un guard que sale con 99. El falso responde 0 a `mcp get` porque, si falla, el instalador actual aborta en `add-json` por `set -e` antes de la sección de attribution.
+  - DEV-138 (KR2.11, elemento 1, Medium, L0): el plugin `sityos-dev` 0.1.0 con `dev-drupal` y `dev-typescript` y su entrada en el catálogo, sin subir la versión de ceo-system. Condición de parada: el dev tiene que citar la documentación que confirma que `skills:` admite skills de otro plugin.
+  - DEV-139 (KR2.11, elemento 2, Medium, L0): `check-release-version.sh` recorre `plugins[]` con un prefijo de tag por plugin.
+- Descartados y motivo:
+  - KR1.4, elementos 2 a 9: dependen de la pregunta 1 y del elemento 1.
+  - KR2.11, elementos 3 a 7: no caben en el tope de 3 y dependen de 1 y 2.
+  - Di por aprobadas por la fusión las decisiones de diseño sin respuesta (`metadata.version`, colisiones con `--backup`).
+- Preguntas abiertas:
+  1. Si un agente puede ejecutar la prueba del instalador (DEV-137).
+  2. Repos piloto de KR2.11.
+  3. Versiones `npx` y repos que usan los MCP de KR1.4.
+- Lecciones:
+  1. El dueño fusiona el documento del arquitecto sin responder las preguntas de `### Decisión`. Si una pregunta bloquea el primer elemento de la Partición, ese issue nace con `needs-human` y la pregunta con opciones. Las que solo afectan a elementos posteriores se dejan en el status update.
+  2. Antes de escribir los criterios de una prueba sobre un script existente, léelo entero. El `claude` falso "que falla" del diseño habría abortado el instalador actual antes del comportamiento que hay que probar.
+  3. Un elemento de la Partición que cambia el catálogo antes de que se adapte `release-tag.yml` rompe el job de tags en master. Hay que avisarlo en el issue y en el status update para que el dueño ordene la fusión develop→master.
+  4. Al crear varios elementos en un lote, prioriza los que pueden avanzar en paralelo frente a los que quedan aparcados en cadena (KR2.11, elementos 1 y 2, frente a KR1.4, elemento 2).
+  5. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
+- Métricas: estado=ok · inicio=2026-12-09T21:21:39Z · fin=2026-12-09T21:25:37Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T21:32:17Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T213733Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@a720886
+- Lanzados:
+  - DEV-138 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/100
+  - DEV-139 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/99
+- Descartados y motivo: ninguno
+- Lecciones: shellcheck no está instalado en local, así que el criterio `shellcheck -S error` de DEV-139 solo se comprueba en el CI del PR. DEV-138 no encontró en la documentación una frase literal que confirme que un agente de plugin precarga skills de otro plugin: lo dedujo de tres fuentes y lo probó con un plugin desechable.
+- Métricas: estado=ok · inicio=2026-12-09T21:32:00Z · fin=2026-12-09T21:37:42Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
