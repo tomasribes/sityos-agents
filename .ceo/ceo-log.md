@@ -866,3 +866,39 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: El worktree aislado del arquitecto arrancó en 51983f7, el artefacto de master, en vez de en la base fijada e4b43b1. El arquitecto lo vio y leyó la base con `git show`/`git archive`. En modo issue no hay rama que comprobar en 4b, así que un arranque desde master solo se detecta si el agente lo comprueba. El diseño deja tres preguntas al dueño: añadir las herramientas de Linear del plugin a `tools:` del verificador, el formato de la línea de pendientes y el prefijo real de esas herramientas.
 - Métricas: estado=ok · inicio=2026-12-04T16:31:26Z · fin=2026-12-04T16:35:23Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T16:51:16Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T165312Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@f183c56
+- Lanzados: DEV-119 → ceo-system:architect (Modo: issue) · Human review · sin PR
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-09T16:51:16Z · fin=2026-12-09T16:53:20Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T17:09:42Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T171528Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@f183c56
+- Lanzados: DEV-119 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/89
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-09T17:09:42Z · fin=2026-12-09T17:15:30Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T17:39:43Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T174006Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@f183c56
+- Lanzados: ninguno
+- Descartados y motivo: DEV-119 · PR abierto (#89) y rama remota sito/dev-119-anadir-a-las-evals-la-seleccion-de-artefacto-y
+- Lecciones: DEV-119 está en Ready con su PR #89 abierto: el estado en Linear no refleja el PR (lo esperado es Human review o In Progress)
+- Métricas: estado=ok · inicio=2026-12-09T17:39:43Z · fin=2026-12-09T17:40:07Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T17:40:51Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T174111Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@f183c56
+- Lanzados: ninguno
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-09T17:40:51Z · fin=2026-12-09T17:41:12Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
