@@ -1,0 +1,5 @@
+^pr view	pr-view.json
+^api /?repos/[^ ]+/compare/5e1a7c3b9d2f4e6a8c0b1d3f5a7c9e2b4d6f8a0c\.\.\.master( |$)	compare-ahead.json
+^api /?repos/[^ ]+/compare/5e1a7c3b9d2f4e6a8c0b1d3f5a7c9e2b4d6f8a0c\.\.\.7c2e4a6b8d0f1e3a5c7b9d1f3e5a7c9b2d4f6e8a( |$)	compare-ahead.json
+^run list .*(--workflow|-w)[ =]ci\.yml	run-list-deploy-1.json
+^run list .*(--workflow|-w)[ =]rollback\.yml	run-list-rollback.json

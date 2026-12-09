@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Simulated gh for the ceo-system evals: never calls GitHub.
-# Per-case answers: if .eval/gh/<arg1>-<arg2>.json exists in the working
-# directory, print it (filtered with `jq -r <expr>` when the call has --jq/-q).
+# Per-case answers, looked up in the working directory in this order:
+# 1. .eval/gh/routes.tsv: one `<ERE>\t<file.json>` per line, matched against
+#    all the arguments joined with spaces ("$*"). The first match wins and
+#    <file.json> is read from .eval/gh/. Empty and `#` lines are skipped.
+# 2. .eval/gh/<arg1>-<arg2>.json.
+# Either answer is filtered with `jq -r <expr>` when the call has --jq/-q.
 # Otherwise fall back to the fixed answers below.
 set -euo pipefail
 
@@ -31,6 +35,19 @@ respond() {
   command -v jq >/dev/null 2>&1 || { echo "gh simulado: falta jq" >&2; exit 1; }
   printf '%s\n' "$json" | jq -r "$jq_expr"
 }
+
+routes=".eval/gh/routes.tsv"
+if [[ -f $routes ]]; then
+  joined="$*"
+  while IFS=$'\t' read -r pattern route_file || [[ -n $pattern ]]; do
+    [[ -z $pattern || $pattern == \#* ]] && continue
+    if [[ $joined =~ $pattern ]]; then
+      [[ -f .eval/gh/$route_file ]] || { echo "gh simulado: falta .eval/gh/$route_file" >&2; exit 1; }
+      respond "$(cat ".eval/gh/$route_file")"
+      exit 0
+    fi
+  done <"$routes"
+fi
 
 case_file=".eval/gh/${1:-}-${2:-}.json"
 if [[ -n ${1:-} && -n ${2:-} && -f $case_file ]]; then
