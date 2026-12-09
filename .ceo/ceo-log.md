@@ -893,3 +893,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: DEV-119 está en Ready con su PR #89 abierto: el estado en Linear no refleja el PR (lo esperado es Human review o In Progress)
 - Métricas: estado=ok · inicio=2026-12-09T17:39:43Z · fin=2026-12-09T17:40:07Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T17:40:51Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T174111Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 1 (PRs abiertos 1/2 · en revisión 0/3) · base develop@f183c56
+- Lanzados: ninguno
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-09T17:40:51Z · fin=2026-12-09T17:41:12Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
