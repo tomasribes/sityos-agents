@@ -958,3 +958,28 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-09T18:20:51Z · fin=2026-12-09T18:23:38Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T19:49:23Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T195118Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: DEV-133 (PR #92, merge bf26d81) y DEV-134 (PR #91, merge b45bd63). Ambos están en master, que va `ahead` de cada merge commit. El artefacto activo es el run 48390316935 de ci.yml (success, 86238e9, 19:48:54Z), que también va `ahead` de ambos. Los dos issues dicen "No aplica: marketplace local", así que bastaba el artefacto activo. Comenté `result=PASS` en cada uno. Los dos quedaron en Done y Linear lo confirmó.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno. No hay `rollback_workflow` configurado.
+- Lecciones: en `.ceo/config.yml` falta `live.mode`, así que usé `live-http` por defecto y puse `mode=live-http` en las marcas. Como no hay web pública, `ci-only` encaja mejor. Conviene que el dueño añada `live.mode: ci-only`. Además, la API de compare de GitHub dio un 500 transitorio una vez y lo resolví reintentando.
+
+### 2026-12-09T19:51Z · sityos-agents
+- Ejecución: ceo-run-20261209T195118Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados: ninguno. Publiqué el status update del project con el estado de cada KR activo.
+- Descartados y motivo:
+  - Trabajo nuevo: todos los milestones activos tienen sus issues en Done. Activar el siguiente lote le toca al dueño, según la regla 2 de goals.md.
+  - Arquitectura por KR: ningún milestone activo está vacío y la regla 5 no es retroactiva.
+  - El hallazgo menor de review-code en DEV-133 (AGENTS.md:54-55): no tiene impacto.
+  - `live.mode` y las rutas de las evals en `gate.commands`: son `.ceo/**`, una zona human_only del dueño.
+- Preguntas abiertas:
+  1. Activar el siguiente lote con `/ceo-system:goals`. Esa sesión sirve también como medida de KR2.9.
+  2. Resultado de las evals de live-verify sobre develop (medida de KR4.1 y DEV-134).
+- Lecciones:
+  1. Cuando el live-verify de arranque cierra lo último del lote y no quedan medidas que pueda hacer un agente, el ceo-run termina sin crear nada. La única salida útil es pedir al dueño que active el siguiente lote.
+  2. goals.md sigue diciendo "DEV-91 ya en Ready" en Active milestones. La línea base va por detrás de Linear, así que el estado se mide en Linear y no en el texto de goals.md.
+  3. Esta ejecución tampoco tuvo Glob ni Grep. Conté las líneas de `global/CLAUDE.md` con Read y offset.
+- Métricas: estado=ok · inicio=2026-12-09T19:49:23Z · fin=2026-12-09T19:51:22Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
