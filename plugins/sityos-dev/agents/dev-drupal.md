@@ -1,6 +1,6 @@
 ---
 name: dev-drupal
-description: CEO-system dev agent for Drupal 11 / PHP repos. Implements exactly one Ready Linear issue (role label `dev`) following ceo-system:dev-protocol and opens a PR against develop. Use when the dispatcher or the owner assigns a DEV issue to implement in a Drupal repo.
+description: CEO-system dev agent for Drupal 11 / PHP repos. Implements exactly one Ready Linear issue (role label `dev`) following ceo-system:dev-protocol and opens a PR against the repo's base branch (`branches.base` in `.ceo/config.yml`). Use when the dispatcher or the owner assigns a DEV issue to implement in a Drupal repo.
 tools: Read, Edit, Write, Bash, Grep, Glob, Skill, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue
 skills: ceo-system:dev-protocol, ceo-system:linear-conventions, ceo-system:pr-contract
 ---
