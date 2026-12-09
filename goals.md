@@ -3,7 +3,7 @@
 > Objetivos priorizados para **2026-11-26 → 2026-12-31**.
 > Fuente de verdad del **agente CEO**, que los convierte en trabajo en Linear.
 >
-> **Dueño:** propietario del proyecto · **Última revisión:** 2026-12-03
+> **Dueño:** propietario del proyecto · **Última revisión:** 2026-12-09
 > **Relacionado:** [`README.md`](README.md) · [`.ceo/config.yml`](.ceo/config.yml) (contrato CEO) · [Auditoría de arquitectura 2026-11-25](docs/audits/2026-11-25-arquitectura-claude-code.md) · [Evaluación Codex 2026-11-30](docs/audits/2026-11-30-evaluacion-codex.md) (hallazgos `H01`–`H14`, sondas `T01`–`T09`)
 
 ---
@@ -25,25 +25,20 @@ Cada issue cita en su descripción los hallazgos (`Hxx`) y sondas (`Txx`) de la 
 
 El CEO crea issues **solo** en estos milestones, en este orden. El resto espera.
 
-1. `KR2.9 — Goals por conversación` (DEV-91 ya en Ready: no crear otro)
-2. `KR2.10 — Arquitecto de soluciones`
-3. Restos del lote anterior, sin issues nuevos salvo los que ya existen: `KR4.2 — Eventos y métricas mínimas` (DEV-84) · `KR3.3 — Plantilla de proyecto` (DEV-85) · `KR2.1 — Log fuera de la rama base` (DEV-69, Pending live)
-4. `KR2.4 — Verificación por artefacto activo`
-5. `KR4.1 — Evals del plugin`
-6. `KR3.2 — Global < 200 líneas`
+1. `KR1.4 — Instalador con preflight`
+2. `KR2.11 — Agentes dev por stack`
 
 **Cerrados (100 %, no crear issues):** ver la tabla de cada objetivo.
 
 ### Reglas de planificación
 
 1. **Orden de prioridad:** el de *Active milestones*. Por objetivo: O1 (seguridad) > O2 > O4 > O3.
-2. **Capacidad:** 1 persona + agentes, **~12,5 h/semana**. Lote 2: **2026-12-03 → 2026-12-31**, ~38 h con 4 h de reserva. No planifiques más allá del lote.
+2. **Capacidad:** 1 persona + agentes, **~12,5 h/semana**. Lote 3: **2026-12-10 → 2026-12-31**, ~37 h con 4 h de reserva. No planifiques más allá del lote.
 
    | Objetivo | KR activos | ~Horas |
    |---|---|---|
-   | O2 — Contratos CEO comprobables | KR2.9 (3 h) · KR2.10 (8 h) · KR2.4 (6 h) · resto KR2.1 (verificación) | 17 h |
-   | O3 — Arquitectura de instrucciones | KR3.2 (4 h) · resto KR3.3 (DEV-85, 2 h) | 6 h |
-   | O4 — Calidad y medición | KR4.1 (8 h) · resto KR4.2 (DEV-84, 3 h) | 11 h |
+   | O1 — Publicación y guardarraíl fiables | KR1.4 (sin estimar) | — |
+   | O2 — Contratos CEO comprobables | KR2.11 (sin estimar) | — |
    | Reserva | Revisión y contingencias: no se llena con implementación | 4 h |
 
    Si el lote termina antes, **el dueño** activa el siguiente KR con `/ceo-system:goals` (cuando exista) o editando este fichero. El CEO no los activa por su cuenta.
@@ -93,7 +88,7 @@ El CEO crea issues **solo** en estos milestones, en este orden. El resto espera.
 
 | KR | Objetivo | Esfuerzo | Fecha | Medido con |
 |---|---|---|---|---|
-| KR1.4 — Instalador con preflight *(siguiente)* | Valida destino y colisiones antes de escribir · escritura atómica de `settings.json` · sin `|| true` en copias · versiones `npx` fijadas · MCP operativos solo por proyecto · separa preferencias personales, capacidades compartidas y alta de proyectos · prueba en perfil temporal (H13) | — | — | Prueba en entorno aislado |
+| **KR1.4 — Instalador con preflight** | Valida destino y colisiones antes de escribir · escritura atómica de `settings.json` · sin `|| true` en copias · versiones `npx` fijadas · MCP operativos solo por proyecto · separa preferencias personales, capacidades compartidas y alta de proyectos · prueba en perfil temporal (H13) | — | 2026-12-31 | Prueba en entorno aislado |
 | KR1.8 — Piloto Codex *(siguiente)* | Manifiesto de capacidades por agente · el generador del espejo avisa (o falla) cuando descarta `tools`, `skills`, `model`, `maxTurns` (H07) · adaptador Codex de **un** reviewer sin escrituras · el developer solo después · incluye TOM-39 (hooks y sandbox de `codex exec`). ~15–25 h | — | — | Mismas fixtures en Claude y Codex |
 
 **Cerrados:**
@@ -115,12 +110,10 @@ El CEO crea issues **solo** en estos milestones, en este orden. El resto espera.
 
 | KR | Objetivo | Esfuerzo | Fecha | Medido con |
 |---|---|---|---|---|
-| **KR2.9 — Goals por conversación** | Comando `/ceo-system:goals` que corre en la sesión principal (no en subagente) y funciona en cualquier repo con ceo-system · preflight con el script del doctor · lee `goals.md`, `.ceo/config.yml` y el avance de los milestones en Linear (solo lectura) y resume KR cerrados, atascados y capacidad · conversación con el dueño, ≤ 3 preguntas por turno · muestra el diff y pide confirmación · escribe **solo** `goals.md` en el worktree `.claude/worktrees/goals`, rama `goals/<fecha>`, y abre PR a la rama base; nunca toca el checkout principal · no escribe en Linear (lo sincroniza `/ceo-system:ceo-run`) · solo exige las secciones que lee el CEO (*Active milestones* y KR) | 3 h | 2026-12-10 | Una sesión real en este repo produce un PR de `goals.md` |
-| **KR2.10 — Arquitecto de soluciones** | Agente `ceo-system:architect` autónomo en el plugin (formato de propuesta propio, sin depender de `~/.claude`), de solo lectura sobre el código; solo escribe en `docs/architecture/` · rol `architect` en `linear-conventions`, `agents.architect` en la config, y `dispatch` y el doctor lo reconocen · **por KR:** al activarse un KR sin `docs/architecture/<KR>.md`, el CEO crea un único issue `role: architect` que bloquea al resto; el documento llega por PR y el CEO lo lee para partir el KR · **por issue:** un issue con label `needs-architecture` lo toma el arquitecto antes que el especialista, deja el diseño (componentes, ficheros, riesgos, alternativas descartadas) en el issue y lo pasa a Human review; el dueño quita el label y lo mueve a Ready | 8 h | 2026-12-19 | Un KR y un issue de prueba pasan por el arquitecto antes del dev |
-| **KR2.4 — Verificación por artefacto activo** | Modos `live-http` / `ci-only` / `manual` en `live` · evidencia = artefacto, SHA, entorno y checks, no "un run antiguo entre los 20 últimos" (H10) · campo de resultado FAIL estable compartido por CEO y verificador (H14) | 6 h | 2026-12-23 | Fixtures |
-| **KR2.1 — Log fuera de la rama base** | Cerrar con DEV-69 (Pending live: verificar tras el próximo merge a `master`) | — | 2026-12-19 | Log |
+| **KR2.11 — Agentes dev por stack** | Plugin opcional `sityos-dev` en el marketplace `sityos-agents`, versionado aparte de `ceo-system` · piloto con `dev-drupal` y `dev-typescript`, que se apoyan en `ceo-system:dev-protocol` y solo añaden el entorno y las normas del stack · un repo lo habilita por proyecto y lo enlaza en `agents.dev` | — | 2026-12-31 | Un issue real de cada stack pasa por su agente y abre PR |
 | KR2.7 — Ejecutor determinista *(siguiente)* | CLI pequeña en este repo para preflight, cupos, reserva idempotente por issue, worktree, transiciones y un único escritor del log, con recuperación explícita y efectos parciales registrados antes de reintentar (H05, H06) · una sola máquina. ~20–35 h | — | — | Fixtures: dos invocaciones, crash tras reserva, reintento sin duplicados |
 | KR2.8 — Permisos por rol *(siguiente)* | Credenciales y permisos de proceso de solo lectura para PM, verifier, reviewer y architect · comprobación automática del diff contra zonas `human_only` con aprobación asociada a la revisión (H09) | — | — | Doctor · fixtures |
+| KR2.12 — Agentes dev por stack: resto *(siguiente)* | `dev-java`, `dev-cpp`, `dev-python`, `dev-webservices` y `dev-apis` en `sityos-dev`, con el mismo patrón que el piloto de KR2.11 | — | — | Un issue real de cada stack pasa por su agente y abre PR |
 
 **Notas de alcance:**
 - **KR2.9:** el comando lo lanza siempre el dueño; `goals.md` sigue siendo `human_only` y el PR lo fusiona el dueño. El PR no sigue `pr-contract` (no hay issue): cuerpo propio con el resumen de cambios por KR.
@@ -136,6 +129,10 @@ El CEO crea issues **solo** en estos milestones, en este orden. El resto espera.
 | KR2.3 — Herramientas mínimas | `tools` explícitos en pm y verifier; Bash amplio pasa a KR2.8 | DEV-45, DEV-46, DEV-47, DEV-53 |
 | KR2.5 — Doctor mínimo | `/ceo-system:doctor` de solo lectura con esquema, roles, skills, espejo, rama base y estados (H07, H14) | DEV-77, DEV-80, DEV-81 |
 | KR2.6 — Revisión ligada al SHA | Evidencia con head SHA completo; sin promoción si el Head cambió (H04) | DEV-75 |
+| KR2.1 — Log fuera de la rama base | Log en la rama `ceo-log` con `run_id`, versión y errores; preflight de pausa | DEV-43, DEV-44, DEV-49, DEV-69 |
+| KR2.4 — Verificación por artefacto activo | Modos `live-http` / `ci-only` / `manual`, evidencia por artefacto y campo de resultado estable (H10, H14) | DEV-97, DEV-99, DEV-100 |
+| KR2.9 — Goals por conversación | `/ceo-system:goals` en la sesión principal, PR de `goals.md` sin escribir en Linear | DEV-91, DEV-92 |
+| KR2.10 — Arquitecto de soluciones | `ceo-system:architect` en modos issue y kr, rol `architect` en dispatch y doctor | DEV-93, DEV-94, DEV-95, DEV-96, DEV-98, DEV-117, TOM-41 |
 
 ---
 
@@ -145,14 +142,18 @@ El CEO crea issues **solo** en estos milestones, en este orden. El resto espera.
 
 | KR | Objetivo | Esfuerzo | Fecha | Medido con |
 |---|---|---|---|---|
-| **KR3.2 — Global < 200 líneas** | `global/CLAUDE.md` solo con preferencias estables · inventario de proyectos, marca y estándares por lenguaje en referencias o `.claude/rules/` con `paths` | 4 h | 2026-12-31 | `wc -l` |
-| **KR3.3 — Plantilla de proyecto** | Cerrar con DEV-85 (`sityos-drupal` y `sityos-devops` sin DDEV ni push a `main`) | 2 h | 2026-12-15 | `grep -ri ddev project-override agents` vacío |
 | KR3.4 — Skills con namespace *(siguiente)* | `agents/sityos-*` migran a un plugin opcional `sityos-skills` versionado, con alias de migración (H12) · descripciones con condiciones de activación concretas · tokens frontend alineados con `--sao-*` · `ceo-run`/`dispatch`/`live-verify` como skills con `disable-model-invocation: true` | — | — | `plugin validate` |
 
 **Notas de alcance:**
 - **KR3.2:** `global/**` es `human_only`; el PR lo revisa y fusiona el dueño.
 
-**Cerrados:** KR3.1 — Instrucciones de raíz (`AGENTS.md` + `CLAUDE.md`, DEV-48).
+**Cerrados:**
+
+| KR | Resultado | Issues |
+|---|---|---|
+| KR3.1 — Instrucciones de raíz | `AGENTS.md` + `CLAUDE.md` de raíz | DEV-48 |
+| KR3.2 — Global < 200 líneas | `global/CLAUDE.md` con 188 líneas; estándares en reglas con `paths` | DEV-102 |
+| KR3.3 — Plantilla de proyecto | `project-override/` mínima; `sityos-drupal` y `sityos-devops` sin DDEV ni push a `main` | DEV-82, DEV-85 |
 
 ---
 
@@ -162,9 +163,14 @@ El CEO crea issues **solo** en estos milestones, en este orden. El resto espera.
 
 | KR | Objetivo | Esfuerzo | Fecha | Medido con |
 |---|---|---|---|---|
-| **KR4.2 — Eventos y métricas mínimas** | Cerrar con DEV-84: `run_id`, comando, versión, estado, inicio/fin y consumo disponible por ejecución; lo que el host no expone queda `null` con motivo · `daily_token_budget` se consume o se marca como no aplicado (H08) | 3 h | 2026-12-15 | Log de 3 ejecuciones reales |
-| **KR4.1 — Evals del plugin** | Evals con MCP simulado y fixtures: reserva caducada, rol ausente, pausa, rollback, selección de artefacto (KR2.4), Head cambiado durante la revisión, issue con `needs-architecture` (KR2.10) | 8 h | 2026-12-31 | `claude plugin eval` |
 | KR4.3 — Experimento de eficiencia *(siguiente)* | Muestra reducida de 12 tareas × 3 condiciones (sesión individual, flujo CEO actual, flujo con controles extraídos) · métricas: éxito, retrabajo por PR, minutos del dueño por tarea aceptada, coste por tarea aceptada, p50/p90 de espera en revisión | — | — | Informe |
+
+**Cerrados:**
+
+| KR | Resultado | Issues |
+|---|---|---|
+| KR4.1 — Evals del plugin | Suite de evals con Linear simulado: lock huérfano, Head cambiado, selección de artefacto, rollback | DEV-101, DEV-118, DEV-119, DEV-133, DEV-134 |
+| KR4.2 — Eventos y métricas mínimas | Línea `Métricas` en cada entrada del log; tokens `null` con motivo (H08) | DEV-84 |
 
 ---
 
@@ -176,7 +182,7 @@ El CEO crea issues **solo** en estos milestones, en este orden. El resto espera.
 - Activar un segundo consumidor en modo CI.
 - Subir `autonomy.default` por encima de L0 (ver regla 12).
 - Cambios en repos consumidores desde este proyecto (van al proyecto Linear de cada repo).
-- Nuevos agentes salvo el arquitecto (KR2.10): la delegación solo se justifica con permisos distintos, contexto aislado o trabajo independiente.
+- Nuevos agentes salvo el arquitecto (KR2.10) y los dev por stack de KR2.11: la delegación solo se justifica con permisos distintos, contexto aislado o trabajo independiente.
 - Que `/ceo-system:goals` escriba en Linear o active KR sin confirmación del dueño.
 
 ---
