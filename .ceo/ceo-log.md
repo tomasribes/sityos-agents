@@ -1049,3 +1049,14 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   5. Esta ejecución tampoco tuvo Glob ni Grep, así que la existencia de los ficheros se comprobó con Read.
 - Métricas: estado=ok · inicio=2026-12-09T21:21:39Z · fin=2026-12-09T21:25:37Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T21:32:17Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T213733Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@a720886
+- Lanzados:
+  - DEV-138 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/100
+  - DEV-139 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/99
+- Descartados y motivo: ninguno
+- Lecciones: shellcheck no está instalado en local, así que el criterio `shellcheck -S error` de DEV-139 solo se comprueba en el CI del PR. DEV-138 no encontró en la documentación una frase literal que confirme que un agente de plugin precarga skills de otro plugin: lo dedujo de tres fuentes y lo probó con un plugin desechable.
+- Métricas: estado=ok · inicio=2026-12-09T21:32:00Z · fin=2026-12-09T21:37:42Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
