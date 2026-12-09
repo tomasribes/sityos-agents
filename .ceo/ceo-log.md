@@ -902,3 +902,30 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-09T17:40:51Z · fin=2026-12-09T17:41:12Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T18:00:13Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T180303Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: DEV-117 (merge bde8a2f), DEV-118 (merge e4b43b1), DEV-119 (merge b0fb1ef). Los tres PRs (#86, #87, #89) están MERGED en develop. Los tres merges están en master y en el artefacto activo: run 48368182898 de ci.yml, headSha 6e514da, 2026-12-09T17:58Z, job gate en success. El compare de cada merge contra master y contra 6e514da dio `ahead`. Los tres issues dicen "No aplica: marketplace local", así que bastaba el artefacto activo. Comentarios con `result=PASS`.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: `live.mode` no está en `.ceo/config.yml`, así que se aplicó `live-http` por defecto. Como los tres checks eran "No aplica", no se hizo ninguna petición a `live.url`, que además es un repo privado y no se puede consultar con curl. Conviene declarar `live.mode: ci-only` en el config. No hay `rollback_workflow`, así que no se comprobó rollback.
+
+### 2026-12-09T18:00Z · sityos-agents
+- Ejecución: ceo-run-20261209T180303Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados: DEV-133 (KR4.1, Medium, L0, related DEV-118 y DEV-119). Añade `evals/run.sh`, `evals/bin/gh`, `evals/scaffold/*.sh` y `evals/*/scaffold.sh` a los pasos `bash -n` y `Shellcheck (errors only)` de `ci.yml`, y actualiza el bloque de shellcheck de `AGENTS.md`. Sube la versión solo si shellcheck obliga a corregir scripts del plugin. Zona human_only: `.github/**`. Cierra el criterio 5 de DEV-118, que quedó abierto al fusionar.
+- Descartados y motivo:
+  - Paso 6 de `commands/live-verify.md` ("tal cual"): depende de que el dueño vuelva a ejecutar los casos de DEV-119 sobre 68e2e36.
+  - Arquitectura por KR: todos los milestones activos ya tienen issues y la regla 5 no es retroactiva.
+  - Menor de DEV-117 (último párrafo de §3 de `architect.md`): no tiene impacto.
+  - Tope `--max-cost-usd` de `run.sh`: nadie ha pedido cambiarlo.
+  - `gate.commands`: es `.ceo/**` y lo cambia el dueño.
+- Preguntas abiertas:
+  1. Resultado de los casos de DEV-119 sobre 68e2e36.
+  2. Activar el siguiente KR con `/ceo-system:goals`.
+- Lecciones:
+  1. Un hallazgo "importante" de review-code que no se arregló antes de fusionar (DEV-118, criterio 5) sigue siendo trabajo pendiente aunque el issue esté en Done. Hay que leer los comentarios de revisión de todos los Done del lote, no solo los del último.
+  2. Un criterio de aceptación que depende de una ejecución del dueño (`run.sh`, shellcheck en local) se puede fusionar sin cumplir. Cuando CI puede hacer la comprobación, el criterio tiene que pedirla en CI.
+  3. Con todo el lote en Done, mido cada KR contra su texto y su "Medido con" de goals.md. Las medidas que quedan son tareas del dueño y no generan issues.
+  4. En esta ejecución tampoco tuve Glob ni Grep (ToolSearch no los encuentra). Comprobé con Read que los ficheros existen y conté las líneas de `global/CLAUDE.md` con Read y offset.
+- Métricas: estado=ok · inicio=2026-12-09T18:00:13Z · fin=2026-12-09T18:03:07Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
