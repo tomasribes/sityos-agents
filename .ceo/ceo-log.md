@@ -983,3 +983,39 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   3. Esta ejecución tampoco tuvo Glob ni Grep. Conté las líneas de `global/CLAUDE.md` con Read y offset.
 - Métricas: estado=ok · inicio=2026-12-09T19:49:23Z · fin=2026-12-09T19:51:22Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-09T20:17:19Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261209T201920Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Done: ninguno.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno (0 issues en Pending live).
+- Lecciones: Ninguna.
+
+### 2026-12-09T20:17Z · sityos-agents
+- Ejecución: ceo-run-20261209T201920Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Creados:
+  - Milestones `KR1.4 — Instalador con preflight` y `KR2.11 — Agentes dev por stack`, con fecha 2026-12-31.
+  - DEV-135 (KR1.4, High, L0, role architect). Pide `docs/architecture/KR1.4.md` con los siete entregables de H13, la prueba en un perfil temporal sin tocar `~/.claude` y la sección Partición.
+  - DEV-136 (KR2.11, Medium, L0, role architect). Pide `docs/architecture/KR2.11.md` con el plugin `sityos-dev` y su versión aparte, `dev-drupal` y `dev-typescript` sobre `dev-protocol`, cómo los valida CI, cómo resuelven el doctor y dispatch `sityos-dev:<agente>`, y la sección Partición. El patrón tiene que servir también para KR2.12.
+- Descartados y motivo:
+  - Issues de implementación: el paso 6 no los permite hasta que exista el documento de cada KR.
+  - El tercer hueco del tope queda libre: no hay más trabajo permitido.
+  - `live.mode` en la config: es `.ceo/**`, una zona del dueño.
+- Preguntas abiertas: ninguna nueva. El dueño tiene que aprobar DEV-135 y DEV-136.
+- Lecciones:
+  1. Cuando el dueño activa un lote nuevo, los milestones no existen en Linear. Hay que crearlos con `save_milestone` antes de aplicar el paso 6, que exige un milestone sin issues.
+  2. Es el primer lote en el que el arquitecto por KR se aplica desde el principio (regla 5). Los dos documentos solo escriben en `docs/architecture/`, así que pueden ir en paralelo sin `blocked by`.
+  3. Esta ejecución tampoco tuvo Glob ni Grep. Comprobé con Read que los ficheros existen.
+- Métricas: estado=ok · inicio=2026-12-09T20:17:19Z · fin=2026-12-09T20:19:32Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-09T20:21:21Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261209T211256Z · ceo-system 0.7.7 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@f8bc7d9
+- Lanzados:
+  - DEV-135 → ceo-system:architect (Modo: kr) · In Review · https://github.com/tomasribes/sityos-agents/pull/96
+  - DEV-136 → ceo-system:architect (Modo: kr) · In Review · https://github.com/tomasribes/sityos-agents/pull/97
+- Descartados y motivo: ninguno
+- Lecciones: los dos agentes se cortaron por el límite de uso de la API (HTTP 429) a mitad de ejecución. Se retomaron con SendMessage tras el reset y cada uno comprobó en Linear y git lo ya hecho antes de seguir, sin repetir pasos. Las dos ramas contienen la base fijada.
+- Métricas: estado=ok · inicio=2026-12-09T20:21:21Z · fin=2026-12-09T21:13:04Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
