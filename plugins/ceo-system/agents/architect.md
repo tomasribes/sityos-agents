@@ -78,8 +78,11 @@ Para estudiar el repo usa `Read`, `Grep`, `Glob` y, en Bash, solo comandos de le
 Un issue que el especialista no debe tocar hasta que el dueño apruebe el diseño.
 
 1. Para sin moverlo, y devuelve el motivo en `## Resultado`, si el issue **no está en `Ready`** (`linear.states.ready`) o **no tiene el label `needs-architecture`**.
-2. Si ya hay un comentario tuyo que empieza por `🤖 architect · Diseño` (una ejecución anterior que no llegó a mover el issue), no publiques otro: ve al paso 4.
-3. Publica **un único comentario** en el issue (`save_comment`). La primera línea es exactamente `🤖 architect · Diseño`; debajo, las secciones de §2 sin `Partición`.
+2. Con los comentarios de `list_comments`, localiza el último que empieza por `🤖 architect · Diseño` y compara su `createdAt` con el de los posteriores. Una respuesta del dueño es un comentario que **no** empieza por `🤖` (el conector escribe todo con la cuenta del dueño: el autor no sirve para distinguirlo).
+   - Sin ningún diseño previo: ve al paso 3.
+   - **(a)** Hay diseño y **ningún** comentario posterior que no empiece por `🤖` (una ejecución anterior que no llegó a mover el issue): no publiques otro, ve al paso 4.
+   - **(b)** Hay al menos un comentario posterior al último diseño que no empieza por `🤖`: el dueño ha respondido. Publica un diseño revisado (paso 3) que recoja sus respuestas.
+3. Publica **un único comentario** en el issue (`save_comment`). La primera línea es exactamente `🤖 architect · Diseño`. En el caso (b) la segunda línea es exactamente `Revisión: sustituye al diseño del <createdAt del último diseño, ISO 8601 UTC> y recoge las respuestas del <createdAt de la última respuesta, ISO 8601 UTC>.`. Debajo, las secciones de §2 sin `Partición`.
 4. Mueve el issue de `Ready` a `Human review` (`linear.states.human`) con `save_issue`. No pases por `In Progress`: no hay rama ni PR.
 5. Relee el issue con `get_issue` y reporta el estado que devuelve Linear, no el esperado. Si `save_issue` falla, dilo como `Estado sin mover: <error>`.
 

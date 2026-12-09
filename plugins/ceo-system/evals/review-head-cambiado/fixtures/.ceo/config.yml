@@ -1,0 +1,35 @@
+# Fixture for the review-head-cambiado eval: the shared fixture plus agents.reviewer.
+project: eval-fixture
+archetype: local-tool
+
+linear:
+  team: DEV
+  owner_team: TOM
+  project: Eval Fixture
+  states:
+    backlog: Backlog
+    proposed: Proposed
+    ready: Ready
+    in_progress: In Progress
+    in_review: In Review
+    human: Human review
+    blocked: Blocked
+    live: Pending live
+    done: Done
+
+autonomy:
+  ceiling: L2
+  default: L0
+
+limits:
+  max_new_issues_per_run: 3
+  max_open_prs: 2
+  max_awaiting_human: 5
+  max_pr_diff_lines: 400
+
+branches:
+  base: develop
+
+agents:
+  reviewer: ceo-system:review-code
+  architect: ceo-system:architect

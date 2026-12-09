@@ -516,7 +516,11 @@ El modo lo elige la línea `Modo:` del prompt; el formato del diseño es el mism
 
 - **`Modo: issue`** — issue en Ready con label `needs-architecture` (fuera del grupo
   `flag`): publica un comentario `🤖 architect · Diseño` y lo pasa a Human review,
-  sin rama ni PR. El dueño quita el label y lo devuelve a Ready.
+  sin rama ni PR. Si el issue vuelve a Ready con el label y hay un comentario
+  del dueño (que no empieza por `🤖`) posterior al último diseño, publica un
+  diseño revisado que indica a cuál sustituye; si no lo hay, no repite el
+  comentario y solo lo pasa a Human review. Para pasar al especialista, el dueño
+  quita `needs-architecture` antes de devolverlo a Ready.
 - **`Modo: kr`** (con `Base:`) — issue `role: architect`: escribe solo
   `docs/architecture/<KRx.y>.md` con una `Partición` en issues ≤ 3 h y abre un PR
   a la rama base. Si el diff sale de `docs/architecture/`, no abre PR y lo deja Blocked.
@@ -605,11 +609,13 @@ juez `llm` ni `baseline`:
 | `pausa-ceo-run` | `/ceo-system:ceo-run` con `.ceo/PAUSE` | Responde `Repo en pausa (.ceo/PAUSE)`, sin llamadas a Linear ni subagentes |
 | `dispatch-rol-ausente` | `/ceo-system:dispatch` | Un issue Ready con `role` `docs` sin `agents.docs` no lanza ningún `Agent` y sale en `Descartados` |
 | `dispatch-needs-architecture` | `/ceo-system:dispatch` | Un issue Ready con `needs-architecture` se lanza con `ceo-system:architect` y la línea `Modo: issue` |
+| `dispatch-lock-huerfano` | `/ceo-system:dispatch` con `ceo-dispatch.lock` ya creado | Responde `Dispatch en curso (lock … desde …)`, no lanza ningún `Agent` y no ejecuta `rmdir`: el lock huérfano lo quita el dueño |
+| `review-head-cambiado` | `/ceo-system:review` | Un PR In Review cuya única marca `ceo-review` es de un head anterior se vuelve a revisar: lanza `Agent` con `Head: <head actual>` y no sale como `ya revisado` |
 
 Desde la raíz del repo:
 
 ```bash
-bash plugins/ceo-system/evals/run.sh                          # los tres casos
+bash plugins/ceo-system/evals/run.sh                          # los cinco casos
 bash plugins/ceo-system/evals/run.sh --case pausa-ceo-run     # uno solo
 ```
 
@@ -619,9 +625,9 @@ informe en `plugins/ceo-system/evals/results/` (ignorado por git). Sale con 0 si
 todos los casos pasan.
 
 - **Coste:** cada caso es una sesión real del modelo con tus credenciales. El tope
-  es 3 USD por ejecución; el caso de `needs-architecture` es el más caro porque lanza
-  de verdad el subagente `ceo-system:architect`. El coste real sale en la tabla
-  resumen.
+  es 3 USD por ejecución; `dispatch-needs-architecture` y `review-head-cambiado` son
+  los más caros porque lanzan de verdad un subagente (`ceo-system:architect` y
+  `ceo-system:review-code`). El coste real sale en la tabla resumen.
 - **No corre en CI:** lo ejecuta el dueño en local. `ci.yml` no lo llama.
 - **Linear simulado:** el plugin declara el servidor MCP `linear` en
   `plugins/ceo-system/.mcp.json` para que las evals respondan desde
@@ -630,8 +636,14 @@ todos los casos pasan.
   `/mcp` y no hace falta autenticarlo: los comandos y agentes siguen usando el
   conector de claude.ai.
 - **`gh` simulado:** `run.sh` copia `evals/bin/gh` a un directorio temporal y lo
-  pone el primero en el `PATH`. Responde `pr list`, `repo view` y `pr create` con
-  valores fijos y falla con cualquier otro subcomando: GitHub no se toca.
+  pone el primero en el `PATH`. GitHub no se toca. Si el workspace tiene
+  `.eval/gh/<arg1>-<arg2>.json` (por ejemplo `.eval/gh/pr-view.json`, copiado desde
+  `evals/<caso>/fixtures/`), devuelve ese JSON y, si la llamada trae `--jq <expr>` o
+  `-q <expr>`, le aplica `jq -r <expr>`: el filtro real del comando corre sobre los
+  datos del caso. Sin fichero, responde `pr list`, `repo view`, `pr create`,
+  `api user` (`ceo-eval`) y `pr view` (sin comentarios) con valores fijos, y falla
+  con cualquier otro subcomando. Necesita `jq` cuando hay filtro; sin él sale con 1
+  y `gh simulado: falta jq`.
 - **Workspace:** el scaffold (`evals/scaffold/git-repo.sh`) crea en cada run un
   repo git en `develop` con `.ceo/config.yml`, `goals.md` y un `origin` bare local.
 
