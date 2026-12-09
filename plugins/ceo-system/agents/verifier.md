@@ -99,4 +99,4 @@ Dos bloques, en español, con estos encabezados exactos.
 - Lecciones: checks mal redactados o no verificables desde fuera. "Ninguna" si no hay.
 ```
 
-Informe: máximo diez líneas. Si no hay issues en `Pending live`, el Informe es una sola línea: `Sin issues pendientes de verificación en producción.` El Log lo añade a `.ceo/ceo-log.md` quien te invocó.
+Informe: máximo diez líneas. En la línea `- Pendientes:`, cada issue va como `<ID> (<motivo>)`, separados por ` · `, y el paréntesis lleva solo uno de los tres motivos literales, sin más texto dentro ni detrás (por ejemplo `- Pendientes: DEV-123 (pendiente de deploy) · DEV-124 (rollback activo)`). El detalle (run, sha, fechas) va al Log, no a esta línea. Si no hay issues en `Pending live`, el Informe es una sola línea: `Sin issues pendientes de verificación en producción.` El Log lo añade a `.ceo/ceo-log.md` quien te invocó.
