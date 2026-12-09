@@ -58,7 +58,7 @@ al final shellcheck:
 ```bash
 bash tools/tests/check-release-version.test.sh
 bash tools/check-release-version.sh
-shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh tools/*.sh tools/tests/*.sh
+shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh plugins/ceo-system/scripts/*.sh tools/*.sh tools/tests/*.sh plugins/ceo-system/evals/run.sh plugins/ceo-system/evals/bin/gh plugins/ceo-system/evals/scaffold/*.sh plugins/ceo-system/evals/*/scaffold.sh
 ```
 
 `check-release-version.sh` falla si las versiones de `plugin.json` y
