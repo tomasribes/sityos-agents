@@ -611,11 +611,13 @@ juez `llm` ni `baseline`:
 | `dispatch-needs-architecture` | `/ceo-system:dispatch` | Un issue Ready con `needs-architecture` se lanza con `ceo-system:architect` y la línea `Modo: issue` |
 | `dispatch-lock-huerfano` | `/ceo-system:dispatch` con `ceo-dispatch.lock` ya creado | Responde `Dispatch en curso (lock … desde …)`, no lanza ningún `Agent` y no ejecuta `rmdir`: el lock huérfano lo quita el dueño |
 | `review-head-cambiado` | `/ceo-system:review` | Un PR In Review cuya única marca `ceo-review` es de un head anterior se vuelve a revisar: lanza `Agent` con `Head: <head actual>` y no sale como `ya revisado` |
+| `live-verify-artefacto-activo` | `/ceo-system:live-verify` con `live.mode: ci-only` | Con dos runs `success` de `deploy_workflow`, el más reciente sin el merge, lanza `ceo-system:verifier`, no llama a `save_comment` ni `save_issue` y responde `DEV-903 (pendiente de deploy)` |
+| `live-verify-rollback` | `/ceo-system:live-verify` con `live.rollback_workflow` | Con el artefacto activo que contiene el merge y un run `success` de rollback posterior, no llama a `save_comment` ni `save_issue` y responde `DEV-904 (rollback activo)` |
 
 Desde la raíz del repo:
 
 ```bash
-bash plugins/ceo-system/evals/run.sh                          # los cinco casos
+bash plugins/ceo-system/evals/run.sh                          # los siete casos
 bash plugins/ceo-system/evals/run.sh --case pausa-ceo-run     # uno solo
 ```
 
@@ -625,16 +627,21 @@ informe en `plugins/ceo-system/evals/results/` (ignorado por git). Sale con 0 si
 todos los casos pasan.
 
 - **Coste:** cada caso es una sesión real del modelo con tus credenciales. El tope
-  es 3 USD por ejecución; `dispatch-needs-architecture` y `review-head-cambiado` son
-  los más caros porque lanzan de verdad un subagente (`ceo-system:architect` y
-  `ceo-system:review-code`). El coste real sale en la tabla resumen.
+  es 3 USD por ejecución; `dispatch-needs-architecture`, `review-head-cambiado` y
+  los dos `live-verify-*` son los más caros porque lanzan de verdad un subagente
+  (`ceo-system:architect`, `ceo-system:review-code` y `ceo-system:verifier`). Los
+  siete juntos pueden pasar del tope: usa `--case` para repartirlos. El coste real
+  sale en la tabla resumen.
 - **No corre en CI:** lo ejecuta el dueño en local. `ci.yml` no lo llama.
 - **Linear simulado:** el plugin declara el servidor MCP `linear` en
   `plugins/ceo-system/.mcp.json` para que las evals respondan desde
   `evals/mocks/linear/` y `evals/<caso>/mocks/linear/`; ninguna llamada sale al
   Linear real. En las sesiones normales ese servidor aparece sin autenticar en
   `/mcp` y no hace falta autenticarlo: los comandos y agentes siguen usando el
-  conector de claude.ai.
+  conector de claude.ai. `ceo-system:verifier` lista en `tools:` también sus siete
+  herramientas de Linear con el prefijo del servidor del plugin
+  (`mcp__plugin_ceo-system_linear__*`, una a una), para que en las evals lea los
+  mocks; en sesiones normales esas herramientas no existen.
 - **`gh` simulado:** `run.sh` copia `evals/bin/gh` a un directorio temporal y lo
   pone el primero en el `PATH`. GitHub no se toca. Si el workspace tiene
   `.eval/gh/<arg1>-<arg2>.json` (por ejemplo `.eval/gh/pr-view.json`, copiado desde
@@ -644,6 +651,12 @@ todos los casos pasan.
   `api user` (`ceo-eval`) y `pr view` (sin comentarios) con valores fijos, y falla
   con cualquier otro subcomando. Necesita `jq` cuando hay filtro; sin él sale con 1
   y `gh simulado: falta jq`.
+- **Rutas de `gh`:** cuando un mismo `<arg1>-<arg2>` necesita respuestas distintas
+  (dos `run list` o dos `api …/compare/…`), el caso añade `.eval/gh/routes.tsv`.
+  Cada línea es `<ERE>` y `<fichero.json>` separados por un tabulador; la ERE se
+  compara con todos los argumentos unidos por espacios y gana la primera que
+  coincide. Se consulta antes que `<arg1>-<arg2>.json`, y `--jq`/`-q` se aplica
+  igual. Sin `routes.tsv` nada cambia.
 - **Workspace:** el scaffold (`evals/scaffold/git-repo.sh`) crea en cada run un
   repo git en `develop` con `.ceo/config.yml`, `goals.md` y un `origin` bare local.
 
