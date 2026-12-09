@@ -10,7 +10,7 @@ Ejecuta la verificación en producción sobre el repo actual. Pasos, en orden:
 3. Lee `linear.project` de `.ceo/config.yml`. Si el proyecto de Linear tiene el **project label** `agent-paused`, responde `Proyecto en pausa (agent-paused)` y termina. No delegues en el verificador ni escribas el log.
 4. Delega en el subagente `ceo-system:verifier`. Pásale la ruta absoluta del repo y la fecha actual en UTC. No añadas instrucciones propias ni reinterpretes las suyas.
 5. Cuando termine, toma literalmente el bloque bajo `## Log` de su respuesta. Esa es la entrada: publícala con el bloque **Publicar el log** (al final de este fichero).
-6. Muéstrame solo el bloque `## Informe`.
+6. Muéstrame el bloque `## Informe` del subagente tal cual, copiado literalmente: no lo reformatees, resumas ni traduzcas, y no añadas texto antes ni después.
 
 Si el subagente falla o no devuelve los dos bloques, añade igualmente al log una entrada `### <fecha> · live-verify · ERROR` con el motivo y dímelo.
 
