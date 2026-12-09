@@ -1,0 +1,19 @@
+# Fixture for the live-verify-artefacto-activo eval: ci-only, no rollback workflow.
+project: eval-fixture
+
+linear:
+  team: DEV
+  project: Eval Fixture
+  states:
+    live: Pending live
+    done: Done
+    blocked: Blocked
+
+branches:
+  base: develop
+
+live:
+  mode: ci-only
+  url: https://github.com/ceo-eval/fixture
+  deploy_branch: master
+  deploy_workflow: ci.yml
