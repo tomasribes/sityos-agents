@@ -282,7 +282,12 @@ def write_json_atomic(path, data):
         os.chmod(tmp.name, mode)
         os.replace(tmp.name, real)
     except BaseException:
-        os.unlink(tmp.name)
+        # A failed cleanup must not replace the original error.
+        try:
+            os.unlink(tmp.name)
+        except OSError as e:
+            print(f"   ⚠️  cannot remove {tmp.name} ({type(e).__name__})",
+                  file=sys.stderr)
         raise
 
 path = sys.argv[1]
