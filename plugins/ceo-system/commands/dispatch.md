@@ -46,7 +46,10 @@ Issues del proyecto `linear.project`, team `linear.team`, en el estado `ready` d
 - Tiene agente asignado, por esta regla:
   - Con el label `needs-architecture` (fuera del grupo `flag`), el agente es `agents.architect`, sea cual sea su `role`, y se lanza en `Modo: issue`. Si `agents.architect` no existe en la config, descártalo con el motivo `needs-architecture sin agents.architect`.
   - Sin ese label, su label `role` tiene entrada en `agents` y **no** es `pm`, `tester` ni `reviewer` (esos no trabajan sobre `Ready`: `pm` es trabajo del dueño; tester y reviewer actúan sobre PRs abiertos). Con `role` `architect`, el agente es `agents.architect` y se lanza en `Modo: kr`.
-- El agente existe: `.claude/agents/<nombre>.md` en el repo, o un agente `ceo-system:<nombre>` del plugin. Un fichero de agente nuevo solo está disponible tras reiniciar la sesión: si existe pero el tipo de agente no está disponible, descártalo con `requiere reiniciar la sesión`.
+- El agente existe, en una de estas tres formas:
+  - `<nombre>` sin prefijo: `.claude/agents/<nombre>.md` en el repo. Un fichero de agente nuevo solo está disponible tras reiniciar la sesión: si existe pero el tipo de agente no está disponible, descártalo con `requiere reiniciar la sesión`.
+  - `ceo-system:<nombre>`: un agente de este plugin. Decide que el tipo de agente esté disponible en la sesión.
+  - `<plugin>:<nombre>`, con `<plugin>` distinto de `ceo-system`: un agente de otro plugin habilitado. Decide que el tipo de agente esté disponible en la sesión; si no lo está, descártalo con el motivo `plugin <plugin> no habilitado o requiere reiniciar la sesión`.
 - Su label `auto` no supera `autonomy.ceiling`.
 - No tiene relaciones `blockedBy` con issues que no estén en `done` o en `live` (`get_issue` con relaciones).
 - No hay ya un PR abierto ni una rama remota con su `gitBranchName` (`git ls-remote --heads origin <rama>`).
