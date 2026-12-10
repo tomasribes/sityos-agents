@@ -14,7 +14,7 @@ sentido con el código del repo delante**.
 |---|---|---|
 | Protocolo del developer (arranque, rama desde la base fijada, zonas, gate, commits, PR, respuesta) | Skill `ceo-system:dev-protocol` | ~70 % de los cinco `dev-*` era el mismo texto, copiado a mano y ya desfasado |
 | Zonas, gate y `never_run` | Solo `.ceo/config.yml` | Copiarlos en el prompt los desincronizó: `dev-typescript` decía "`npm test` cuando exista" con `npm test` ya en el gate |
-| Entorno y normas del stack (`.venv`, `npm ci`, Drupal en Docker…) | Agente `dev-*` del repo, reducido | Es lo único que cambia entre repos |
+| Entorno y normas del stack (`.venv`, `npm ci`, Drupal en Docker…) | Agente `sityos-dev:dev-<stack>` si el stack está cubierto; si no, agente `dev-*` del repo, reducido | Es lo único que cambia entre repos, y entre repos del mismo stack casi no cambia |
 | Revisión independiente de PRs | Agente `ceo-system:review-code` + comando `/ceo-system:review` | Rol `reviewer` ya referenciado en cuatro `config.yml` sin agente que lo cubriera |
 | Agentes de dominio (`watchlist-curator`, `scoring-calibrator`…) | Repo | No se reutilizan en otro proyecto |
 | Espejo Codex (`.codex/agents/*.toml`) | Generado con `tools/sync-codex-agents.sh` | Mantenido a mano, los 8 espejos existentes se habían desviado de su fuente |
@@ -37,7 +37,7 @@ reescribir los prompts.
 | Rol TAIS | Acceso | Proveedor preferido (TAIS) | Agente hoy | Label `role` |
 |---|---|---|---|---|
 | architect | solo lectura | Codex | `ceo-system:ceo` (planifica, no escribe código) | — |
-| developer | escritura en worktree | Claude | `dev-*` del repo + `ceo-system:dev-protocol` | `dev` |
+| developer | escritura en worktree | Claude | `sityos-dev:dev-<stack>` o `dev-*` del repo, ambos con `ceo-system:dev-protocol` | `dev` |
 | reviewer | solo lectura | Codex | `ceo-system:review-code` | `reviewer` |
 | QA / tester | escritura en worktree | Claude | pendiente (`tester-*` en varios `config.yml`) | `tester` |
 | knowledge | solo lectura | modelo local | — (llega con TAIS M2) | — |
@@ -60,10 +60,30 @@ ligada al SHA final y bucle de remediación con máximo 2 rondas.
 repo vacío no puede ejecutar agentes, y tenerlos en dos sitios partiría la fuente de
 verdad. Cuando TAIS llegue a su Milestone 1, importará los roles de aquí.
 
+## De dónde sale el developer
+
+`agents.dev` en `.ceo/config.yml` apunta a una de dos fuentes. Las dos precargan
+`ceo-system:dev-protocol` y solo añaden lo propio del stack.
+
+| Fuente | `agents.dev` | Cuándo |
+|---|---|---|
+| Plugin `sityos-dev` | `sityos-dev:dev-drupal`, `sityos-dev:dev-typescript` | El stack del repo está cubierto por `sityos-dev` y sus normas y paradas le valen |
+| Local | `dev-<stack>` (`.claude/agents/dev-<stack>.md`) | El stack no está cubierto, o el repo tiene un entorno o unas paradas propias que no encajan en el agente del plugin |
+
+Criterio: **stack cubierto por `sityos-dev` → el agente del plugin**. Se versiona con
+el `ref` del repo y lo comparten todos los repos del stack. **Entorno o paradas propias
+del repo que no encajan → la plantilla local reducida** de abajo. Lo que el repo añada
+a las normas del stack va a su `AGENTS.md`, que gana al resumen del agente del plugin:
+solo hace falta un agente local si cambia el entorno o las paradas, no por una norma.
+
+Para habilitar el plugin en un repo (`enabledPlugins`, `ref`, instalación y sesión
+nueva): [`README.md` → Plugin sityos-dev](../README.md#plugin-sityos-dev). Los agentes
+del plugin no tienen espejo Codex.
+
 ## Plantilla del developer reducido
 
-`.claude/agents/dev-<stack>.md` en el repo consumidor, con el plugin fijado a una
-versión que incluya `ceo-system:dev-protocol` (≥ 0.5.0):
+Solo para el developer local. `.claude/agents/dev-<stack>.md` en el repo consumidor,
+con el plugin fijado a una versión que incluya `ceo-system:dev-protocol` (≥ 0.5.0):
 
 ```markdown
 ---
