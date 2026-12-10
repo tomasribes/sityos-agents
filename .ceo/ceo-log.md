@@ -1169,3 +1169,36 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna
 - Métricas: estado=ok · inicio=2026-12-10T12:04:31Z · fin=2026-12-10T12:04:46Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-10T12:19:04Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261210T122234Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Done: DEV-143 (PR #109, merge 85443e19b3dffb9a57e7fe5025bdb06a81391794) y DEV-144 (PR #108, merge 8112018ad07db556d32e987fcbb28d6709931c65). Ambos commits están en master (compare: ahead). El artefacto activo es el run 48544186165 de ci.yml en master (headSha 0e93d921fc231434f729529b420a621d64021902, 2026-12-10T12:18:20Z, success), y ambos commits están contenidos en él (compare: ahead). Los dos issues dicen "No aplica: marketplace local", así que bastó con el artefacto activo. Linear devolvió el estado Done en los dos tras releerlos. No hay `rollback_workflow` configurado.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: `.ceo/config.yml` no define `live.mode`, así que se aplicó el valor por defecto `live-http`. `live.url` es un repo privado que no se puede consultar con curl, pero con "No aplica" no hizo falta. Conviene declarar `mode: ci-only` en el config, que es lo que describe este repo.
+
+### 2026-12-10T12:22Z · sityos-agents
+- Ejecución: ceo-run-20261210T122234Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Creados:
+  - DEV-145 (KR1.4, elemento 4, High, L0, medium, blocked by DEV-143): preflight, plan de acciones (`link`, `skip`, `copy`, `json-merge`, `backup`, `collision`), aborta ante colisiones salo con `--backup` (solo en `profile` y `skills`) y `--dry-run` en los tres subcomandos. Las decisiones que tomé: las colisiones solo afectan a los enlaces (la copia de la plantilla es del elemento 6), y `register_mcp` queda fuera del plan hasta el elemento 8.
+  - DEV-146 (KR2.11, elemento 6, Medium, L0, low, blocked by DEV-140 y DEV-144): sección `## Plugin sityos-dev` del README, `### Versiones` por plugin con la regla del `ref`, criterio en `docs/agents-battery.md`, la fila de *Componentes* en AGENTS.md y `jq` por nombre en CLAUDE.md. Sin cambios en `plugins/**`.
+  - TOM-49 (KR1.4, elemento 9, Backlog, blocked by DEV-137, related TOM-48): `bash tools/tests/install-sityos-agents.test.sh` en `gate.commands`. El dueño ya lo había aprobado (DEV-137, opción 1).
+- Descartados y motivo: KR1.4, elementos 5 a 8: cadena detrás de DEV-145 (el 5 depende del 4, que aún no está hecho). KR2.11 no tiene más elementos pendientes de crear.
+- Preguntas abiertas: (1) versiones de `npx` y repos de los MCP de KR1.4 (bloquea el elemento 7); (2) si `global/CLAUDE.md` entra en el elemento 8.
+- Lecciones:
+  1. Un elemento de la Partición condicionado a una respuesta del dueño ("solo si responde que sí") se crea en cuanto la respuesta consta en otro issue (DEV-137, citado en TOM-48). No hace falta volver a preguntar.
+  2. Cuando un elemento posterior (KR1.4-8) va a compartir ficheros con uno que se crea ahora en otro KR (KR2.11-6), conviene anotar la futura dependencia `blocked by` en Agent notes y en el status update, para no olvidarla al crearlo.
+  3. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
+- Métricas: estado=ok · inicio=2026-12-10T12:19:04Z · fin=2026-12-10T12:22:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
+
+### 2026-12-10T12:23:27Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261210T123121Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@da40491
+- Lanzados:
+  - DEV-145 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/112
+  - DEV-146 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/111
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna. Ambas ramas contienen la base fijada. Fuera de alcance reportado: `.claude/settings.json` fija `ref: ceo-system-v0.7.1` pero habilita `sityos-dev` (falta tag 0.7.14); README aún no documenta `--dry-run`/`--backup` (KR1.4-8).
+- Métricas: estado=ok · inicio=2026-12-10T12:23:27Z · fin=2026-12-10T12:31:22Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
