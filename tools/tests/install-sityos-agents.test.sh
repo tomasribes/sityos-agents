@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Tests for install-sityos-agents.sh in a throwaway profile.
+# Run: bash tools/tests/install-sityos-agents.test.sh
+# Exit code = number of failed cases, or 99 if HOME is ever outside the temp dir.
+#
+# The installer only runs with HOME under a fresh temp dir and with a fake
+# `claude` first in PATH, so the owner's real ~/.claude is never touched.
+set -u
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+INSTALLER="$REPO/install-sityos-agents.sh"
+fails=0
+tmp=$(mktemp -d)
+outside=$(mktemp -d)
+trap 'rm -r "$tmp" "$outside"' EXIT
+
+ok()   { printf 'PASS %s\n' "$1"; }
+fail() { printf 'FAIL %s\n' "$1"; fails=$((fails + 1)); }
+expect() { if eval "$2"; then ok "$1"; else fail "$1"; fi; }
+
+home="$tmp/home"
+log="$tmp/claude-calls.log"
+mkdir -p "$home" "$tmp/bin"
+
+# Fake claude: logs every call. `mcp get` succeeds so the current installer
+# takes the "already registered" branch; anything else fails loudly.
+cat > "$tmp/bin/claude" <<EOF
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$log"
+[ "\${1:-} \${2:-}" = "mcp get" ] && exit 0
+echo "fake claude: unexpected call: \$*" >&2
+exit 1
+EOF
+chmod +x "$tmp/bin/claude"
+
+# Refuses to run the installer unless HOME is under $tmp. Call it in a subshell.
+guarded_install() {
+  case "$HOME" in
+    "$tmp"/*) ;;
+    *) echo "GUARD: HOME=$HOME is outside $tmp, installer not run" >&2; exit 99 ;;
+  esac
+  bash "$INSTALLER" "$@"
+}
+
+# Runs the installer in the temp profile; output goes to $tmp/out.
+# A tripped guard aborts the whole test with 99.
+install_in_tmp() {
+  local rc=0
+  (export HOME="$home" PATH="$tmp/bin:$PATH"; guarded_install "$@") >"$tmp/out" 2>&1 || rc=$?
+  if [ "$rc" -eq 99 ]; then
+    cat "$tmp/out" >&2
+    exit 99
+  fi
+  return "$rc"
+}
+
+# ── Guard ──────────────────────────────────────────────────────────────
+rc=0
+(export HOME="$outside" PATH="$tmp/bin:$PATH"; guarded_install) >/dev/null 2>&1 || rc=$?
+expect "guard exits 99 when HOME is outside the temp dir" '[ "$rc" -eq 99 ]'
+expect "guard leaves the outside HOME untouched" '[ -z "$(ls -A "$outside")" ]'
+expect "guard never reaches the installer (no claude call)" '[ ! -e "$log" ]'
+
+# ── First run ──────────────────────────────────────────────────────────
+mkdir -p "$home/.claude"
+cat > "$home/.claude/settings.json" <<'EOF'
+{
+  "model": "opus",
+  "permissions": {"allow": ["Bash(ls:*)"]},
+  "attribution": {"pr": "keep me"}
+}
+EOF
+
+rc=0
+install_in_tmp || rc=$?
+expect "first run exits 0" '[ "$rc" -eq 0 ]'
+
+# ── Skills ─────────────────────────────────────────────────────────────
+skills=0
+for dir in "$REPO"/agents/sityos-*/; do
+  [ -f "$dir/SKILL.md" ] || continue
+  name="$(basename "$dir")"
+  skills=$((skills + 1))
+  dst="$home/.claude/skills/$name"
+  expect "skill $name is a symlink to its source" \
+    '[ -L "$dst" ] && [ "$(readlink "$dst")" = "${dir%/}" ]'
+done
+expect "at least one sityos-* skill was checked" '[ "$skills" -gt 0 ]'
+
+# ── Attribution ────────────────────────────────────────────────────────
+check_settings() {
+  python3 - "$home/.claude/settings.json" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+assert data["attribution"]["commit"] == ""
+assert data["attribution"]["pr"] == "keep me"
+assert data["model"] == "opus"
+assert data["permissions"] == {"allow": ["Bash(ls:*)"]}
+PY
+}
+expect "attribution.commit is empty and other keys are intact" 'check_settings'
+
+rc=0
+install_in_tmp || rc=$?
+expect "second run exits 0" '[ "$rc" -eq 0 ]'
+expect "second run prints attribution.commit already empty" \
+  'grep -qF "attribution.commit already empty" "$tmp/out"'
+expect "settings are still intact after the second run" 'check_settings'
+
+# ── Fake claude ────────────────────────────────────────────────────────
+expect "fake claude logged its calls" 'grep -q "^mcp get " "$log"'
+expect "no mcp add-json call" '! grep -q "mcp add-json" "$log"'
+
+echo "---- failures: $fails"
+exit $fails
