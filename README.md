@@ -237,57 +237,79 @@ repo; el nombre del secreto es un ejemplo).
 
 ### Versiones
 
-- **Ref de distribución:** el tag `ceo-system-vX.Y.Z` sobre `master`. El
-  primero es `ceo-system-v0.3.1`; `ceo-system-v0.4.0` es el primero que
-  incluye el lock de dispatch, la base SHA fijada, la rama `ceo-log` y el
-  guardarraíl ampliado, y es el que deben fijar los consumidores. Un cambio de
-  comportamiento del plugin sube la versión en el mismo PR: si no, el tag no se
-  crea y la misma versión describe dos plugins distintos. Un repo consumidor que quiera fijar la
-  versión añade `ref` a la fuente del marketplace (`ref` admite una rama o un
-  tag):
+Cada plugin del catálogo (`ceo-system` y `sityos-dev`) tiene su versión y sus
+tags. Un cambio en uno no obliga a subir el otro.
+
+- **Versión por plugin:** `plugins/<name>/.claude-plugin/plugin.json`
+  (`version`) y la entrada `<name>` de `plugins[]` en
+  `.claude-plugin/marketplace.json` llevan siempre la misma versión.
+  `metadata.version` del catálogo no es una versión propia: es siempre igual a
+  la de `ceo-system`. Las entradas se buscan por `name`, nunca por posición:
+
+  ```bash
+  jq -r '.metadata.version, (.plugins[] | select(.name == "ceo-system") | .version)' .claude-plugin/marketplace.json
+  jq -r .version plugins/ceo-system/.claude-plugin/plugin.json
+  jq -r '.plugins[] | select(.name == "sityos-dev") | .version' .claude-plugin/marketplace.json
+  jq -r .version plugins/sityos-dev/.claude-plugin/plugin.json
+  ```
+
+  Los dos primeros comandos imprimen tres veces la versión de `ceo-system`;
+  los dos últimos, dos veces la de `sityos-dev`.
+
+- **Tag por plugin:** `<name>-vX.Y.Z` sobre `master` (`ceo-system-v0.7.13`,
+  `sityos-dev-v0.1.0`…). El primero de `ceo-system` es `ceo-system-v0.3.1`;
+  `ceo-system-v0.4.0` es el primero con el lock de dispatch, la base SHA
+  fijada, la rama `ceo-log` y el guardarraíl ampliado. Un cambio de
+  comportamiento de un plugin sube su versión en el mismo PR: si no, el tag no
+  se crea y la misma versión describe dos contenidos distintos.
+
+- **Quién crea los tags:** el workflow `.github/workflows/release-tag.yml`,
+  tras un run verde de `ci.yml` por push a `master`. Recorre `plugins[]` y,
+  para cada plugin, etiqueta ese mismo commit con
+  `<name>-v<versión de plugin.json>` si el tag no existe. Falla sin crear el
+  tag de ese plugin si `plugin.json` no coincide con su entrada o, en
+  `ceo-system`, si `metadata.version` no coincide. Un tag existente no se
+  mueve ni se sobrescribe: si `plugins/<name>` y la entrada `<name>` del
+  catálogo son iguales en el tag y en el commit, deja un aviso; si difieren,
+  falla con `::error::<name>: tag <tag> exists with different content` (o
+  `with a different catalog entry`). Un plugin que falla no impide etiquetar
+  al otro; el job falla al final. Ningún agente crea ni empuja tags.
+
+- **Gate de versión en PR:** `ci.yml` ejecuta `tools/check-release-version.sh`
+  en cada PR y push a `develop`/`master` (con sus casos en
+  `tools/tests/check-release-version.test.sh`). Recorre `plugins[]` y falla,
+  nombrando el plugin, si `plugin.json` no coincide con su entrada, si
+  `metadata.version` no coincide con la entrada `ceo-system`, o si
+  `plugins/<name>` cambia respecto al mayor tag `<name>-v*` y la versión no es
+  mayor que la de ese tag. Un plugin sin tags todavía se acepta. Un PR que solo
+  toca `tools/`, `.github/` o la documentación no necesita subir ninguna
+  versión. Varios PRs entre dos releases comparten el mismo bump. En local:
+  `bash tools/check-release-version.sh`.
+
+- **`ref` del consumidor:** un repo consumidor fija la versión añadiendo `ref`
+  a la fuente del marketplace (`ref` admite una rama o un tag):
 
   ```json
   "source": {
     "source": "github",
     "repo": "tomasribes/sityos-agents",
-    "ref": "ceo-system-v0.4.0"
+    "ref": "ceo-system-v0.7.13"
   }
   ```
 
-- **Una sola versión:** el catálogo (`.claude-plugin/marketplace.json`,
-  `metadata.version` y `plugins[0].version`) y el plugin
-  (`plugins/ceo-system/.claude-plugin/plugin.json`, `version`) llevan siempre
-  la misma versión. Para comprobarlo:
-
-  ```bash
-  jq -r '.metadata.version, .plugins[0].version' .claude-plugin/marketplace.json
-  jq -r .version plugins/ceo-system/.claude-plugin/plugin.json
-  ```
-
-- **Quién crea el tag:** el workflow `.github/workflows/release-tag.yml`, tras
-  un run verde de `ci.yml` por push a `master`. Etiqueta ese mismo commit con
-  `ceo-system-v<versión de plugin.json>` y falla sin crear tag si la versión
-  no coincide con la del catálogo. Un tag existente no se mueve ni se
-  sobrescribe: si `plugins/ceo-system` y `.claude-plugin` son iguales en el
-  tag y en el commit, el run termina en verde con un aviso; si difieren, falla
-  con `::error::Tag <tag> exists with different content` (la misma versión no
-  puede describir dos plugins). Ningún agente crea ni empuja tags.
-
-- **Gate de versión en PR:** `ci.yml` ejecuta `tools/check-release-version.sh`
-  en cada PR y push a `develop`/`master` (con sus casos en
-  `tools/tests/check-release-version.test.sh`). Falla si las tres versiones no
-  coinciden, o si `plugins/ceo-system` cambia respecto al mayor tag
-  `ceo-system-v*` y la versión no es mayor que la de ese tag. Un PR que solo
-  toca `tools/`, `.github/` o la documentación no necesita subir la versión.
-  Varios PRs entre dos releases comparten el mismo bump. En local:
-  `bash tools/check-release-version.sh`.
+  Hay un solo `ref` por marketplace: el tag trae la instantánea de los dos
+  plugins. Todo tag se crea sobre un `master` con `ci` verde, así que cualquier
+  tag es un par consistente. Regla: fija el tag más reciente que contenga las
+  versiones que el repo necesita, sea de prefijo `ceo-system-v*` o
+  `sityos-dev-v*`. Subir `ref` por `sityos-dev` puede traer también un
+  `ceo-system` más nuevo: el PR del consumidor lo dice.
 
 **Qué versión carga Claude.** `claude plugin list` muestra cada plugin
 instalado con su versión, su ámbito y si está habilitado. Para ver solo
-`ceo-system`:
+los de este marketplace:
 
 ```bash
-claude plugin list --json | jq '.[] | select(.id == "ceo-system@sityos-agents") | {version, scope, enabled}'
+claude plugin list --json | jq '.[] | select(.id == "ceo-system@sityos-agents" or .id == "sityos-dev@sityos-agents") | {id, version, scope, enabled}'
 ```
 
 `version` es la versión instalada en caché, la que carga una sesión normal. Si
@@ -475,15 +497,22 @@ raíz del checkout principal, calculada con `git rev-parse --git-common-dir` par
 que valga también desde un worktree); si no la hay, la de usuario; si no hay
 ninguna, o el comando falla, escribe `desconocida`.
 
-Para que un repo pueda despachar necesita su agente de desarrollo en
-`.claude/agents/<nombre>.md` (p. ej. `dev-python` en job-finder,
-`dev-typescript` en finanzas-mcp) y `.claude/worktrees/` en `.gitignore`.
+Para que un repo pueda despachar necesita `.claude/worktrees/` en `.gitignore` y
+un agente de desarrollo en `agents.dev`, de una de estas dos fuentes:
 
-Desde 0.5.0 el agente de desarrollo del repo solo describe su stack (entorno,
-normas, condiciones de parada extra) y precarga `skills: ceo-system:dev-protocol`, que
-lleva el protocolo común: arranque, rama desde la base fijada, zonas, gate y
-`never_run` leídos de `.ceo/config.yml`, commits, PR y respuesta. Plantilla y criterio
-de qué es global y qué es local: [`docs/agents-battery.md`](docs/agents-battery.md).
+- **Plugin `sityos-dev`**: `agents.dev: sityos-dev:dev-drupal` o
+  `sityos-dev:dev-typescript`, con el plugin habilitado en el repo (ver
+  [Plugin `sityos-dev`](#plugin-sityos-dev)).
+- **Local**: un fichero `.claude/agents/<nombre>.md` del repo (`agents.dev:
+  <nombre>`), para stacks que `sityos-dev` no cubre o repos con entorno o
+  paradas propias.
+
+Desde 0.5.0 el agente de desarrollo, venga de donde venga, solo describe su stack
+(entorno, normas, condiciones de parada extra) y precarga `skills:
+ceo-system:dev-protocol`, que lleva el protocolo común: arranque, rama desde la base
+fijada, zonas, gate y `never_run` leídos de `.ceo/config.yml`, commits, PR y
+respuesta. Plantilla y criterio para elegir entre `sityos-dev` y un agente local:
+[`docs/agents-battery.md`](docs/agents-battery.md).
 
 `/ceo-system:review [PR ...]` lanza `agents.reviewer` (p. ej. `ceo-system:review-code`)
 sobre los PRs abiertos cuyo issue está en In Review, como máximo 3 por ejecución y
@@ -681,3 +710,69 @@ componente y pruebas del dueño: [`docs/compat/codex.md`](docs/compat/codex.md).
 Espejo de los agentes de un repo para Codex: `.codex/agents/*.toml` se genera desde
 `.claude/agents/*.md` con `tools/sync-codex-agents.sh <repo>` (`--check` falla si hay
 desfase). No se edita a mano.
+
+## Plugin sityos-dev
+
+Plugin opcional del mismo marketplace con agentes de desarrollo por stack, listos
+para `agents.dev` de un repo consumidor. Solo trae agentes: sin comandos, hooks ni
+skills propias.
+
+```
+plugins/sityos-dev/
+├── .claude-plugin/plugin.json
+└── agents/
+    ├── dev-drupal.md                  → sityos-dev:dev-drupal     (Drupal 11 / PHP)
+    └── dev-typescript.md              → sityos-dev:dev-typescript (TypeScript / Node.js)
+```
+
+Cada agente precarga `ceo-system:dev-protocol`, `ceo-system:linear-conventions` y
+`ceo-system:pr-contract`, y añade solo el entorno, las normas y las paradas de su
+stack. Por eso **necesita `ceo-system` habilitado en el mismo repo**: sin él no carga
+el protocolo y se para. El guardarraíl sigue siendo el hook de `ceo-system`.
+
+### Habilitarlo en un repo
+
+1. Parte del `.claude/settings.json` de [Repo consumidor](#repo-consumidor) (con
+   `ref` fijado, ver [Versiones](#versiones)) y añade `sityos-dev` a
+   `enabledPlugins`, junto a `ceo-system`:
+
+   ```json
+   "enabledPlugins": {
+     "ceo-system@sityos-agents": true,
+     "sityos-dev@sityos-agents": true
+   }
+   ```
+
+   El `ref` es único para los dos plugins: elige un tag que contenga `sityos-dev` y
+   un `ceo-system` cuyo dispatch acepte agentes de otro plugin (0.7.14 o
+   posterior).
+
+2. Una vez por clon, descárgalo en ámbito de proyecto, igual que `ceo-system`:
+
+   ```bash
+   claude plugin install sityos-dev@sityos-agents --scope project
+   ```
+
+3. Apunta `agents.dev` del `.ceo/config.yml` del repo al agente de su stack:
+
+   ```yaml
+   agents:
+     dev: sityos-dev:dev-drupal      # o sityos-dev:dev-typescript
+   ```
+
+4. Abre una sesión nueva de Claude Code. La sesión en la que se habilitó o
+   instaló el plugin no ve sus agentes, y `/ceo-system:dispatch` descarta los
+   issues con `plugin sityos-dev no habilitado o requiere reiniciar la sesión`.
+
+`/ceo-system:doctor` comprueba el resultado: resuelve `sityos-dev:<agente>` (desde
+la caché de plugins da `WARN … no comprobable`, nunca `OK`) y avisa si
+`.claude/settings.json` no contiene `"sityos-dev@sityos-agents"`. Si el repo tenía un
+`.claude/agents/dev-*.md` local para el mismo stack, bórralo en el mismo PR para no
+mantener dos versiones. Cuándo usar el agente del plugin y cuándo uno local:
+[`docs/agents-battery.md`](docs/agents-battery.md).
+
+Para probarlo sin instalar, desde la raíz de este checkout:
+
+```bash
+claude --plugin-dir ./plugins/ceo-system --plugin-dir ./plugins/sityos-dev
+```
