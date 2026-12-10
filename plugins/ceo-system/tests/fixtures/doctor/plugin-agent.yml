@@ -1,0 +1,45 @@
+# Fixture: valid config whose dev agent comes from the sityos-dev plugin. Fictitious values.
+project: demo-repo
+archetype: local-tool
+
+linear:
+  team: DEV
+  project: Demo Project
+  states:
+    backlog: Backlog
+    proposed: Proposed
+    ready: Ready
+    in_progress: In Progress
+    in_review: In Review
+    human: Human review
+    blocked: Blocked
+    live: Pending live
+    done: Done
+
+autonomy:
+  ceiling: L2
+  default: L0
+
+limits:
+  max_new_issues_per_run: 3
+  max_open_prs: 2
+  max_awaiting_human: 3
+  max_pr_diff_lines: 400
+
+branches:
+  base: develop
+  protected: [master]
+
+gate:
+  commands:
+    - bash -n tools/x.sh
+    - bash tests/x.test.sh
+
+zones:
+  human_only:
+    - ".github/**"
+    - ".ceo/**"
+
+agents:
+  dev: sityos-dev:dev-drupal
+  reviewer: ceo-system:review-code

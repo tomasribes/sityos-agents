@@ -51,13 +51,19 @@ claude plugin validate --strict ./plugins/ceo-system
 5. Manifiesto del marketplace.
 6. Manifiesto y componentes del plugin.
 
-`ci.yml` repite los seis (con `tools/check-release-version.sh` y su test
-también en `bash -n`) y añade, tras el paso 4, el gate de versión del plugin, y
-al final shellcheck:
+`ci.yml` repite los seis (con más ficheros en `bash -n`) y añade, tras el
+paso 2, las pruebas del doctor y la prueba del instalador en un perfil temporal
+(`HOME` y `PATH` aislados, con un `claude` falso); tras el paso 4, el gate de
+versión del plugin; tras el paso 6, la validación de `sityos-dev`, y al final
+shellcheck:
 
 ```bash
+bash -n install-sityos-agents.sh plugins/ceo-system/hooks/deny-dangerous.sh plugins/ceo-system/tests/deny-dangerous.test.sh tools/sync-codex-agents.sh tools/tests/sync-codex-agents.test.sh tools/check-release-version.sh tools/tests/check-release-version.test.sh tools/tests/install-sityos-agents.test.sh plugins/ceo-system/scripts/ceo-doctor.sh plugins/ceo-system/tests/ceo-doctor.test.sh plugins/ceo-system/evals/run.sh plugins/ceo-system/evals/bin/gh plugins/ceo-system/evals/scaffold/*.sh plugins/ceo-system/evals/*/scaffold.sh
+bash plugins/ceo-system/tests/ceo-doctor.test.sh
+bash tools/tests/install-sityos-agents.test.sh
 bash tools/tests/check-release-version.test.sh
 bash tools/check-release-version.sh
+claude plugin validate --strict ./plugins/sityos-dev
 shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh plugins/ceo-system/scripts/*.sh tools/*.sh tools/tests/*.sh plugins/ceo-system/evals/run.sh plugins/ceo-system/evals/bin/gh plugins/ceo-system/evals/scaffold/*.sh plugins/ceo-system/evals/*/scaffold.sh
 ```
 

@@ -307,7 +307,8 @@ Para comprobar `.ceo/config.yml` sin tocar nada, `bash
 plugins/ceo-system/scripts/ceo-doctor.sh <repo>` valida el esquema mínimo
 (claves obligatorias, los nueve estados, autonomía, límites, `gate.commands`,
 `zones.human_only`), resuelve cada `agents.<rol>` a su fichero
-(`ceo-system:<x>` en el plugin, el resto en `<repo>/.claude/agents/`; un rol
+(`ceo-system:<x>` en el plugin, `<plugin>:<x>` de otro plugin del marketplace en
+el directorio hermano `<plugin>/agents/<x>.md`, el resto en `<repo>/.claude/agents/`; un rol
 sin label `role` conocido es `WARN`, y `architect` es conocido y opcional:
 `agents.architect: ceo-system:architect` da `OK` y su ausencia no avisa) y avisa si
 falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. También
@@ -317,7 +318,11 @@ prefijo es `WARN`), avisa si el agente dev declara `tools:` sin alguna de las cu
 herramientas de Linear (`get_issue`, `list_comments`, `save_comment`,
 `save_issue`) y, si un agente local tiene espejo en `.codex/agents/<nombre>.toml`,
 avisa de las claves que el espejo descarta (`tools`, `skills`, `model`,
-`maxTurns`). Si la config tiene bloque `live`, informa de `live.mode` (`OK` con
+`maxTurns`). Un agente de otro plugin (p. ej. `agents.dev: sityos-dev:dev-drupal`)
+pasa las mismas comprobaciones que uno local salvo el espejo Codex; si el script no
+encuentra su fichero (desde la caché de plugins el hermano vive en un directorio con
+versión) es `WARN … no comprobable desde <plugin_dir>`, nunca `OK`, y avisa si
+`<repo>/.claude/settings.json` no contiene `"<plugin>@sityos-agents"`. Si la config tiene bloque `live`, informa de `live.mode` (`OK` con
 `live-http`, `ci-only` o `manual`; `WARN` si falta, porque el verificador usa
 `live-http`; `ERROR` con otro valor) y da `ERROR` por cada clave que ese modo
 necesita y falta: `url`, `deploy_branch` y `deploy_workflow` en `live-http`,
