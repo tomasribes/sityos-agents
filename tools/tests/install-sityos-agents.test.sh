@@ -272,6 +272,31 @@ expect "skills --backup exits 0" '[ "$rc" -eq 0 ]'
 expect "skills --backup links the skill" '[ "$(readlink "$skill_dst")" = "${dir%/}" ]'
 expect "skills --backup keeps the real directory as a backup" '[ "$(cat "$skill_dst".backup.*/SKILL.md)" = "mine" ]'
 
+# ── --backup: a taken backup name gets a numeric suffix ────────────────
+# Occupies <dst>.backup.<STAMP> for this second and the next 30, so the run
+# below always finds its first choice taken.
+claude_md="$home/.claude/CLAUDE.md"
+ln -sfn "$other" "$claude_md"
+python3 - "$claude_md" <<'PY'
+import os, sys, time
+for offset in range(31):
+    stamp = time.strftime("%Y%m%d%H%M%S", time.localtime(time.time() + offset))
+    path = f"{sys.argv[1]}.backup.{stamp}"
+    if not os.path.lexists(path):  # an earlier run's backup is already taken
+        with open(path, "w") as f:
+            f.write("taken\n")
+PY
+taken_before="$(grep -lx taken "$claude_md".backup.* | wc -l | tr -d ' ')"
+rc=0
+install_in_tmp profile --link-claude-md --backup || rc=$?
+expect "--backup with a taken backup name exits 0" '[ "$rc" -eq 0 ]'
+expect "--backup with a taken backup name links CLAUDE.md" '[ "$(readlink "$claude_md")" = "$REPO/global/CLAUDE.md" ]'
+expect "--backup with a taken backup name uses a numeric suffix" \
+  'suffixed=("$claude_md".backup.*.1) && [ "$(readlink "${suffixed[0]}")" = "$other" ]'
+expect "--backup with a taken backup name leaves existing backups intact" \
+  '[ "$(grep -lx taken "$claude_md".backup.* | wc -l | tr -d " ")" = "$taken_before" ]'
+expect "--backup with a taken backup name reports no collision" '! grep -qF "collision" "$tmp/err"'
+
 # ── project ────────────────────────────────────────────────────────────
 rm -f "$log"
 not_a_dir="$tmp/not-a-dir"
@@ -308,6 +333,30 @@ rc=0
 install_in_tmp project "$project" || rc=$?
 expect "second project run exits 0" '[ "$rc" -eq 0 ]'
 expect "second project run plans only skips" '! writes_planned && grep -qE "^   skip " "$tmp/out"'
+
+# ── project: a broken symlink is a collision, never written through ────
+broken_project="$tmp/broken-project"
+nowhere="$tmp/nowhere/CLAUDE.md"
+first_cmd="$(basename "$(find "$REPO/project-override/.claude/commands" -maxdepth 1 -name '*.md' | sort | head -n 1)")"
+# The link targets sit in an existing directory, so writing through them would succeed.
+mkdir -p "$broken_project/.claude/commands" "$tmp/nowhere"
+ln -s "$nowhere" "$broken_project/CLAUDE.md"
+ln -s "$tmp/nowhere/cmd.md" "$broken_project/.claude/commands/$first_cmd"
+rc=0
+install_in_tmp project "$broken_project" --dry-run || rc=$?
+expect "project --dry-run with a broken symlink exits 1" '[ "$rc" -eq 1 ]'
+expect "project --dry-run plans the broken symlinks as collisions" \
+  'grep -qE "^   collision +$broken_project/CLAUDE.md" "$tmp/out" && grep -qE "^   collision +$broken_project/.claude/commands/$first_cmd" "$tmp/out"'
+rc=0
+install_in_tmp project "$broken_project" || rc=$?
+expect "project with a broken symlink exits 1" '[ "$rc" -eq 1 ]'
+expect "project lists the broken symlinks" \
+  'grep -qF "   $broken_project/CLAUDE.md" "$tmp/err" && grep -qF "   $broken_project/.claude/commands/$first_cmd" "$tmp/err"'
+expect "project collision message does not offer --backup" '! grep -qF -- "--backup" "$tmp/err"'
+expect "project never writes through a broken symlink" '[ -z "$(ls -A "$tmp/nowhere")" ]'
+expect "project with a broken symlink copies nothing" \
+  '[ "$(find "$broken_project" -type f | wc -l | tr -d " ")" -eq 0 ]'
+expect "project with a broken symlink makes no claude call" '[ ! -e "$log" ]'
 
 # Root can write anywhere, so this case only runs as a regular user.
 if [ "$(id -u)" -ne 0 ]; then

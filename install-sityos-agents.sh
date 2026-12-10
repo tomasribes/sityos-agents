@@ -70,28 +70,43 @@ finish_preflight() {
 plan_action=() plan_dst=() plan_src=() plan_note=() collisions=0
 plan_add() { plan_action+=("$1"); plan_dst+=("$2"); plan_src+=("$3"); plan_note+=("$4"); }
 
+# Prints the first free backup path for $1: <dst>.backup.<STAMP>, then .1, .2...
+free_backup_path() {
+  local bak="$1.backup.$STAMP" n=0
+  while [[ -e "$bak" || -L "$bak" ]]; do
+    n=$((n + 1))
+    bak="$1.backup.$STAMP.$n"
+  done
+  printf '%s\n' "$bak"
+}
+
 # Plans the symlink $2 -> $1. Same source: skip. A symlink to another source
 # or a real file or directory: collision, or backup + link with --backup.
 plan_link() {
-  local src="$1" dst="$2" bak="$2.backup.$STAMP"
+  local src="$1" dst="$2" bak
   if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
     plan_add skip "$dst" "$src" "-> $src"
     return 0
   fi
   if [[ -e "$dst" || -L "$dst" ]]; then
-    if ! $backup || [[ -e "$bak" || -L "$bak" ]]; then
+    if ! $backup; then
       plan_add collision "$dst" "$src" "-> $src"
       collisions=$((collisions + 1))
       return 0
     fi
+    bak="$(free_backup_path "$dst")"
     plan_add backup "$dst" "$bak" "-> $bak"
   fi
   plan_add link "$dst" "$src" "-> $src"
 }
 
-# Plans a template copy; an existing destination is kept.
+# Plans a template copy; an existing destination is kept. A broken symlink is
+# a collision: copying onto it would write through the link.
 plan_copy() {
-  if [[ -e "$2" || -L "$2" ]]; then
+  if [[ -L "$2" && ! -e "$2" ]]; then
+    plan_add collision "$2" "$1" "(broken symlink)"
+    collisions=$((collisions + 1))
+  elif [[ -e "$2" ]]; then
     plan_add skip "$2" "$1" "(exists, not overwritten)"
   else
     plan_add copy "$2" "$1" "<- $1"
@@ -109,7 +124,12 @@ run_plan() {
   [[ "$command_name" != skills ]] || printf '   %-10s %s\n' \
     mcp "finanzas-personales (fuera del plan)" mcp "digitalocean-mcp (fuera del plan)"
   if [[ $collisions -gt 0 ]]; then
-    echo "❌ $collisions collision(s), nothing written. Move them away or rerun with --backup:" >&2
+    # --backup is only offered where it exists; with it, plan_link never collides.
+    if [[ "$command_name" == project ]]; then
+      echo "❌ $collisions collision(s), nothing written. Move them away:" >&2
+    else
+      echo "❌ $collisions collision(s), nothing written. Move them away or rerun with --backup:" >&2
+    fi
     for ((i = 0; i < ${#plan_action[@]}; i++)); do
       [[ "${plan_action[$i]}" != collision ]] || echo "   ${plan_dst[$i]}" >&2
     done
@@ -283,7 +303,7 @@ install_project() {
   echo ""
   echo "📁 Installing project override in $project_path..."
   [[ -d "$project_path" ]] || { echo "   ❌ directory not found: $project_path" >&2; exit 1; }
-  if [[ -e "$project_path/CLAUDE.md" ]]; then
+  if [[ -e "$project_path/CLAUDE.md" || -L "$project_path/CLAUDE.md" ]]; then
     echo "   ⚠️  $project_path/CLAUDE.md exists, not overwritten"
   else
     cp "$SCRIPT_DIR/project-override/CLAUDE.md" "$project_path/CLAUDE.md"
