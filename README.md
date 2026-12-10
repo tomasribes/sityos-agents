@@ -389,8 +389,14 @@ asigna al label `role` de cada issue (`agents.dev`, `agents.docs`…), con
 `isolation: worktree`, hasta llenar los huecos libres:
 `min(max_open_prs − PRs abiertos, max_awaiting_human − issues en revisión)`.
 Descarta los issues con label `flag`, con `blockedBy` abiertos, con rama o PR
-ya existente, con rol `pm`/`tester`/`reviewer` o sin fichero de agente en
-`.claude/agents/`. Un issue con el label `needs-architecture` se lanza con
+ya existente, con rol `pm`/`tester`/`reviewer` o cuyo agente no está
+disponible. El agente puede ser un fichero `.claude/agents/<nombre>.md` del
+repo (si es nuevo, se descarta con `requiere reiniciar la sesión`), un agente
+`ceo-system:<nombre>` (si no está disponible en la sesión, se descarta con
+`agente ceo-system:<nombre> no disponible en la versión instalada del plugin`)
+o un agente `<plugin>:<nombre>` de otro plugin habilitado
+(si no está disponible en la sesión, se descarta con `plugin <plugin> no
+habilitado o requiere reiniciar la sesión`). Un issue con el label `needs-architecture` se lanza con
 `agents.architect`, sea cual sea su `role`, y con la línea `Modo: issue` al
 final del prompt; si la config no tiene `agents.architect`, se descarta con
 `needs-architecture sin agents.architect`, y si pierde el label antes de
