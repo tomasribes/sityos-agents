@@ -1202,3 +1202,29 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna. Ambas ramas contienen la base fijada. Fuera de alcance reportado: `.claude/settings.json` fija `ref: ceo-system-v0.7.1` pero habilita `sityos-dev` (falta tag 0.7.14); README aún no documenta `--dry-run`/`--backup` (KR1.4-8).
 - Métricas: estado=ok · inicio=2026-12-10T12:23:27Z · fin=2026-12-10T12:31:22Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-10T13:05:39Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261210T130841Z · ceo-system 0.7.14 · tomasribes/sityos-agents
+- Done: DEV-145 (PR #112, merge 1d856b6c7e27fe120ad96514f939db15aa4b6e1e) y DEV-146 (PR #111, merge 53190201ccfd1b6c957b70e898f2a63a6652d15b). Los dos PR están fusionados en develop. Las comparaciones contra master dan `ahead`, así que ambos commits están en master. El run 48551315776 de ci.yml en master (success, 2026-12-10T12:59:13Z, headSha 22113ef477f4be0a98ae5fb391c61a9d453a2423) los contiene, también con estado `ahead`. Los dos issues tienen `No aplica: marketplace local`, así que basta el artefacto activo. Comentarios `result=PASS` publicados y estado Done confirmado al releerlos.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno. No hay `rollback_workflow` en la config (el workflow `rollback.yml` no existe).
+- Lecciones: `live.mode` no está en `.ceo/config.yml`, así que se aplicó `live-http` por defecto, aunque este repo no tiene web pública. `live.url` apunta a un repo privado. Conviene añadir `mode: ci-only` al bloque `live`. Es una zona human_only, así que lo decide el dueño. Esto no cambió el resultado.
+### 2026-12-10T13:08Z · sityos-agents
+- Ejecución: ceo-run-20261210T130841Z · ceo-system 0.7.14 · tomasribes/sityos-agents
+- Creados:
+  - DEV-147 (KR1.4, elemento 5, High, L0, low, blocked by DEV-145). `write_json_atomic` como función Python embebida: `realpath`, temporal en el mismo directorio, `fsync`, conserva el modo y termina con `os.replace`. Sin temporales huérfanos. Pruebas: `settings.json` como symlink, y modo 600 con otras claves. Zona human_only.
+  - DEV-148 (KR1.4, elemento 6, Medium, L0, low, blocked by DEV-147). `run_plan` aplica `copy` y desaparecen `install_project` y su `cp -n ... || true`. El preflight comprueba que se puede escribir en `.claude` y `.claude/commands`. Pruebas: `commands` en modo 555, y un comando que ya existe y se queda intacto. Zona human_only.
+- Descartados y motivo:
+  - KR1.4, elemento 7: aparcado por el dueño hasta la máquina nueva (comentario en DEV-135).
+  - KR1.4, elemento 8: está blocked by el 7.
+  - KR2.11: no le quedan elementos de la Partición por crear.
+- Preguntas abiertas:
+  1. Partir KR1.4-8 para que la documentación salga este periodo: (a) partir, recomendada; (b) esperar; (c) pasar el KR al siguiente periodo.
+  2. Repos piloto de KR2.11.
+- Lecciones:
+  1. Cuando el dueño aparca un elemento de la Partición, todos los que dependen de él quedan aparcados también. Hay que avisar del riesgo de plazo del KR y proponer partir el elemento dependiente, no esperar en silencio.
+  2. DEV-145 se pasó a 461 líneas (tope 400) tras una ronda de revisión. Los issues que tocan el instalador citan el precedente y piden PR en draft si se acercan al límite.
+  3. Un elemento posterior puede encontrar código transitorio que dejó el anterior (`install_project` y el comentario "copy is applied by install_project"). Antes de escribir los criterios hay que leer el script en `develop`, para nombrar exactamente qué desaparece.
+  4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
+- Métricas: estado=ok · inicio=2026-12-10T13:05:39Z · fin=2026-12-10T13:08:47Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
