@@ -1109,3 +1109,34 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: shellcheck sigue sin estar instalado en local: los dos PR solo lo comprueban en CI. En DEV-142, una automatización de Git de Linear devolvió el issue a In Progress unos 2 s después de moverlo a In Review, al enlazar el PR; el agente lo volvió a mover. Los dos PR tocan zonas human_only (DEV-142: .github/workflows/ci.yml; DEV-141: el bump de versión en plugin.json y marketplace.json) y lo indican en Riesgos.
 - Métricas: estado=ok · inicio=2026-12-10T10:44:36Z · fin=2026-12-10T10:48:28Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-10T11:21:07Z · Sityos Agents · live-verify
+- Ejecución: ceo-run-20261210T112540Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Done: DEV-137 (PR #102, merge 3cee35a), DEV-140 (PR #103, merge 4a89916), DEV-142 (PR #104, merge d12b9af), DEV-141 (PR #105, merge b7f31b2). Los cuatro PR están MERGED en `develop`.
+- Deploy: cada merge commit está en `master` (compare = ahead). El artefacto activo es el run 48534013227 de `ci.yml` en `master` (success, 2026-12-10T11:18:12Z, headSha 1386d75530aed1396cb5040ddab1657ea5e50d23), y contiene los cuatro merge commits.
+- Rollback: no hay `rollback_workflow` configurado y `rollback.yml` no existe, así que no hay rollback activo.
+- Checks: los cuatro issues dicen `No aplica: marketplace local` en `## Verificación en producción`. Con el artefacto activo confirmado basta, y no hice ninguna petición a `live.url`. Dejé un comentario `result=PASS` en cada issue y los moví a Done. Linear devolvió `status: Done` en los cuatro.
+- Blocked y motivo: ninguno.
+- Pendientes: ninguno.
+- Lecciones: `.ceo/config.yml` no tiene la clave `live.mode`, así que apliqué el valor por defecto `live-http`. El repo es una herramienta local sin web pública y `live.url` apunta a un repo privado de GitHub que no se puede consultar con curl. Convendría poner `mode: ci-only` en `.ceo/config.yml` (zona del dueño). El resultado de hoy no cambia: los checks eran `No aplica`.
+
+### 2026-12-10T11:25Z · sityos-agents
+- Ejecución: ceo-run-20261210T112540Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Creados:
+  - DEV-143 (KR1.4, elemento 3, High, L0, medium, blocked by DEV-137, que ya está en Done). Subcomandos `profile`, `skills` y `project <ruta>`. Sin argumentos, o con las opciones antiguas sin subcomando, imprime el uso y sale con 2 sin efectos. `register_mcp` se queda en `skills` hasta el elemento 8. Zona human_only.
+  - DEV-144 (KR2.11, elemento 5, Medium, L0, blocked by DEV-141). El paso 3 de dispatch acepta `<plugin>:<nombre>` si el tipo de agente está disponible en la sesión. Si no lo está, el motivo de descarte es `plugin <plugin> no habilitado o requiere reiniciar la sesión`. Cambia el README (*Ciclo de trabajo*) y sube la versión a 0.7.14.
+  - TOM-48 (KR2.11, elemento 7, Backlog, blocked by DEV-138). `claude plugin validate --strict ./plugins/sityos-dev` en `gate.commands`. La descripción sugiere aprovechar para el elemento 9 de KR1.4, `live.mode: ci-only` y `shellcheck`.
+- Descartados y motivo:
+  - KR1.4, elementos 4 a 9: tope de 3 y cadena detrás de DEV-143. El 9 va al siguiente lote.
+  - KR2.11, elemento 6: depende del 5, que aún no existe como issue hecho.
+- Preguntas abiertas:
+  1. Versiones `npx` y repos de los MCP de KR1.4 (bloquea el elemento 7).
+  2. Repos piloto de KR2.11.
+  3. Si `global/CLAUDE.md` entra en el elemento 8.
+- Lecciones:
+  1. Un elemento de la Partición que rompe la interfaz pública (el instalador sin argumentos deja de instalar) deja la documentación desfasada hasta un elemento posterior. El issue lo declara en Agent notes y el status update avisa al dueño del comando nuevo.
+  2. Cuando el diseño no dice dónde queda una pieza transitoria (el registro MCP entre los elementos 3 y 8), el CEO decide el sitio en el criterio con su motivo, para que el dev no lo elija.
+  3. Si un elemento de la Partición (TOM) depende de una respuesta del dueño que ya llegó, se puede crear sin pregunta. Juntar en la descripción las otras tareas pendientes del mismo fichero `.ceo/config.yml` le ahorra al dueño una segunda edición.
+  4. En esta ejecución tampoco tuve Glob ni Grep (ToolSearch no los encuentra). Comprobé con Read que los ficheros existen.
+- Métricas: estado=ok · inicio=2026-12-10T11:21:07Z · fin=2026-12-10T11:25:46Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
