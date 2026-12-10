@@ -1151,3 +1151,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
 - Lecciones: Ninguna. Las dos ramas contienen la base fijada. DEV-143 toca una zona human_only (`install-sityos-agents.sh`) y DEV-144 sube la versión en `plugin.json` y `marketplace.json`; los dos lo declaran en Riesgos. DEV-143 deja `README.md`, `AGENTS.md` y la cabecera de `global/CLAUDE.md` citando `--link-claude-md` y `--project` hasta el elemento 8 de KR1.4. Shellcheck sigue sin estar instalado en local.
 - Métricas: estado=ok · inicio=2026-12-10T11:36:56Z · fin=2026-12-10T11:40:23Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-10T12:02:13Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261210T120232Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Huecos: 0 (PRs abiertos 2/2 · en revisión 1/3) · base develop@b3590c6
+- Lanzados: ninguno
+- Descartados y motivo: DEV-144 · sin hueco (además está en In Progress, no en Ready, con el PR #108 abierto)
+- Lecciones: Ninguna
+- Métricas: estado=ok · inicio=2026-12-10T12:02:13Z · fin=2026-12-10T12:02:34Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
