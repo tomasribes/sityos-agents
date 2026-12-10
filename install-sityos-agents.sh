@@ -259,20 +259,51 @@ merge_settings() {
   echo "✍️  Disabling commit attribution in ~/.claude/settings.json..."
   mkdir -p "$CLAUDE_DIR"
   python3 - "$CLAUDE_DIR/settings.json" <<'PY'
-import json, os, sys
+import json, os, stat, sys, tempfile
+
+def write_json_atomic(path, data):
+    """Replace the file behind path in one step, keeping its mode and symlinks."""
+    real = os.path.realpath(path)
+    if os.path.exists(real):
+        mode = stat.S_IMODE(os.stat(real).st_mode)
+    else:
+        umask = os.umask(0)
+        os.umask(umask)
+        mode = 0o666 & ~umask
+    tmp = tempfile.NamedTemporaryFile(
+        "w", dir=os.path.dirname(real), prefix=f".{os.path.basename(real)}.",
+        suffix=".tmp", delete=False)
+    try:
+        with tmp:
+            json.dump(data, tmp, indent=2)
+            tmp.write("\n")
+            tmp.flush()
+            os.fsync(tmp.fileno())
+        os.chmod(tmp.name, mode)
+        os.replace(tmp.name, real)
+    except BaseException:
+        os.unlink(tmp.name)
+        raise
+
 path = sys.argv[1]
 data = {}
-if os.path.exists(path):
-    with open(path) as f:
-        data = json.load(f)
+try:
+    if os.path.lexists(path):
+        with open(path) as f:
+            data = json.load(f)
+except (OSError, ValueError) as e:
+    sys.exit(f"   ❌ cannot read {path} ({type(e).__name__}); left untouched")
+if not isinstance(data, dict) or not isinstance(data.get("attribution", {}), dict):
+    sys.exit(f"   ❌ unexpected structure in {path}; left untouched")
 attribution = data.setdefault("attribution", {})
 if attribution.get("commit") == "":
     print("   ↪︎ attribution.commit already empty")
 else:
     attribution["commit"] = ""
-    with open(path, "w") as f:
-        json.dump(data, f, indent=2)
-        f.write("\n")
+    try:
+        write_json_atomic(path, data)
+    except OSError as e:
+        sys.exit(f"   ❌ cannot write {path} ({type(e).__name__}); left untouched")
     print("   ✅ attribution.commit = \"\"")
 PY
 }
