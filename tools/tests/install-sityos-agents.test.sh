@@ -87,6 +87,7 @@ usage_case "legacy --link-claude-md"    --link-claude-md
 usage_case "profile with unknown option" profile --bogus
 usage_case "skills with an argument"    skills --link-claude-md
 usage_case "project without a path"     project
+usage_case "project with an empty path" project ""
 expect "legacy --project leaves the project empty" '[ -z "$(ls -A "$old_project")" ]'
 
 # ── profile ────────────────────────────────────────────────────────────
