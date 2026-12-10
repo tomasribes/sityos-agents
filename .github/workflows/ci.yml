@@ -63,5 +63,8 @@ jobs:
       - name: Validate plugin
         run: claude plugin validate --strict ./plugins/ceo-system
 
+      - name: Validate sityos-dev
+        run: claude plugin validate --strict ./plugins/sityos-dev
+
       - name: Shellcheck (errors only)
         run: shellcheck -S error install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh plugins/ceo-system/scripts/*.sh tools/*.sh tools/tests/*.sh plugins/ceo-system/evals/run.sh plugins/ceo-system/evals/bin/gh plugins/ceo-system/evals/scaffold/*.sh plugins/ceo-system/evals/*/scaffold.sh
