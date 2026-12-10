@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # install-sityos-agents.sh
-# Links SITYOS skills into Claude Code user scope and registers shared MCP servers.
+# Installs SITYOS personal preferences, shared skills and project overrides.
 # This repo is the source of truth: everything is symlinked, so edits here apply immediately.
 #
 # Usage:
-#   bash install-sityos-agents.sh                    # skills + MCP
-#   bash install-sityos-agents.sh --project <path>   # also install project override
-#   bash install-sityos-agents.sh --link-claude-md   # also symlink global/CLAUDE.md -> ~/.claude/CLAUDE.md
+#   bash install-sityos-agents.sh profile [--link-claude-md]   # attribution.commit off (+ global CLAUDE.md and rules)
+#   bash install-sityos-agents.sh skills                       # sityos-* skills + user-scope MCP
+#   bash install-sityos-agents.sh project <path>               # project override template
 
 set -euo pipefail
 
@@ -15,15 +15,25 @@ CLAUDE_DIR="$HOME/.claude"
 SKILLS_DIR="$CLAUDE_DIR/skills"
 AI_PROJECTS="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-PROJECT_PATH=""
-LINK_CLAUDE_MD=false
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --project) PROJECT_PATH="${2:?--project requires a path}"; shift 2 ;;
-    --link-claude-md) LINK_CLAUDE_MD=true; shift ;;
-    *) echo "Unknown option: $1" >&2; exit 1 ;;
-  esac
-done
+usage() {
+  cat >&2 <<'EOF'
+Usage: install-sityos-agents.sh <profile|skills|project> [options]
+
+  profile [--link-claude-md]  set attribution.commit = "" in ~/.claude/settings.json;
+                              with --link-claude-md, also symlink global/CLAUDE.md and global/rules/*.md
+  skills                      symlink agents/sityos-* into ~/.claude/skills and register user-scope MCP servers
+  project <path>              copy the project-override/ template into <path>
+EOF
+}
+
+# Prints an optional error and the usage, then exits 2 without side effects.
+usage_error() {
+  if [[ -n "${1:-}" ]]; then
+    echo "$1" >&2
+  fi
+  usage
+  exit 2
+}
 
 # Symlink $1 -> $2, backing up anything real that is already at $2.
 link() {
@@ -36,24 +46,23 @@ link() {
   echo "   ✅ $dst -> $src"
 }
 
-echo "🔷 SITYOS Agent Setup"
+# ── skills: shared capabilities (user scope) ──────────────────────────
+install_skills() {
+  echo ""
+  echo "🤖 Linking skills..."
+  mkdir -p "$SKILLS_DIR"
+  for skill_dir in "$SCRIPT_DIR"/agents/*/; do
+    [[ -f "$skill_dir/SKILL.md" ]] || continue
+    name="$(basename "$skill_dir")"
+    link "${skill_dir%/}" "$SKILLS_DIR/$name"
+  done
 
-# ── 1. Skills → ~/.claude/skills (user scope, shared by all projects) ──
-echo ""
-echo "🤖 Linking skills..."
-mkdir -p "$SKILLS_DIR"
-for skill_dir in "$SCRIPT_DIR"/agents/*/; do
-  [[ -f "$skill_dir/SKILL.md" ]] || continue
-  name="$(basename "$skill_dir")"
-  link "${skill_dir%/}" "$SKILLS_DIR/$name"
-done
-
-# ── 2. MCP servers (user scope) ───────────────────────────────────────
-echo ""
-echo "🔌 Registering user-scope MCP servers..."
-if ! command -v claude >/dev/null 2>&1; then
-  echo "   ⚠️  claude CLI not found, skipping MCP"
-else
+  echo ""
+  echo "🔌 Registering user-scope MCP servers..."
+  if ! command -v claude >/dev/null 2>&1; then
+    echo "   ⚠️  claude CLI not found, skipping MCP"
+    return 0
+  fi
   register_mcp() {
     local name="$1" json="$2"
     if claude mcp get "$name" >/dev/null 2>&1; then
@@ -69,15 +78,19 @@ else
   # Token is inherited from the shell: export DIGITALOCEAN_API_TOKEN in ~/.zshenv.
   register_mcp digitalocean-mcp \
     '{"type":"stdio","command":"npx","args":["@digitalocean/mcp","--services","apps,databases"]}'
-fi
+}
 
-# ── 3. Commit attribution off (user settings) ─────────────────────────
-# Without this, Claude Code tells every session and subagent to append a
-# Co-Authored-By trailer, against the global rule in CLAUDE.md. A project can
-# still opt in with attribution.commit in its own .claude/settings.json.
-echo ""
-echo "✍️  Disabling commit attribution in ~/.claude/settings.json..."
-python3 - "$CLAUDE_DIR/settings.json" <<'PY'
+# ── profile: personal preferences ─────────────────────────────────────
+install_profile() {
+  local link_claude_md="$1"
+
+  # Without this, Claude Code tells every session and subagent to append a
+  # Co-Authored-By trailer, against the global rule in CLAUDE.md. A project can
+  # still opt in with attribution.commit in its own .claude/settings.json.
+  echo ""
+  echo "✍️  Disabling commit attribution in ~/.claude/settings.json..."
+  mkdir -p "$CLAUDE_DIR"
+  python3 - "$CLAUDE_DIR/settings.json" <<'PY'
 import json, os, sys
 path = sys.argv[1]
 data = {}
@@ -95,8 +108,7 @@ else:
     print("   ✅ attribution.commit = \"\"")
 PY
 
-# ── 4. Global CLAUDE.md (opt-in) ──────────────────────────────────────
-if $LINK_CLAUDE_MD; then
+  $link_claude_md || return 0
   echo ""
   echo "📄 Linking global CLAUDE.md..."
   link "$SCRIPT_DIR/global/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
@@ -107,22 +119,57 @@ if $LINK_CLAUDE_MD; then
     [[ -f "$rule" ]] || continue
     link "$rule" "$CLAUDE_DIR/rules/$(basename "$rule")"
   done
-fi
+}
 
-# ── 5. Project override (opt-in) ──────────────────────────────────────
-if [[ -n "$PROJECT_PATH" ]]; then
+# ── project: project override template ────────────────────────────────
+install_project() {
+  local project_path="$1"
   echo ""
-  echo "📁 Installing project override in $PROJECT_PATH..."
-  [[ -d "$PROJECT_PATH" ]] || { echo "   ❌ directory not found" >&2; exit 1; }
-  if [[ -e "$PROJECT_PATH/CLAUDE.md" ]]; then
-    echo "   ⚠️  $PROJECT_PATH/CLAUDE.md exists, not overwritten"
+  echo "📁 Installing project override in $project_path..."
+  [[ -d "$project_path" ]] || { echo "   ❌ directory not found: $project_path" >&2; exit 1; }
+  if [[ -e "$project_path/CLAUDE.md" ]]; then
+    echo "   ⚠️  $project_path/CLAUDE.md exists, not overwritten"
   else
-    cp "$SCRIPT_DIR/project-override/CLAUDE.md" "$PROJECT_PATH/CLAUDE.md"
+    cp "$SCRIPT_DIR/project-override/CLAUDE.md" "$project_path/CLAUDE.md"
   fi
-  mkdir -p "$PROJECT_PATH/.claude/commands"
-  cp -n "$SCRIPT_DIR/project-override/.claude/commands/"*.md "$PROJECT_PATH/.claude/commands/" || true
+  mkdir -p "$project_path/.claude/commands"
+  cp -n "$SCRIPT_DIR/project-override/.claude/commands/"*.md "$project_path/.claude/commands/" || true
   echo "   ✅ done"
-fi
+}
+
+# ── Argument parsing: nothing is written before it succeeds ───────────
+[[ $# -gt 0 ]] || usage_error
+command_name="$1"
+shift
+case "$command_name" in
+  profile)
+    link_claude_md=false
+    while [[ $# -gt 0 ]]; do
+      case "$1" in
+        --link-claude-md) link_claude_md=true; shift ;;
+        *) usage_error "Unknown option for profile: $1" ;;
+      esac
+    done
+    echo "🔷 SITYOS Agent Setup · profile"
+    install_profile "$link_claude_md"
+    ;;
+  skills)
+    [[ $# -eq 0 ]] || usage_error "Unknown option for skills: $1"
+    echo "🔷 SITYOS Agent Setup · skills"
+    install_skills
+    echo ""
+    echo "✅ Done. Verify with: claude mcp list  ·  ls -la ~/.claude/skills"
+    exit 0
+    ;;
+  project)
+    [[ $# -eq 1 && -n "$1" ]] || usage_error "project requires exactly one <path>"
+    echo "🔷 SITYOS Agent Setup · project"
+    install_project "$1"
+    ;;
+  *)
+    usage_error "Unknown command: $command_name"
+    ;;
+esac
 
 echo ""
-echo "✅ Done. Verify with: claude mcp list  ·  ls -la ~/.claude/skills"
+echo "✅ Done."
