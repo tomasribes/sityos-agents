@@ -1140,3 +1140,14 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   4. En esta ejecución tampoco tuve Glob ni Grep (ToolSearch no los encuentra). Comprobé con Read que los ficheros existen.
 - Métricas: estado=ok · inicio=2026-12-10T11:21:07Z · fin=2026-12-10T11:25:46Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-10T11:36:56Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261210T114013Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@b3590c6
+- Lanzados:
+  - DEV-143 → dev-plugin · In Review · PR #109
+  - DEV-144 → dev-plugin · In Review · PR #108
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna. Las dos ramas contienen la base fijada. DEV-143 toca una zona human_only (`install-sityos-agents.sh`) y DEV-144 sube la versión en `plugin.json` y `marketplace.json`; los dos lo declaran en Riesgos. DEV-143 deja `README.md`, `AGENTS.md` y la cabecera de `global/CLAUDE.md` citando `--link-claude-md` y `--project` hasta el elemento 8 de KR1.4. Shellcheck sigue sin estar instalado en local.
+- Métricas: estado=ok · inicio=2026-12-10T11:36:56Z · fin=2026-12-10T11:40:23Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
