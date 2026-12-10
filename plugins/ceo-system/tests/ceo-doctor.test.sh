@@ -304,6 +304,35 @@ run dev-codex 0 "$repo"
 has 'WARN agents.dev el espejo Codex descarta tools, model'
 count 1 'espejo Codex'
 
+# Agents from another plugin of the marketplace (sibling of plugins/ceo-system).
+run plugin-agent 0 "$(repo_from plugin-agent)"
+has 'OK agents.dev sityos-dev:dev-drupal -> sityos-dev/agents/dev-drupal.md'
+has 'OK agents.dev precarga ceo-system:dev-protocol'
+has 'OK agents.dev skills 3'
+has 'WARN agents.dev sityos-dev@sityos-agents no está en .claude/settings.json'
+hasnt 'espejo Codex'
+hasnt '^ERROR '
+repo=$(repo_from plugin-agent-enabled "$FIX/plugin-agent.yml")
+printf '{\n  "enabledPlugins": {\n    "ceo-system@sityos-agents": true,\n    "sityos-dev@sityos-agents": true\n  }\n}\n' > "$repo/.claude/settings.json"
+run plugin-agent-enabled 0 "$repo"
+has 'OK agents.dev sityos-dev:dev-drupal -> sityos-dev/agents/dev-drupal.md'
+hasnt 'settings\.json'
+has 'doctor: 0 errores, 0 avisos'
+repo=$(repo_from plugin-agent-other "$FIX/plugin-agent.yml")
+printf '{ "enabledPlugins": { "ceo-system@sityos-agents": true } }\n' > "$repo/.claude/settings.json"
+run plugin-agent-other 0 "$repo"
+has 'WARN agents.dev sityos-dev@sityos-agents no está en .claude/settings.json'
+run plugin-agent-missing 0 "$(repo_with plugin-agent-missing <<EOF
+$(sed 's/^  dev: dev-demo$/  dev: sityos-dev:no-existe/' "$FIX/valid.yml")
+EOF
+)"
+has "WARN agents.dev sityos-dev:no-existe no comprobable desde $REPO_ROOT/plugins/ceo-system"
+count 1 '^WARN agents\.dev sityos-dev:no-existe no comprobable desde /'
+hasnt '^(OK|ERROR) agents\.dev'
+schema_case plugin-agent-bad-prefix 's/^  dev: dev-demo$/  dev: sityos\/dev:x/' 'ERROR agents.dev nombre de agente no válido: sityos/dev:x'
+hasnt 'settings\.json'
+schema_case plugin-agent-two-colons 's/^  dev: dev-demo$/  dev: a:b:c/' 'ERROR agents.dev nombre de agente no válido: a:b:c'
+
 # Read-only: the repo is byte-identical after a run.
 repo=$(repo_from readonly "$FIX/valid.yml")
 snapshot() { find "$1" -print | sort; find "$1" -type f -exec cksum {} + | sort; }

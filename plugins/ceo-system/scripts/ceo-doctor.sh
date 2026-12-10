@@ -17,6 +17,8 @@
 #
 # "ceo-system:<x>" agents resolve against the plugin that contains this script
 # (<plugin>/agents/<x>.md), so it works both from this repo and from the plugin cache.
+# "<other plugin>:<x>" agents resolve against <plugin>/../<other plugin>/agents/<x>.md
+# (WARN when not found) and need "<other plugin>@sityos-agents" in .claude/settings.json.
 set -euo pipefail
 
 usage() { echo "usage: $0 <repo>" >&2; exit 2; }
@@ -381,6 +383,23 @@ if has_key agents && ! printf '%s\n' "$parsed" | awk -F'\t' '$1 == "M" && $2 == 
   error agents "no es un mapa"
 fi
 
+# Warns once per plugin when <repo>/.claude/settings.json does not enable "<plugin>@sityos-agents".
+# grep -qF only: the file is never printed.
+settings_checked=""
+check_plugin_enabled() {
+  local role=$1 plugin=$2
+  in_list "$settings_checked" "$plugin" && return 0
+  settings_checked="$settings_checked
+$plugin"
+  if [ ! -f "$repo/.claude/settings.json" ] ||
+     ! grep -qF "\"$plugin@sityos-agents\"" "$repo/.claude/settings.json" 2>/dev/null; then
+    warn "agents.$role" "$plugin@sityos-agents no está en .claude/settings.json"
+  fi
+}
+
+# "<plugin>:<agent>" from another plugin of the marketplace resolves against the sibling
+# directory of this plugin. From the plugin cache the sibling lives in a versioned
+# directory, so it is not found there: that is a WARN, never an OK.
 dev_file=""
 if [ -n "$roles" ]; then
   while read -r role; do
@@ -392,18 +411,26 @@ if [ -n "$roles" ]; then
       dev|tester|reviewer|docs|content|research|pm|architect) ;;
       *) warn "agents.$role" "sin label role" ;;
     esac
+    other=""
     case "$v" in
       ceo-system:*) name=${v#ceo-system:}; file="$plugin_dir/agents/$name.md"; shown="ceo-system/agents/$name.md" ;;
+      *:*)
+        other=${v%%:*}; name=${v#*:}
+        valid_name "$other" || name=""
+        file="$(dirname "$plugin_dir")/$other/agents/$name.md"; shown="$other/agents/$name.md" ;;
       *) name=$v; file="$repo/.claude/agents/$name.md"; shown=".claude/agents/$name.md" ;;
     esac
     case "$name" in
       '' | *[!A-Za-z0-9_-]*) error "agents.$role" "nombre de agente no válido: $v"; continue ;;
     esac
+    [ -z "$other" ] || check_plugin_enabled "$role" "$other"
     if [ -f "$file" ]; then
       ok "agents.$role" "$v -> $shown"
       [ "$role" != dev ] || dev_file=$file
       check_skills "$role" "$file"
-      case "$v" in ceo-system:*) ;; *) check_codex_mirror "$role" "$name" "$file" ;; esac
+      case "$v" in *:*) ;; *) check_codex_mirror "$role" "$name" "$file" ;; esac
+    elif [ -n "$other" ]; then
+      warn "agents.$role" "$v no comprobable desde $plugin_dir"
     else
       error "agents.$role" "no existe $shown ($v)"
     fi

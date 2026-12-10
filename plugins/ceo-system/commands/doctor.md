@@ -14,6 +14,7 @@ Ejecuta exactamente:
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/ceo-doctor.sh" "$(git rev-parse --show-toplevel)"; echo "exit=$?"
 ```
 - Si `git rev-parse --show-toplevel` falla (no es un repo git), responde `ERROR repo no es un repositorio git` y `doctor: 1 errores, 0 avisos`, y termina.
+- Un `agents.<rol>: <plugin>:<agente>` de otro plugin del marketplace lo resuelve el script en el directorio hermano `<plugin>/agents/<agente>.md` (`WARN no comprobable` si no lo encuentra, p. ej. desde la caché) y avisa si `.claude/settings.json` no habilita `<plugin>@sityos-agents`.
 - Muestra la salida del script **tal cual**, en un bloque de código, sin la línea `exit=` que añades tú.
 - Anota los totales de su última línea, `doctor: <n> errores, <n> avisos`.
 - Si sale con `2`, añade `ERROR doctor el script salió con 2: <su mensaje de error>` y la línea final `doctor: 1 errores, 0 avisos`, y termina.
