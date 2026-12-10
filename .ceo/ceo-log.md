@@ -1228,3 +1228,12 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   4. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
 - Métricas: estado=ok · inicio=2026-12-10T13:05:39Z · fin=2026-12-10T13:08:47Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-10T13:15:36Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261210T131819Z · ceo-system 0.7.14 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@e864126
+- Lanzados: DEV-147 → dev-plugin · In Review · PR #114
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna. La rama de DEV-147 contiene la base fijada. El criterio 2 (fallo al escribir) se verificó a mano, no en la suite; shellcheck no está en local y queda para el CI del PR.
+- Métricas: estado=ok · inicio=2026-12-10T13:15:36Z · fin=2026-12-10T13:18:26Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
