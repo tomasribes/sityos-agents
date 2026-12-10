@@ -1191,3 +1191,14 @@ Written by `/ceo-system:ceo-run` from the agent's `## Log` block. Versioned so `
   3. Esta ejecución tampoco tuvo Glob ni Grep, así que comprobé con Read que los ficheros existen.
 - Métricas: estado=ok · inicio=2026-12-10T12:19:04Z · fin=2026-12-10T12:22:39Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
 - Errores: ninguno
+
+### 2026-12-10T12:23:27Z · sityos-agents · dispatch
+- Ejecución: dispatch-20261210T123121Z · ceo-system 0.7.13 · tomasribes/sityos-agents
+- Huecos: 2 (PRs abiertos 0/2 · en revisión 0/3) · base develop@da40491
+- Lanzados:
+  - DEV-145 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/112
+  - DEV-146 → dev-plugin · In Review · https://github.com/tomasribes/sityos-agents/pull/111
+- Descartados y motivo: ninguno
+- Lecciones: Ninguna. Ambas ramas contienen la base fijada. Fuera de alcance reportado: `.claude/settings.json` fija `ref: ceo-system-v0.7.1` pero habilita `sityos-dev` (falta tag 0.7.14); README aún no documenta `--dry-run`/`--backup` (KR1.4-8).
+- Métricas: estado=ok · inicio=2026-12-10T12:23:27Z · fin=2026-12-10T12:31:22Z · tokens_no_cacheados=null · tokens_cacheados=null · tokens_salida=null · motivo_tokens=no expuesto al comando · presupuesto_diario=no aplicado
+- Errores: ninguno
