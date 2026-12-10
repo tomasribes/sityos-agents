@@ -37,13 +37,17 @@ jobs:
           claude --version
 
       - name: Syntax check (bash -n)
-        run: bash -n install-sityos-agents.sh plugins/ceo-system/hooks/deny-dangerous.sh plugins/ceo-system/tests/deny-dangerous.test.sh tools/sync-codex-agents.sh tools/tests/sync-codex-agents.test.sh tools/check-release-version.sh tools/tests/check-release-version.test.sh plugins/ceo-system/scripts/ceo-doctor.sh plugins/ceo-system/tests/ceo-doctor.test.sh plugins/ceo-system/evals/run.sh plugins/ceo-system/evals/bin/gh plugins/ceo-system/evals/scaffold/*.sh plugins/ceo-system/evals/*/scaffold.sh
+        run: bash -n install-sityos-agents.sh plugins/ceo-system/hooks/deny-dangerous.sh plugins/ceo-system/tests/deny-dangerous.test.sh tools/sync-codex-agents.sh tools/tests/sync-codex-agents.test.sh tools/check-release-version.sh tools/tests/check-release-version.test.sh tools/tests/install-sityos-agents.test.sh plugins/ceo-system/scripts/ceo-doctor.sh plugins/ceo-system/tests/ceo-doctor.test.sh plugins/ceo-system/evals/run.sh plugins/ceo-system/evals/bin/gh plugins/ceo-system/evals/scaffold/*.sh plugins/ceo-system/evals/*/scaffold.sh
 
       - name: Hook tests
         run: bash plugins/ceo-system/tests/deny-dangerous.test.sh
 
       - name: Doctor tests
         run: bash plugins/ceo-system/tests/ceo-doctor.test.sh
+
+      # Runs the installer in a throwaway HOME with a fake claude on PATH; never the owner's profile.
+      - name: Installer tests
+        run: bash tools/tests/install-sityos-agents.test.sh
 
       - name: Codex mirror generator tests
         run: bash tools/tests/sync-codex-agents.test.sh
