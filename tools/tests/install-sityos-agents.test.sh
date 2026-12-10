@@ -155,9 +155,12 @@ assert data["permissions"] == {"allow": ["Bash(ls:*)"]}
 PY
 }
 
+chmod 640 "$home/.claude/settings.json"
 rc=0
 install_in_tmp profile || rc=$?
 expect "profile exits 0" '[ "$rc" -eq 0 ]'
+expect "profile keeps the mode of settings.json (640, not the temp file's 600)" \
+  '[ "$(python3 -c "import os,sys;print(oct(os.stat(sys.argv[1]).st_mode & 0o777))" "$home/.claude/settings.json")" = "0o640" ]'
 expect "profile: attribution.commit is empty and other keys are intact" 'check_settings'
 expect "profile does not link skills" '[ ! -e "$home/.claude/skills" ]'
 expect "profile without --link-claude-md does not link CLAUDE.md" '[ ! -e "$home/.claude/CLAUDE.md" ]'
@@ -169,6 +172,46 @@ expect "second profile run exits 0" '[ "$rc" -eq 0 ]'
 expect "second profile run prints attribution.commit already empty" \
   'grep -qF "attribution.commit already empty" "$tmp/out"'
 expect "settings are still intact after the second run" 'check_settings'
+
+# ── profile: settings.json is replaced atomically ──────────────────────
+file_mode() { python3 -c 'import os,sys;print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$1"; }
+# Anything left in the directory besides the expected entries is a stray temp file.
+only_entries() { [ "$(ls -A "$1" | sort | tr '\n' ' ')" = "$2" ]; }
+
+settings="$home/.claude/settings.json"
+cp "$settings" "$tmp/settings.saved"
+real_settings="$tmp/dotfiles/settings.json"
+mkdir -p "$tmp/dotfiles"
+printf '{"model": "opus"}\n' > "$real_settings"
+rm "$settings"
+ln -s "$real_settings" "$settings"
+rc=0
+install_in_tmp profile || rc=$?
+expect "profile with a symlinked settings.json exits 0" '[ "$rc" -eq 0 ]'
+expect "symlinked settings.json is still a symlink to the same target" \
+  '[ -L "$settings" ] && [ "$(readlink "$settings")" = "$real_settings" ]'
+expect "symlink target has attribution.commit empty" \
+  'python3 -c "import json,sys;assert json.load(open(sys.argv[1]))[\"attribution\"][\"commit\"] == \"\"" "$real_settings"'
+expect "symlinked settings.json: no temp file next to the target" 'only_entries "$tmp/dotfiles" "settings.json "'
+rm "$settings"
+
+python3 - "$tmp/settings.saved" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+del data["attribution"]["commit"]
+with open(sys.argv[1], "w") as f:
+    json.dump(data, f)
+PY
+cp "$tmp/settings.saved" "$settings"
+chmod 600 "$settings"
+entries_before="$(ls -A "$home/.claude" | sort | tr '\n' ' ')"
+rc=0
+install_in_tmp profile || rc=$?
+expect "profile with a 600 settings.json exits 0" '[ "$rc" -eq 0 ]'
+expect "settings.json keeps mode 600" '[ "$(file_mode "$settings")" = "0o600" ]'
+expect "600 settings.json: attribution.commit is empty and other keys are intact" 'check_settings'
+expect "600 settings.json: no temp file next to it" 'only_entries "$home/.claude" "$entries_before"'
 
 rc=0
 install_in_tmp profile --link-claude-md || rc=$?
