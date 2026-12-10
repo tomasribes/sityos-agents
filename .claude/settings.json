@@ -1,5 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "enabledPlugins": {
+    "ceo-system@sityos-agents": true,
+    "sityos-dev@sityos-agents": true
+  },
   "extraKnownMarketplaces": {
     "sityos-agents": {
       "source": {
@@ -8,12 +16,5 @@
         "ref": "ceo-system-v0.7.1"
       }
     }
-  },
-  "enabledPlugins": {
-    "ceo-system@sityos-agents": true
-  },
-  "attribution": {
-    "commit": "",
-    "pr": ""
   }
 }
