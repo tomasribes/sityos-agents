@@ -21,8 +21,8 @@ home="$tmp/home"
 log="$tmp/claude-calls.log"
 mkdir -p "$home" "$tmp/bin"
 
-# Fake claude: logs every call. `mcp get` succeeds so the current installer
-# takes the "already registered" branch; anything else fails loudly.
+# Fake claude: logs every call. `mcp get` succeeds so the installer takes the
+# "already registered" branch; anything else fails loudly.
 cat > "$tmp/bin/claude" <<EOF
 #!/usr/bin/env bash
 printf '%s\n' "\$*" >> "$log"
@@ -41,26 +41,55 @@ guarded_install() {
   bash "$INSTALLER" "$@"
 }
 
-# Runs the installer in the temp profile; output goes to $tmp/out.
-# A tripped guard aborts the whole test with 99.
+# Runs the installer in the temp profile; stdout goes to $tmp/out and stderr
+# to $tmp/err. A tripped guard aborts the whole test with 99.
 install_in_tmp() {
   local rc=0
-  (export HOME="$home" PATH="$tmp/bin:$PATH"; guarded_install "$@") >"$tmp/out" 2>&1 || rc=$?
+  (export HOME="$home" PATH="$tmp/bin:$PATH"; guarded_install "$@") >"$tmp/out" 2>"$tmp/err" || rc=$?
   if [ "$rc" -eq 99 ]; then
-    cat "$tmp/out" >&2
+    cat "$tmp/out" "$tmp/err" >&2
     exit 99
   fi
   return "$rc"
 }
 
+# The usage on stderr names the three subcommands.
+usage_on_stderr() {
+  grep -qF 'Usage: install-sityos-agents.sh <profile|skills|project>' "$tmp/err" &&
+    grep -qE '^  profile \[--link-claude-md\]' "$tmp/err" &&
+    grep -qE '^  skills ' "$tmp/err" &&
+    grep -qE '^  project <path>' "$tmp/err"
+}
+
 # ── Guard ──────────────────────────────────────────────────────────────
 rc=0
-(export HOME="$outside" PATH="$tmp/bin:$PATH"; guarded_install) >/dev/null 2>&1 || rc=$?
+(export HOME="$outside" PATH="$tmp/bin:$PATH"; guarded_install skills) >/dev/null 2>&1 || rc=$?
 expect "guard exits 99 when HOME is outside the temp dir" '[ "$rc" -eq 99 ]'
 expect "guard leaves the outside HOME untouched" '[ -z "$(ls -A "$outside")" ]'
 expect "guard never reaches the installer (no claude call)" '[ ! -e "$log" ]'
 
-# ── First run ──────────────────────────────────────────────────────────
+# ── Usage errors: exit 2, usage on stderr, nothing written ─────────────
+old_project="$tmp/old-project"
+mkdir -p "$old_project"
+usage_case() {
+  local label="$1"; shift
+  local rc=0
+  install_in_tmp "$@" || rc=$?
+  expect "$label exits 2" '[ "$rc" -eq 2 ]'
+  expect "$label prints the usage on stderr" 'usage_on_stderr'
+  expect "$label leaves HOME empty" '[ -z "$(ls -A "$home")" ]'
+  expect "$label makes no claude call" '[ ! -e "$log" ]'
+}
+usage_case "no arguments"
+usage_case "unknown subcommand"         bogus
+usage_case "legacy --project"           --project "$old_project"
+usage_case "legacy --link-claude-md"    --link-claude-md
+usage_case "profile with unknown option" profile --bogus
+usage_case "skills with an argument"    skills --link-claude-md
+usage_case "project without a path"     project
+expect "legacy --project leaves the project empty" '[ -z "$(ls -A "$old_project")" ]'
+
+# ── profile ────────────────────────────────────────────────────────────
 mkdir -p "$home/.claude"
 cat > "$home/.claude/settings.json" <<'EOF'
 {
@@ -70,23 +99,6 @@ cat > "$home/.claude/settings.json" <<'EOF'
 }
 EOF
 
-rc=0
-install_in_tmp || rc=$?
-expect "first run exits 0" '[ "$rc" -eq 0 ]'
-
-# ── Skills ─────────────────────────────────────────────────────────────
-skills=0
-for dir in "$REPO"/agents/sityos-*/; do
-  [ -f "$dir/SKILL.md" ] || continue
-  name="$(basename "$dir")"
-  skills=$((skills + 1))
-  dst="$home/.claude/skills/$name"
-  expect "skill $name is a symlink to its source" \
-    '[ -L "$dst" ] && [ "$(readlink "$dst")" = "${dir%/}" ]'
-done
-expect "at least one sityos-* skill was checked" '[ "$skills" -gt 0 ]'
-
-# ── Attribution ────────────────────────────────────────────────────────
 check_settings() {
   python3 - "$home/.claude/settings.json" <<'PY'
 import json, sys
@@ -98,18 +110,89 @@ assert data["model"] == "opus"
 assert data["permissions"] == {"allow": ["Bash(ls:*)"]}
 PY
 }
-expect "attribution.commit is empty and other keys are intact" 'check_settings'
 
 rc=0
-install_in_tmp || rc=$?
-expect "second run exits 0" '[ "$rc" -eq 0 ]'
-expect "second run prints attribution.commit already empty" \
+install_in_tmp profile || rc=$?
+expect "profile exits 0" '[ "$rc" -eq 0 ]'
+expect "profile: attribution.commit is empty and other keys are intact" 'check_settings'
+expect "profile does not link skills" '[ ! -e "$home/.claude/skills" ]'
+expect "profile without --link-claude-md does not link CLAUDE.md" '[ ! -e "$home/.claude/CLAUDE.md" ]'
+expect "profile makes no claude call" '[ ! -e "$log" ]'
+
+rc=0
+install_in_tmp profile || rc=$?
+expect "second profile run exits 0" '[ "$rc" -eq 0 ]'
+expect "second profile run prints attribution.commit already empty" \
   'grep -qF "attribution.commit already empty" "$tmp/out"'
 expect "settings are still intact after the second run" 'check_settings'
 
-# ── Fake claude ────────────────────────────────────────────────────────
-expect "fake claude logged its calls" 'grep -q "^mcp get " "$log"'
+rc=0
+install_in_tmp profile --link-claude-md || rc=$?
+expect "profile --link-claude-md exits 0" '[ "$rc" -eq 0 ]'
+expect "CLAUDE.md is a symlink to global/CLAUDE.md" \
+  '[ -L "$home/.claude/CLAUDE.md" ] && [ "$(readlink "$home/.claude/CLAUDE.md")" = "$REPO/global/CLAUDE.md" ]'
+rules=0
+for rule in "$REPO"/global/rules/*.md; do
+  [ -f "$rule" ] || continue
+  rules=$((rules + 1))
+  dst="$home/.claude/rules/$(basename "$rule")"
+  expect "rule $(basename "$rule") is a symlink to its source" \
+    '[ -L "$dst" ] && [ "$(readlink "$dst")" = "$rule" ]'
+done
+expect "at least one global rule was checked" '[ "$rules" -gt 0 ]'
+expect "profile --link-claude-md does not link skills" '[ ! -e "$home/.claude/skills" ]'
+expect "profile --link-claude-md makes no claude call" '[ ! -e "$log" ]'
+
+# ── skills ─────────────────────────────────────────────────────────────
+cp "$home/.claude/settings.json" "$tmp/settings.before"
+rc=0
+install_in_tmp skills || rc=$?
+expect "skills exits 0" '[ "$rc" -eq 0 ]'
+skills=0
+for dir in "$REPO"/agents/sityos-*/; do
+  [ -f "$dir/SKILL.md" ] || continue
+  name="$(basename "$dir")"
+  skills=$((skills + 1))
+  dst="$home/.claude/skills/$name"
+  expect "skill $name is a symlink to its source" \
+    '[ -L "$dst" ] && [ "$(readlink "$dst")" = "${dir%/}" ]'
+done
+expect "at least one sityos-* skill was checked" '[ "$skills" -gt 0 ]'
+expect "skills does not touch settings.json" 'cmp -s "$tmp/settings.before" "$home/.claude/settings.json"'
+expect "skills checks the user-scope MCP servers" 'grep -q "^mcp get finanzas-personales" "$log" && grep -q "^mcp get digitalocean-mcp" "$log"'
 expect "no mcp add-json call" '! grep -q "mcp add-json" "$log"'
+
+# ── project ────────────────────────────────────────────────────────────
+rm -f "$log"
+not_a_dir="$tmp/not-a-dir"
+printf 'keep\n' > "$not_a_dir"
+rc=0
+install_in_tmp project "$not_a_dir" || rc=$?
+expect "project on a file exits non-zero" '[ "$rc" -ne 0 ]'
+expect "project on a file leaves it untouched" '[ "$(cat "$not_a_dir")" = "keep" ]'
+expect "project on a file creates nothing next to it" '[ ! -e "$not_a_dir/CLAUDE.md" ] && [ ! -e "$tmp/.claude" ]'
+
+missing="$tmp/missing-project"
+rc=0
+install_in_tmp project "$missing" || rc=$?
+expect "project on a missing path exits non-zero" '[ "$rc" -ne 0 ]'
+expect "project on a missing path does not create it" '[ ! -e "$missing" ]'
+
+project="$tmp/project"
+mkdir -p "$project"
+rc=0
+install_in_tmp project "$project" || rc=$?
+expect "project exits 0" '[ "$rc" -eq 0 ]'
+expect "project copies the CLAUDE.md template" 'cmp -s "$REPO/project-override/CLAUDE.md" "$project/CLAUDE.md"'
+commands=0
+for cmd in "$REPO"/project-override/.claude/commands/*.md; do
+  [ -f "$cmd" ] || continue
+  commands=$((commands + 1))
+  expect "project copies command $(basename "$cmd")" \
+    'cmp -s "$cmd" "$project/.claude/commands/$(basename "$cmd")"'
+done
+expect "at least one project command was checked" '[ "$commands" -gt 0 ]'
+expect "project makes no claude call" '[ ! -e "$log" ]'
 
 echo "---- failures: $fails"
 exit $fails
