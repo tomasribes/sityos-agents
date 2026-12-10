@@ -256,7 +256,7 @@ tags. Un cambio en uno no obliga a subir el otro.
   Los dos primeros comandos imprimen tres veces la versión de `ceo-system`;
   los dos últimos, dos veces la de `sityos-dev`.
 
-- **Tag por plugin:** `<name>-vX.Y.Z` sobre `master` (`ceo-system-v0.7.13`,
+- **Tag por plugin:** `<name>-vX.Y.Z` sobre `master` (`ceo-system-v0.7.14`,
   `sityos-dev-v0.1.0`…). El primero de `ceo-system` es `ceo-system-v0.3.1`;
   `ceo-system-v0.4.0` es el primero con el lock de dispatch, la base SHA
   fijada, la rama `ceo-log` y el guardarraíl ampliado. Un cambio de
@@ -293,7 +293,7 @@ tags. Un cambio en uno no obliga a subir el otro.
   "source": {
     "source": "github",
     "repo": "tomasribes/sityos-agents",
-    "ref": "ceo-system-v0.7.13"
+    "ref": "ceo-system-v0.7.14"
   }
   ```
 
@@ -745,7 +745,7 @@ el protocolo y se para. El guardarraíl sigue siendo el hook de `ceo-system`.
 
    El `ref` es único para los dos plugins: elige un tag que contenga `sityos-dev` y
    un `ceo-system` cuyo dispatch acepte agentes de otro plugin (0.7.14 o
-   posterior).
+   posterior; por ejemplo, `ceo-system-v0.7.14`).
 
 2. Una vez por clon, descárgalo en ámbito de proyecto, igual que `ceo-system`:
 
