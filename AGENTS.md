@@ -20,6 +20,7 @@ del sistema CEO.
 | `install-sityos-agents.sh` | Instalador: escribe en `~/.claude` (skills, MCP de usuario, symlink del global) | Solo el dueño, a mano |
 | `.claude-plugin/marketplace.json` | Catálogo del marketplace `sityos-agents` | Claude Code de los repos consumidores |
 | `plugins/ceo-system/` | Plugin: `agents/`, `commands/`, `skills/`, `hooks/`, `tests/` y `.claude-plugin/plugin.json` | Repos con `ceo-system@sityos-agents` habilitado |
+| `plugins/sityos-dev/` | Plugin opcional con agentes dev por stack (`agents/dev-drupal.md`, `agents/dev-typescript.md`) y `.claude-plugin/plugin.json`; versión y tag `sityos-dev-v*` propios; necesita `ceo-system` | Repos con `sityos-dev@sityos-agents` habilitado y `agents.dev: sityos-dev:<agente>` |
 | `.claude/agents/dev-plugin.md` | Agente dev de este repo (`agents.dev` en `.ceo/config.yml`) | `/ceo-system:dispatch` en este repo |
 | `.github/workflows/ci.yml` | Gate en GitHub Actions; un run verde en `master` es la señal "live" | Pushes y PRs a `develop`/`master` · verificador (`live.deploy_workflow`) |
 | `.github/workflows/release-tag.yml` | Crea el tag `ceo-system-vX.Y.Z` tras un `ci.yml` verde en `master` | Repos consumidores que fijan `ref` |
