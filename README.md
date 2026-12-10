@@ -392,7 +392,9 @@ Descarta los issues con label `flag`, con `blockedBy` abiertos, con rama o PR
 ya existente, con rol `pm`/`tester`/`reviewer` o cuyo agente no está
 disponible. El agente puede ser un fichero `.claude/agents/<nombre>.md` del
 repo (si es nuevo, se descarta con `requiere reiniciar la sesión`), un agente
-`ceo-system:<nombre>` o un agente `<plugin>:<nombre>` de otro plugin habilitado
+`ceo-system:<nombre>` (si no está disponible en la sesión, se descarta con
+`agente ceo-system:<nombre> no disponible en la versión instalada del plugin`)
+o un agente `<plugin>:<nombre>` de otro plugin habilitado
 (si no está disponible en la sesión, se descarta con `plugin <plugin> no
 habilitado o requiere reiniciar la sesión`). Un issue con el label `needs-architecture` se lanza con
 `agents.architect`, sea cual sea su `role`, y con la línea `Modo: issue` al
