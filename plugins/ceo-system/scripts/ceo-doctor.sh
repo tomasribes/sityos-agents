@@ -452,8 +452,8 @@ if [ -n "$dev_file" ]; then
   # The dev reads the issue and its comments, comments and moves states (dev-protocol).
   # Without "tools:" the agent inherits every tool, so there is nothing to check.
   if dev_tools=$(fm_values "$dev_file" tools); then
-    for tool in mcp__claude_ai_Linear__get_issue mcp__claude_ai_Linear__list_comments \
-                mcp__claude_ai_Linear__save_comment mcp__claude_ai_Linear__save_issue; do
+    for tool in mcp__claude_ai_Linear__RetrieveEntities mcp__claude_ai_Linear__PostComment \
+                mcp__claude_ai_Linear__UpdateIssue; do
       in_list "$dev_tools" "$tool" || warn agents.dev "sin $tool"
     done
   fi

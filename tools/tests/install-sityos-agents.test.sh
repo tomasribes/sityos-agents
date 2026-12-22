@@ -155,9 +155,12 @@ assert data["permissions"] == {"allow": ["Bash(ls:*)"]}
 PY
 }
 
+chmod 640 "$home/.claude/settings.json"
 rc=0
 install_in_tmp profile || rc=$?
 expect "profile exits 0" '[ "$rc" -eq 0 ]'
+expect "profile keeps the mode of settings.json (640, not the temp file's 600)" \
+  '[ "$(python3 -c "import os,sys;print(oct(os.stat(sys.argv[1]).st_mode & 0o777))" "$home/.claude/settings.json")" = "0o640" ]'
 expect "profile: attribution.commit is empty and other keys are intact" 'check_settings'
 expect "profile does not link skills" '[ ! -e "$home/.claude/skills" ]'
 expect "profile without --link-claude-md does not link CLAUDE.md" '[ ! -e "$home/.claude/CLAUDE.md" ]'
@@ -169,6 +172,119 @@ expect "second profile run exits 0" '[ "$rc" -eq 0 ]'
 expect "second profile run prints attribution.commit already empty" \
   'grep -qF "attribution.commit already empty" "$tmp/out"'
 expect "settings are still intact after the second run" 'check_settings'
+
+# ── profile: settings.json is replaced atomically ──────────────────────
+file_mode() { python3 -c 'import os,sys;print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$1"; }
+# Anything left in the directory besides the expected entries is a stray temp file.
+only_entries() { [ "$(ls -A "$1" | sort | tr '\n' ' ')" = "$2" ]; }
+
+settings="$home/.claude/settings.json"
+cp "$settings" "$tmp/settings.saved"
+real_settings="$tmp/dotfiles/settings.json"
+mkdir -p "$tmp/dotfiles"
+printf '{"model": "opus"}\n' > "$real_settings"
+rm "$settings"
+ln -s "$real_settings" "$settings"
+rc=0
+install_in_tmp profile || rc=$?
+expect "profile with a symlinked settings.json exits 0" '[ "$rc" -eq 0 ]'
+expect "symlinked settings.json is still a symlink to the same target" \
+  '[ -L "$settings" ] && [ "$(readlink "$settings")" = "$real_settings" ]'
+expect "symlink target has attribution.commit empty" \
+  'python3 -c "import json,sys;assert json.load(open(sys.argv[1]))[\"attribution\"][\"commit\"] == \"\"" "$real_settings"'
+expect "symlinked settings.json: no temp file next to the target" 'only_entries "$tmp/dotfiles" "settings.json "'
+rm "$settings"
+
+python3 - "$tmp/settings.saved" <<'PY'
+import json, sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+del data["attribution"]["commit"]
+with open(sys.argv[1], "w") as f:
+    json.dump(data, f)
+PY
+cp "$tmp/settings.saved" "$settings"
+chmod 600 "$settings"
+entries_before="$(ls -A "$home/.claude" | sort | tr '\n' ' ')"
+rc=0
+install_in_tmp profile || rc=$?
+expect "profile with a 600 settings.json exits 0" '[ "$rc" -eq 0 ]'
+expect "settings.json keeps mode 600" '[ "$(file_mode "$settings")" = "0o600" ]'
+expect "600 settings.json: attribution.commit is empty and other keys are intact" 'check_settings'
+expect "600 settings.json: no temp file next to it" 'only_entries "$home/.claude" "$entries_before"'
+
+# ── profile: a failed write exits non-zero and leaves no temp file ─────
+# Each case starts from a settings.json that still needs the merge.
+cp "$tmp/settings.saved" "$settings"
+
+# settings.json turns invalid between the preflight and the write. A python3
+# wrapper corrupts it right before the second python3 call (merge_settings).
+real_python="$(command -v python3)"
+mkdir -p "$tmp/racebin"
+cat > "$tmp/racebin/python3" <<EOF
+#!/usr/bin/env bash
+n=\$(( \$(cat "$tmp/python-calls" 2>/dev/null || echo 0) + 1 ))
+echo "\$n" > "$tmp/python-calls"
+[ "\$n" -eq 2 ] && printf '{ "model": \n' > "$settings"
+exec "$real_python" "\$@"
+EOF
+chmod +x "$tmp/racebin/python3"
+printf '{ "model": \n' > "$tmp/settings.corrupted"
+entries_before="$(ls -A "$home/.claude" | sort | tr '\n' ' ')"
+rm -f "$tmp/python-calls"
+rc=0
+PATH="$tmp/racebin:$PATH" install_in_tmp profile || rc=$?
+expect "settings.json invalid at write time: python3 ran twice" '[ "$(cat "$tmp/python-calls")" = 2 ]'
+expect "settings.json invalid at write time exits non-zero" '[ "$rc" -ne 0 ]'
+expect "settings.json invalid at write time reports it" 'grep -qF "cannot read $settings" "$tmp/err"'
+expect "settings.json invalid at write time is left intact" 'cmp -s "$tmp/settings.corrupted" "$settings"'
+expect "settings.json invalid at write time: no temp file" 'only_entries "$home/.claude" "$entries_before"'
+cp "$tmp/settings.saved" "$settings"
+
+# os.replace fails after the temp file is written, and removing the temp file
+# fails too: the original error is reported and the temp file is gone.
+mkdir -p "$tmp/inject"
+cat > "$tmp/inject/sitecustomize.py" <<'PY'
+import os
+_unlink = os.unlink
+def _replace(src, dst, *args, **kwargs):
+    raise PermissionError("injected os.replace failure")
+def _unlink_then_fail(path, *args, **kwargs):
+    _unlink(path, *args, **kwargs)
+    raise FileNotFoundError("injected os.unlink failure")
+os.replace = _replace
+os.unlink = _unlink_then_fail
+PY
+rc=0
+PYTHONPATH="$tmp/inject" install_in_tmp profile || rc=$?
+expect "failed os.replace exits non-zero" '[ "$rc" -ne 0 ]'
+expect "failed os.replace reports the original error, not the cleanup one" \
+  'grep -qF "cannot write $settings (PermissionError)" "$tmp/err"'
+expect "failed os.replace warns about the failed cleanup" 'grep -qF "cannot remove" "$tmp/err"'
+expect "failed os.replace leaves settings.json intact" 'cmp -s "$tmp/settings.saved" "$settings"'
+expect "failed os.replace: no temp file" 'only_entries "$home/.claude" "$entries_before"'
+
+# The real settings.json sits in a read-only directory, so the temp file
+# cannot be created. Root can write anywhere, so this case is skipped there.
+if [ "$(id -u)" -ne 0 ]; then
+  ro_dir="$tmp/ro-dotfiles"
+  mkdir -p "$ro_dir"
+  cp "$tmp/settings.saved" "$ro_dir/settings.json"
+  rm "$settings"
+  ln -s "$ro_dir/settings.json" "$settings"
+  chmod 555 "$ro_dir"
+  rc=0
+  install_in_tmp profile || rc=$?
+  chmod 755 "$ro_dir"
+  expect "read-only settings directory exits non-zero" '[ "$rc" -ne 0 ]'
+  expect "read-only settings directory reports it" 'grep -qF "cannot write $settings" "$tmp/err"'
+  expect "read-only settings directory leaves settings.json intact" 'cmp -s "$tmp/settings.saved" "$ro_dir/settings.json"'
+  expect "read-only settings directory: no temp file" 'only_entries "$ro_dir" "settings.json "'
+  rm "$settings"
+  cp "$tmp/settings.saved" "$settings"
+else
+  echo "SKIP read-only settings directory: running as root, which ignores the mode"
+fi
 
 rc=0
 install_in_tmp profile --link-claude-md || rc=$?
