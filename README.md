@@ -256,7 +256,7 @@ tags. Un cambio en uno no obliga a subir el otro.
   Los dos primeros comandos imprimen tres veces la versión de `ceo-system`;
   los dos últimos, dos veces la de `sityos-dev`.
 
-- **Tag por plugin:** `<name>-vX.Y.Z` sobre `master` (`ceo-system-v0.7.14`,
+- **Tag por plugin:** `<name>-vX.Y.Z` sobre `master` (`ceo-system-v0.7.15`,
   `sityos-dev-v0.1.0`…). El primero de `ceo-system` es `ceo-system-v0.3.1`;
   `ceo-system-v0.4.0` es el primero con el lock de dispatch, la base SHA
   fijada, la rama `ceo-log` y el guardarraíl ampliado. Un cambio de
@@ -293,7 +293,7 @@ tags. Un cambio en uno no obliga a subir el otro.
   "source": {
     "source": "github",
     "repo": "tomasribes/sityos-agents",
-    "ref": "ceo-system-v0.7.14"
+    "ref": "ceo-system-v0.7.15"
   }
   ```
 
@@ -336,9 +336,9 @@ sin label `role` conocido es `WARN`, y `architect` es conocido y opcional:
 falta el revisor o si el agente dev no precarga `ceo-system:dev-protocol`. También
 resuelve las `skills:` de cada agente (`ceo-system:<x>` que no existe en el plugin
 es `ERROR`; una skill sin prefijo que no está en `<repo>/.claude/skills/` o con otro
-prefijo es `WARN`), avisa si el agente dev declara `tools:` sin alguna de las cuatro
-herramientas de Linear (`get_issue`, `list_comments`, `save_comment`,
-`save_issue`) y, si un agente local tiene espejo en `.codex/agents/<nombre>.toml`,
+prefijo es `WARN`), avisa si el agente dev declara `tools:` sin alguna de las tres
+herramientas de Linear que necesita (`RetrieveEntities`, `PostComment`,
+`UpdateIssue`) y, si un agente local tiene espejo en `.codex/agents/<nombre>.toml`,
 avisa de las claves que el espejo descarta (`tools`, `skills`, `model`,
 `maxTurns`). Un agente de otro plugin (p. ej. `agents.dev: sityos-dev:dev-drupal`)
 pasa las mismas comprobaciones que uno local salvo el espejo Codex; si el script no
@@ -681,7 +681,9 @@ todos los casos pasan.
   conector de claude.ai. `ceo-system:verifier` lista en `tools:` también sus siete
   herramientas de Linear con el prefijo del servidor del plugin
   (`mcp__plugin_ceo-system_linear__*`, una a una), para que en las evals lea los
-  mocks; en sesiones normales esas herramientas no existen.
+  mocks; en sesiones normales esas herramientas no existen. Los mocks conservan los
+  nombres antiguos (`get_issue`, `save_issue`…); el conector de claude.ai usa los de
+  `linear-conventions` → *Linear tools*.
 - **`gh` simulado:** `run.sh` copia `evals/bin/gh` a un directorio temporal y lo
   pone el primero en el `PATH`. GitHub no se toca. Si el workspace tiene
   `.eval/gh/<arg1>-<arg2>.json` (por ejemplo `.eval/gh/pr-view.json`, copiado desde

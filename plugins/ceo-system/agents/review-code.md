@@ -4,7 +4,7 @@ description: Independent read-only reviewer for one open CEO-system PR. Checks t
 model: opus
 maxTurns: 40
 color: orange
-tools: Read, Grep, Glob, Bash, Skill, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue
+tools: Read, Grep, Glob, Bash, Skill, mcp__claude_ai_Linear__DescribeEntityTypes, mcp__claude_ai_Linear__RetrieveEntities, mcp__claude_ai_Linear__PostComment, mcp__claude_ai_Linear__UpdateIssue
 skills: ceo-system:linear-conventions, ceo-system:pr-contract
 ---
 
@@ -20,7 +20,7 @@ El prompt trae `PR: <número>`, `Issue: <ID>` y `Head: <sha>`. El `Head` es el S
 2. `gh pr view <número> --json number,title,body,baseRefName,headRefName,headRefOid,isDraft,files,additions,deletions,state`.
 3. Para sin comentar nada si: `Head` no son 40 caracteres hexadecimales en minúscula, el PR no está abierto, `baseRefName` no es `branches.base`, o el issue tiene un label `flag`. Devuelve el motivo en `## Resultado`.
 4. Si `headRefOid` ya no es `Head`, sigue revisando `Head` y avísalo en el comentario (línea `Aviso` de §4). Esa revisión no promocionará el issue.
-5. Lee el issue (`get_issue`) y sus comentarios (`list_comments`): resultado observable, criterios de aceptación, alcance declarado y `Fuera de alcance:`.
+5. Lee el issue y sus comentarios con `RetrieveEntities`, pidiendo los campos de `linear-conventions` → *Linear tools*: resultado observable, criterios de aceptación, alcance declarado y `Fuera de alcance:`.
 6. Nunca recibes ni buscas el razonamiento del implementador: revisas el diff, el issue y el repo.
 
 ## 2. Material de revisión
@@ -92,7 +92,7 @@ La línea `Aviso` solo va si en §1.4 el PR ya había avanzado; si no, se omite.
    - **Sin bloqueantes** con CI rojo o pendiente: deja el issue en `In Review` y comenta que falta el CI de ese SHA.
    - **Con bloqueantes:** deja el issue en `In Review` y comenta en el issue la lista de bloqueantes con el enlace. No lo devuelvas a `In Progress`: la remediación la decide el dueño.
 5. Si el issue no está en `In Review`, no lo muevas: solo comenta.
-6. Tras cualquier `save_issue`, relee el issue con `get_issue` y reporta el estado que devuelve Linear.
+6. Tras cualquier `UpdateIssue`, relee el issue con `RetrieveEntities` y reporta el estado que devuelve Linear.
 - Tocar `zones.human_only` no añade `needs-human`: lo señalas en el comentario y el dueño lo revisa en `Human review`.
 - Todo comentario en el issue empieza por `🤖 review-code ·`.
 

@@ -89,7 +89,7 @@ con el plugin fijado a una versión que incluya `ceo-system:dev-protocol` (≥ 0
 ---
 name: dev-<stack>
 description: CEO-system dev agent for <repo>. Implements exactly one Ready Linear issue (role label `dev`) following ceo-system:dev-protocol and opens a PR against develop. Use when the dispatcher or the owner assigns a DEV issue to implement.
-tools: Read, Edit, Write, Bash, Grep, Glob, Skill, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue
+tools: Read, Edit, Write, Bash, Grep, Glob, Skill, mcp__claude_ai_Linear__DescribeEntityTypes, mcp__claude_ai_Linear__RetrieveEntities, mcp__claude_ai_Linear__PostComment, mcp__claude_ai_Linear__UpdateIssue
 skills: ceo-system:dev-protocol, ceo-system:linear-conventions, ceo-system:pr-contract
 ---
 

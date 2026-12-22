@@ -14,6 +14,23 @@ Linear is the "what"; GitHub is the "how". No agent keeps its own state: if it i
 - One Linear **project per repo**. Key Results are **milestones** inside it. Objectives are the `goal` label.
 - Business line = project label group `line` (`Producto propio`, `Contenido`, `Clientes y automatizaciones`, `Infraestructura y tooling`).
 
+## Linear tools
+
+Names of the claude.ai Linear connector (`mcp__claude_ai_Linear__*`):
+
+| Need | Tool | Notes |
+|---|---|---|
+| Read one issue with its comments | `RetrieveEntities` | Accepts `DEV-123`. By default it returns **neither description nor comments**: ask in `selectByType.Issue` for `description`, `status`, `labels`, `relations`, `gitBranchName`, `projectMilestone`, `comments`, `attachments`, `pullRequests` |
+| List issues by project, milestone or state | `ListIssues` | `view` takes the project or milestone UUID; at most 50 per page: follow `skip` until `totalCount` |
+| Find a project, issue or label by text | `SearchEntities` | One `entityType` per call. Fuzzy: check that the name matches exactly |
+| Project labels and milestones | `RetrieveEntities` on `Project` | `labels`, `milestones` |
+| Workflow states of a team | `ListTeams`, then `RetrieveEntities` on `Team` | `issueStates` |
+| Change state, labels, milestone or relations | `UpdateIssue` | `issue.id` is the **UUID**, not `DEV-123`. State by name: `state: {name: "In Review"}`. Labels are `add`/`remove` deltas |
+| Comment on an issue | `PostComment` | `target: {type: "Issue", id: <UUID>}` |
+| Field names of a type | `DescribeEntityTypes` | Unknown fields are rejected |
+
+An agent that lists `tools:` only gets the names it lists: if the connector renames its tools, the agent starts without Linear. An agent with no Linear tools stops and says so; it never works from memory or from the log. In the evals, the simulated server still answers with the old names (`get_issue`, `list_issues`, `save_issue`...): use the equivalent.
+
 ## DEV workflow states
 
 | State | Type | Meaning |
@@ -53,7 +70,7 @@ Linear is the "what"; GitHub is the "how". No agent keeps its own state: if it i
 
 Never move an issue along a transition you do not own. **Nobody but the verifier moves an issue to Done**: merged is not finished, live is.
 
-After every state change, re-read the issue (`get_issue`) and report the state Linear returns, not the one you expect.
+After every state change, re-read the issue (`RetrieveEntities`) and report the state Linear returns, not the one you expect.
 
 ## Agent comments
 

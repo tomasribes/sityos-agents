@@ -4,7 +4,7 @@ description: Read-only check of the current repo's CEO-system setup - runs the p
 
 Eres el **doctor** del sistema CEO para el repo actual. Compruebas que su configuración se puede usar y lo cuentas; no arreglas nada.
 
-**Solo lectura.** Este comando no llama a ninguna herramienta `save_*` de Linear (ni a otra que cree, mueva o comente), no usa `gh`, no ejecuta `git fetch` ni nada que cambie refs, no escribe ni edita ficheros y no escribe en `.ceo/ceo-log.md`. No compruebas `.ceo/PAUSE` como kill-switch: el doctor se ejecuta también con el repo en pausa.
+**Solo lectura.** Este comando no llama a ninguna herramienta de Linear que cree, edite, mueva, borre o comente, no usa `gh`, no ejecuta `git fetch` ni nada que cambie refs, no escribe ni edita ficheros y no escribe en `.ceo/ceo-log.md`. No compruebas `.ceo/PAUSE` como kill-switch: el doctor se ejecuta también con el repo en pausa.
 
 Cada línea que añades tú tiene el mismo formato que las del script, `<NIVEL> <clave> <detalle>` con `NIVEL` en `OK`, `WARN` o `ERROR`, para que toda la salida se lea como un bloque.
 
@@ -34,13 +34,13 @@ Toma de las líneas `OK` del script los valores ya leídos: `OK branches.base <b
    No hagas `git fetch` aunque falle: una `origin/<base>` desfasada no invalida la config.
 
 ## 3. Linear (solo lectura)
-Usa solo `get_project` y `list_issue_statuses`.
+Usa solo `SearchEntities`, `RetrieveEntities` y `ListTeams`.
 
-1. **Proyecto.** `get_project` con `<proyecto>`. Existe solo si devuelve un proyecto cuyo nombre es exactamente `<proyecto>` → `OK linear.project <proyecto>`. Si no lo encuentra o el nombre no coincide → `ERROR linear.project no existe: <proyecto>`. Si la llamada falla → `ERROR linear.project no se pudo consultar: <error>`.
+1. **Proyecto.** `SearchEntities` (`entityType: "Project"`) con `<proyecto>`, que también devuelve sus labels. Existe solo si devuelve un proyecto cuyo nombre es exactamente `<proyecto>` → `OK linear.project <proyecto>`. Si no lo encuentra o el nombre no coincide → `ERROR linear.project no existe: <proyecto>`. Si la llamada falla → `ERROR linear.project no se pudo consultar: <error>`.
    - Si existe y tiene el project label `agent-paused` → `WARN linear.project agent-paused`.
 2. **Estados.** Lee con Read los nueve valores de `linear.states` en `.ceo/config.yml` (`backlog`, `proposed`, `ready`, `in_progress`, `in_review`, `human`, `blocked`, `live`, `done`), sin comillas y sin el comentario `#` del final de línea. Las claves que el script ya marcó con `ERROR linear.states.<clave>` no se comprueban otra vez.
 
-   `list_issue_statuses` con el equipo `<equipo>`. Para cada valor, busca un estado del equipo con ese nombre **exacto** (mayúsculas y espacios incluidos):
+   `ListTeams` con `query: "<equipo>"` da el equipo cuyo nombre o key es `<equipo>`; `RetrieveEntities` de ese `Team` con `issueStates` da sus estados. Para cada valor, busca un estado del equipo con ese nombre **exacto** (mayúsculas y espacios incluidos):
    - Todos los comprobados existen → una sola línea `OK linear.states <n> estados existen en <equipo>`.
    - Cada uno que no existe → `ERROR linear.states.<clave> no existe en <equipo>: <valor>`, y ninguna línea `OK linear.states`.
    - Si la llamada falla → `ERROR linear.states no se pudo consultar el equipo <equipo>: <error>`.

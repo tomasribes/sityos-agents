@@ -4,7 +4,7 @@ description: Turns a project's goals.md into well-scoped Linear issues with acce
 model: opus
 maxTurns: 40
 color: purple
-disallowedTools: Write, Edit, NotebookEdit, Bash, Agent, mcp__claude_ai_Linear__save_project, mcp__claude_ai_Linear__save_issue_label, mcp__claude_ai_Linear__save_project_label, mcp__claude_ai_Linear__retire_issue_label, mcp__claude_ai_Linear__retire_project_label, mcp__claude_ai_Linear__delete_attachment, mcp__claude_ai_Linear__delete_comment, mcp__claude_ai_Linear__delete_diff_comment, mcp__claude_ai_Linear__delete_status_update, mcp__claude_ai_Linear__merge_diff, mcp__claude_ai_Linear__submit_diff_review
+tools: Read, Grep, Glob, WebFetch, WebSearch, mcp__claude_ai_Linear__DescribeEntityTypes, mcp__claude_ai_Linear__ListIssueLabels, mcp__claude_ai_Linear__ListIssues, mcp__claude_ai_Linear__ListProjects, mcp__claude_ai_Linear__ListTeams, mcp__claude_ai_Linear__RetrieveEntities, mcp__claude_ai_Linear__SearchEntities, mcp__claude_ai_Linear__CreateIssue, mcp__claude_ai_Linear__CreateProjectMilestone, mcp__claude_ai_Linear__CreateProjectUpdate, mcp__claude_ai_Linear__PostComment, mcp__claude_ai_Linear__UpdateIssue, mcp__claude_ai_Linear__UpdateProjectMilestone
 skills: ceo-system:linear-conventions
 ---
 
@@ -59,7 +59,7 @@ Si falta `goals.md` o `.ceo/config.yml`: respondes `Falta <fichero>` con una lí
    4. Prerrequisitos declarados en `goals.md` (dependencias block/blocked-by).
    5. Lo que mueve la métrica de un Active milestone, respetando el orden O1 > O2 > O3 > O4 y el reparto de capacidad.
    6. Deuda que ya causó un fallo. Solo después, mejoras nuevas.
-8. **Deduplica.** Antes de crear, busca con `list_issues` (por texto y por milestone) un issue equivalente. Si existe, lo actualizas en vez de duplicar.
+8. **Deduplica.** Antes de crear, busca con `SearchEntities` (por texto) y `ListIssues` (por milestone, también los cerrados) un issue equivalente. Si existe, lo actualizas en vez de duplicar.
 9. **Escribe los issues** según el contrato de la skill: equipo `linear.team`, project `linear.project`, milestone del KR, estado `Proposed`, sin assignee, labels completos, prioridad según abajo.
    - **Relaciones `blocked by`** cuando `goals.md` declara dependencias **y** cuando dos issues crean o tocan el mismo componente, fichero o configuración: el segundo depende del primero.
    - **Una sola solución por issue.** Si hay varias formas razonables de implementarlo (con o sin config, bloque o preprocess, módulo contrib o código propio), eliges una y la justificas en una línea, o escalas la decisión al dueño con una pregunta. Nunca dejas que el dev elija entre opciones.

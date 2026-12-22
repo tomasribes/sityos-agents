@@ -279,7 +279,7 @@ description: Skill from another plugin.
 skills: ceo-system:dev-protocol, otro:x
 ---
 EOF
-dev_case dev-tools-no-linear 0 'WARN agents.dev sin mcp__claude_ai_Linear__save_issue' <<'EOF'
+dev_case dev-tools-no-linear 0 'WARN agents.dev sin mcp__claude_ai_Linear__UpdateIssue' <<'EOF'
 ---
 name: dev-demo
 description: Tools without Linear.
@@ -287,8 +287,8 @@ tools: Read, Bash
 skills: ceo-system:dev-protocol
 ---
 EOF
-count 4 '^WARN agents\.dev sin mcp__claude_ai_Linear__'
-has 'doctor: 0 errores, 4 avisos'
+count 3 '^WARN agents\.dev sin mcp__claude_ai_Linear__'
+has 'doctor: 0 errores, 3 avisos'
 repo=$(repo_from dev-codex "$FIX/valid.yml")
 mkdir -p "$repo/.codex/agents"
 : > "$repo/.codex/agents/dev-demo.toml"
@@ -297,7 +297,7 @@ cat > "$repo/.claude/agents/dev-demo.md" <<'EOF'
 name: dev-demo
 description: Codex mirror drops tools and model.
 model: opus
-tools: Read, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue
+tools: Read, mcp__claude_ai_Linear__DescribeEntityTypes, mcp__claude_ai_Linear__RetrieveEntities, mcp__claude_ai_Linear__PostComment, mcp__claude_ai_Linear__UpdateIssue
 ---
 EOF
 run dev-codex 0 "$repo"
