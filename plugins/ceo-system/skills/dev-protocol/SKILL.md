@@ -16,7 +16,7 @@ Antes de empezar:
 El prompt trae el identificador del issue (`DEV-NN`), la ruta de trabajo (un git worktree aislado) y, si lo lanza el dispatcher, la línea `Base: origin/<base> @ <sha>`. Trabaja solo en esa ruta.
 
 ## 1. Condiciones de arranque
-Lee el issue (`get_issue`) y sus comentarios (`list_comments`). Para y mueve el issue a **Blocked** con un comentario que explique el motivo si:
+Lee el issue y sus comentarios con `RetrieveEntities`, pidiendo los campos de `linear-conventions` → *Linear tools*. Para y mueve el issue a **Blocked** con un comentario que explique el motivo si:
 - no está en `Ready`, o tiene un label `flag` (`needs-human`, `needs-scoping`, `budget-hit`, `agent-paused`);
 - depende de otro issue (`blockedBy`, o el texto lo dice) que todavía no está fusionado en la base;
 - algún criterio de aceptación no se puede verificar tal como está escrito, o el alcance es ambiguo;

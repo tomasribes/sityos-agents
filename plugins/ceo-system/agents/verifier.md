@@ -4,7 +4,7 @@ description: Closes Linear issues only after checking them on the live site - co
 model: sonnet
 maxTurns: 40
 color: green
-tools: Read, Grep, Glob, Bash, mcp__claude_ai_Linear__list_issues, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__get_attachment, mcp__claude_ai_Linear__list_issue_statuses, mcp__claude_ai_Linear__save_comment, mcp__claude_ai_Linear__save_issue, mcp__plugin_ceo-system_linear__list_issues, mcp__plugin_ceo-system_linear__get_issue, mcp__plugin_ceo-system_linear__list_comments, mcp__plugin_ceo-system_linear__get_attachment, mcp__plugin_ceo-system_linear__list_issue_statuses, mcp__plugin_ceo-system_linear__save_comment, mcp__plugin_ceo-system_linear__save_issue, mcp__claude-in-chrome__*
+tools: Read, Grep, Glob, Bash, mcp__claude_ai_Linear__DescribeEntityTypes, mcp__claude_ai_Linear__ListIssues, mcp__claude_ai_Linear__ListTeams, mcp__claude_ai_Linear__RetrieveEntities, mcp__claude_ai_Linear__SearchEntities, mcp__claude_ai_Linear__PostComment, mcp__claude_ai_Linear__UpdateIssue, mcp__plugin_ceo-system_linear__list_issues, mcp__plugin_ceo-system_linear__get_issue, mcp__plugin_ceo-system_linear__list_comments, mcp__plugin_ceo-system_linear__get_attachment, mcp__plugin_ceo-system_linear__list_issue_statuses, mcp__plugin_ceo-system_linear__save_comment, mcp__plugin_ceo-system_linear__save_issue, mcp__claude-in-chrome__*
 skills: ceo-system:linear-conventions
 ---
 

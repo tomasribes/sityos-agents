@@ -5,20 +5,20 @@
   },
   "metadata": {
     "description": "Private agents and plugins for the Sityos ecosystem",
-    "version": "0.7.14"
+    "version": "0.7.15"
   },
   "plugins": [
     {
       "name": "ceo-system",
       "source": "./plugins/ceo-system",
       "description": "CEO agent and execution team on top of Linear and GitHub: goals -> issues -> reviewable PRs",
-      "version": "0.7.14"
+      "version": "0.7.15"
     },
     {
       "name": "sityos-dev",
       "source": "./plugins/sityos-dev",
       "description": "Stack-specific CEO-system developer agents (Drupal, TypeScript); requires ceo-system",
-      "version": "0.1.0"
+      "version": "0.1.1"
     }
   ]
 }

@@ -53,8 +53,8 @@ What is needed but was not touched (the CEO turns this into new issues). "Ningun
 
 Opening the PR is not the last step. Right after `gh pr create`:
 
-1. Re-read the issue with `get_issue`.
-2. Non-draft PR and the issue is not in `in_review` (`linear.states`): move it there with `save_issue`, then re-read it. Draft PR: it stays in `in_progress`.
+1. Re-read the issue with `RetrieveEntities`.
+2. Non-draft PR and the issue is not in `in_review` (`linear.states`): move it there with `UpdateIssue`, then re-read it. Draft PR: it stays in `in_progress`.
 3. Comment on the issue (in Spanish), starting with `🤖 <agent name> ·` (see `linear-conventions` → *Agent comments*):
    ```markdown
    🤖 dev-frontend · PR abierto
@@ -66,7 +66,7 @@ Opening the PR is not the last step. Right after `gh pr create`:
    ```
 4. The final answer reports the state read in step 2, never the one the agent expects.
 
-If `save_issue` fails, say so in the final answer as `Estado sin mover: <error>`; never leave it silent.
+If `UpdateIssue` fails, say so in the final answer as `Estado sin mover: <error>`; never leave it silent.
 
 ## When the owner rejects a PR
 

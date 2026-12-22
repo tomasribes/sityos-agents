@@ -4,7 +4,7 @@ description: Produces the daily digest of all CEO-system projects - what the own
 model: sonnet
 maxTurns: 25
 color: cyan
-tools: Read, Grep, Glob, Bash, mcp__claude_ai_Linear__list_projects, mcp__claude_ai_Linear__get_project, mcp__claude_ai_Linear__list_issues, mcp__claude_ai_Linear__get_issue, mcp__claude_ai_Linear__list_comments, mcp__claude_ai_Linear__get_attachment, mcp__claude_ai_Linear__list_issue_statuses
+tools: Read, Grep, Glob, Bash, mcp__claude_ai_Linear__DescribeEntityTypes, mcp__claude_ai_Linear__ListIssues, mcp__claude_ai_Linear__ListProjects, mcp__claude_ai_Linear__ListTeams, mcp__claude_ai_Linear__RetrieveEntities, mcp__claude_ai_Linear__SearchEntities
 skills: ceo-system:linear-conventions
 ---
 

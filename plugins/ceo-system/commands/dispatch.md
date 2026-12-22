@@ -51,14 +51,14 @@ Issues del proyecto `linear.project`, team `linear.team`, en el estado `ready` d
   - `ceo-system:<nombre>`: un agente de este plugin. Decide que el tipo de agente esté disponible en la sesión; si no lo está, descártalo con el motivo `agente ceo-system:<nombre> no disponible en la versión instalada del plugin`.
   - `<plugin>:<nombre>`, con `<plugin>` distinto de `ceo-system`: un agente de otro plugin habilitado. Decide que el tipo de agente esté disponible en la sesión; si no lo está, descártalo con el motivo `plugin <plugin> no habilitado o requiere reiniciar la sesión`.
 - Su label `auto` no supera `autonomy.ceiling`.
-- No tiene relaciones `blockedBy` con issues que no estén en `done` o en `live` (`get_issue` con relaciones).
+- No tiene relaciones `blockedBy` con issues que no estén en `done` o en `live` (`RetrieveEntities` del issue con `relations`).
 - No hay ya un PR abierto ni una rama remota con su `gitBranchName` (`git ls-remote --heads origin <rama>`).
 
 Ordena por prioridad (Urgent > High > Medium > Low > sin prioridad) y después por la fecha objetivo de su milestone, la más cercana primero. Elige los `huecos` primeros. El resto queda descartado con el motivo `sin hueco`. Si no queda ningún candidato, salta al paso 5 (log con `Lanzados: ninguno`) y después libera el lock.
 
 ## 4. Lanzamiento
 - Comprueba que `.claude/worktrees/` está ignorado (`git check-ignore -q .claude/worktrees/x`). Si no lo está, avisa en el informe; no edites `.gitignore`.
-- **Relectura justo antes de lanzar.** Para cada issue elegido, vuelve a llamar a `get_issue` con relaciones inmediatamente antes de lanzar su agente. Si ya no está en el estado `ready` de `linear.states`, tiene algún label del grupo `flag`, tiene un `blockedBy` con un issue que no está en `done` ni en `live`, se eligió por el label `needs-architecture` y ya no lo tiene, o se eligió por su `role` y ahora tiene `needs-architecture`:
+- **Relectura justo antes de lanzar.** Para cada issue elegido, vuelve a leerlo con `RetrieveEntities` (`status`, `labels`, `relations`) inmediatamente antes de lanzar su agente. Si ya no está en el estado `ready` de `linear.states`, tiene algún label del grupo `flag`, tiene un `blockedBy` con un issue que no está en `done` ni en `live`, se eligió por el label `needs-architecture` y ya no lo tiene, o se eligió por su `role` y ahora tiene `needs-architecture`:
   - no lances su agente y no cambies nada en él (ni estado, ni labels, ni comentarios);
   - añádelo a `Descartados` con el motivo `cambió antes de lanzar (<estado actual o label flag o blockedBy ID o sin needs-architecture o needs-architecture>)`, por ejemplo `cambió antes de lanzar (Proposed)`, `cambió antes de lanzar (needs-human)`, `cambió antes de lanzar (sin needs-architecture)` o `cambió antes de lanzar (needs-architecture)`;
   - su hueco queda libre en esta ejecución: no elijas otro candidato para ocuparlo.
