@@ -30,13 +30,16 @@ El directorio `agents/` contiene skills, no agentes de Claude Code.
 ## Instalación rápida
 
 ```bash
-bash install-sityos-agents.sh                    # skills + MCP de usuario + attribution.commit="" (sin Co-Authored-By)
-bash install-sityos-agents.sh --project <ruta>   # + override de proyecto
-bash install-sityos-agents.sh --link-claude-md   # + symlink del CLAUDE.md global
+sudo apt install jq python3 shellcheck gh                  # Ubuntu/Debian (macOS: brew install jq shellcheck gh)
+bash install-sityos-agents.sh profile --link-claude-md     # attribution.commit="" + symlinks del CLAUDE.md global y las reglas
+bash install-sityos-agents.sh skills                       # skills sityos-* + MCP de usuario
+bash install-sityos-agents.sh project <ruta>               # override de proyecto
 ```
 
+Añade `--dry-run` a cualquiera para ver el plan sin escribir nada.
+
 MCP compartidos (scope `user`, visibles en todos los proyectos): se registran en la
-sección 2 del script (`register_mcp`). Secretos siempre vía `${VAR}`, nunca inline.
+función `install_skills_mcp` del script (`register_mcp`). Secretos siempre vía `${VAR}`, nunca inline.
 
 ## Arquitectura de dos niveles
 
@@ -54,11 +57,11 @@ y sus puntos del checklist de calidad; cada regla lleva frontmatter `paths` y Cl
 solo la carga cuando lee o edita un fichero que coincide.
 
 `global/references/` guarda lo que no hace falta en cada sesión: `projects.md` (proyectos
-activos, otras carpetas de `~/ai-projects` y stack) y `brand.md` (marca Sityos). El global
+activos, otros proyectos y stack) y `brand.md` (marca Sityos). El global
 solo cita su ruta, sin `@`, para que no se carguen enteros; se leen cuando hacen falta.
 
 ### Proyecto (`<proyecto>/CLAUDE.md`)
-Override que aplica **solo dentro de ese directorio**. `install-sityos-agents.sh --project`
+Override que aplica **solo dentro de ese directorio**. `install-sityos-agents.sh project`
 copia una plantilla mínima de `project-override/CLAUDE.md` (si el proyecto aún no tiene
 `CLAUDE.md`) y los comandos de `project-override/.claude/commands/`:
 - Primera línea `@AGENTS.md`: el `AGENTS.md` del proyecto es canónico (stack, estructura,
