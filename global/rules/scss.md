@@ -7,7 +7,7 @@ paths:
 
 # CODE STANDARDS — SCSS / Drupal frontend
 
-> Source of truth: `~/ai-projects/sityos-agents/global/rules/scss.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh --link-claude-md`. Edit it in the repo.
+> Source of truth: `/srv/projects/sityos-agents/global/rules/scss.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh profile --link-claude-md`. Edit it in the repo.
 
 ### SCSS / Drupal frontend
 - Inherit from contrib base theme; never patch contrib directly

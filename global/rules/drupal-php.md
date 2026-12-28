@@ -6,7 +6,7 @@ paths:
 
 # CODE STANDARDS — PHP / Drupal
 
-> Source of truth: `~/ai-projects/sityos-agents/global/rules/drupal-php.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh --link-claude-md`. Edit it in the repo.
+> Source of truth: `/srv/projects/sityos-agents/global/rules/drupal-php.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh profile --link-claude-md`. Edit it in the repo.
 
 ### PHP / Drupal 11
 - Follow Drupal Coding Standards (phpcs with `Drupal` + `DrupalPractice` sniffs)

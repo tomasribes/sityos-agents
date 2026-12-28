@@ -58,7 +58,7 @@ gate:
     - bash tools/sync-codex-agents.sh --check .
     - claude plugin validate --strict .
     - claude plugin validate --strict ./plugins/ceo-system
-  # Not installed yet (brew install shellcheck). KR1.1 adds it to CI, then it moves to `commands`.
+  # Not installed yet (sudo apt install shellcheck). KR1.1 adds it to CI, then it moves to `commands`.
   pending:
     - shellcheck install-sityos-agents.sh plugins/ceo-system/hooks/*.sh plugins/ceo-system/tests/*.sh tools/*.sh tools/tests/*.sh
   # Must never be run by agents: they change the owner's machine profile or installed plugins.

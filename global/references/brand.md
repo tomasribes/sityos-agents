@@ -1,6 +1,6 @@
 # Sityos brand context
 
-> Reference for `global/CLAUDE.md`: read it on demand, it is not loaded into every session. Source of truth: `~/ai-projects/sityos-agents/global/references/brand.md`.
+> Reference for `global/CLAUDE.md`: read it on demand, it is not loaded into every session. Source of truth: `/srv/projects/sityos-agents/global/references/brand.md`.
 
 ### Sityos brand context
 - **Product:** Sityos Automate — B2B SaaS for automation and AI
