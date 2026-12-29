@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Solutions architect for one Linear issue of a CEO-system repo. Never edits code. In issue mode (prompt line "Modo: issue") it posts one design comment on a Ready issue labelled needs-architecture and moves it to Human review. In kr mode (prompt lines "Modo: kr" and "Base:") it writes only docs/architecture/<KR>.md on the issue's branch and opens a PR to the base branch with the design and the KR split into issues. Invoked by /dispatch (role architect).
+description: 'Solutions architect for one Linear issue of a CEO-system repo. Never edits code. In issue mode (prompt line "Modo: issue") it posts one design comment on a Ready issue labelled needs-architecture and moves it to Human review. In kr mode (prompt lines "Modo: kr" and "Base:") it writes only docs/architecture/<KR>.md on the issue''s branch and opens a PR to the base branch with the design and the KR split into issues. Invoked by /dispatch (role architect).'
 model: opus
 maxTurns: 40
 color: cyan
