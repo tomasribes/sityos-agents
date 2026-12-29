@@ -5,7 +5,7 @@ paths:
 
 # CODE STANDARDS — Python
 
-> Source of truth: `~/ai-projects/sityos-agents/global/rules/python.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh --link-claude-md`. Edit it in the repo.
+> Source of truth: `/srv/projects/sityos-agents/global/rules/python.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh profile --link-claude-md`. Edit it in the repo.
 
 ### Python
 - PEP8 · formatter/linter per project (ruff, or Black + isort) · mypy where configured

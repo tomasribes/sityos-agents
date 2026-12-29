@@ -114,8 +114,8 @@ No copies zonas, gate ni `never_run`: el protocolo los lee de `.ceo/config.yml`.
 ## Espejo Codex
 
 ```bash
-bash ~/ai-projects/sityos-agents/tools/sync-codex-agents.sh <repo>          # regenera .codex/agents/
-bash ~/ai-projects/sityos-agents/tools/sync-codex-agents.sh --check <repo>  # exit 1 si hay desfase
+bash /srv/projects/sityos-agents/tools/sync-codex-agents.sh <repo>          # regenera .codex/agents/
+bash /srv/projects/sityos-agents/tools/sync-codex-agents.sh --check <repo>  # exit 1 si hay desfase
 ```
 
 El `.toml` lleva `name`, `description` y `developer_instructions` (el cuerpo Markdown tal

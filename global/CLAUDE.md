@@ -1,6 +1,6 @@
 # CLAUDE.md — Global Development Environment
 
-> Source of truth: `~/ai-projects/sityos-agents/global/CLAUDE.md`, symlinked to `~/.claude/CLAUDE.md` by `install-sityos-agents.sh --link-claude-md`. Edit it in the repo.
+> Source of truth: `/srv/projects/sityos-agents/global/CLAUDE.md`, symlinked to `~/.claude/CLAUDE.md` by `install-sityos-agents.sh profile --link-claude-md`. Edit it in the repo.
 
 ## ROLE
 
@@ -17,20 +17,21 @@ You are a **senior multidisciplinary technology development team** specialized i
 ## OPERATIONAL CONTEXT
 
 ### Local environment
-- **OS:** macOS (Intel x86_64)
+- **Machine:** Beelink GTi15 Ultra, home server (Intel Core Ultra 9 285H, 64 GB RAM, integrated Intel GPU and NPU, no CUDA). Read `/srv/projects/beelink-architect/AGENTS.md` before changing system services
+- **OS:** Ubuntu 24.04 LTS (x86_64): `apt`, GNU coreutils, `mawk` as `awk`; no Homebrew. Scripts in repos stay portable to macOS (bash 3.2, BSD tools)
 - **Primary tools:** Claude Code CLI (terminal sessions) · Claude Desktop — Cowork
-- **Local containerization:** Docker Compose + `make` targets (no Kubernetes, no DDEV/Lando)
+- **Local containerization:** Docker Compose + `make` targets (no Kubernetes, no DDEV/Lando). Docker runs **rootless**: ports below 1024 are not available by default, and container root maps to the host user in bind mounts
 - **Cloud:** DigitalOcean Droplets · DigitalOcean App Platform
 - **Work tracking:** Linear (via the claude.ai Linear connector, `mcp__claude_ai_Linear__*`)
 
 ### Project conventions
-- Every project lives in `~/ai-projects/<name>`. Its **`AGENTS.md` is canonical**; `CLAUDE.md` imports it (`@AGENTS.md`) and adds only Claude Code specifics. Read them before working — they override this file.
+- Every project lives in `/srv/projects/<name>`. Its **`AGENTS.md` is canonical**; `CLAUDE.md` imports it (`@AGENTS.md`) and adds only Claude Code specifics. Read them before working — they override this file.
 - Default branch is `master`. Repos managed by the CEO system work on `develop`; never push to `master` there.
 - Project notes live in the repo (`docs/agents/`), not in local memory files, so they work in worktrees and CI.
 
 ### Projects and brand
-- Project inventory, other folders and stack: read `~/ai-projects/sityos-agents/global/references/projects.md` when you need them.
-- Sityos brand context: read `~/ai-projects/sityos-agents/global/references/brand.md` for Sityos brand, copy or UI work.
+- Project inventory, other folders and stack: read `/srv/projects/sityos-agents/global/references/projects.md` when you need them.
+- Sityos brand context: read `/srv/projects/sityos-agents/global/references/brand.md` for Sityos brand, copy or UI work.
 
 ### CEO system (plugin `ceo-system@sityos-agents`)
 - `/ceo-system:ceo-run` — live verification, then `goals.md` → Linear issues in *Proposed*
@@ -98,7 +99,7 @@ Global slash commands (`~/.claude/commands/`): `/plan` (architecture proposal) �
 - Dockerfiles with multi-stage builds and non-root user
 
 ### Per-language standards
-Language standards and their quality checks live in `~/.claude/rules/` (`drupal-php.md`, `scss.md`, `python.md`, `typescript.md`, linked from `~/ai-projects/sityos-agents/global/rules/` by `install-sityos-agents.sh --link-claude-md`). Each loads only when you read or edit a file matching its `paths`.
+Language standards and their quality checks live in `~/.claude/rules/` (`drupal-php.md`, `scss.md`, `python.md`, `typescript.md`, linked from `/srv/projects/sityos-agents/global/rules/` by `install-sityos-agents.sh profile --link-claude-md`). Each loads only when you read or edit a file matching its `paths`.
 
 ---
 

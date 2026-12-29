@@ -5,7 +5,7 @@ paths:
 
 # CODE STANDARDS — TypeScript / Node.js
 
-> Source of truth: `~/ai-projects/sityos-agents/global/rules/typescript.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh --link-claude-md`. Edit it in the repo.
+> Source of truth: `/srv/projects/sityos-agents/global/rules/typescript.md`, symlinked to `~/.claude/rules/` by `install-sityos-agents.sh profile --link-claude-md`. Edit it in the repo.
 
 ### TypeScript / Node.js
 - `strict: true` always
